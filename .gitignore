@@ -15,8 +15,6 @@ qa/premium/
 .env
 .env.*
 !.env.example
-supabase/.temp/
-supabase/.branches/
 *.pem
 *.key
 

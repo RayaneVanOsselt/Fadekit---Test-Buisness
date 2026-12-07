@@ -1,10 +1,11 @@
 // FADEKIT static site build.
-// src/ (Nunjucks views + i18n + assets) -> dist/ (plain HTML/CSS/JS, deployed on Netlify; any static host works).
+// src/ (Nunjucks views + i18n + assets) -> dist/ (plain HTML/CSS/JS, deployed on GitHub Pages; any static host works).
+// All internal links are relative, so the site works under a sub-path (https://<user>.github.io/<repo>/).
 //
 // Usage: npm run build
-//   SITE_URL=https://example.netlify.app           absolute URLs (canonical, hreflang, sitemap, OG)
-//   FADEKIT_API_URL=https://<ref>.supabase.co/functions/v1/api   connects the site to the API
-//   (without FADEKIT_API_URL the site is a static demo: Studio works, sales/activation show "not connected")
+//   SITE_URL=https://<user>.github.io/<repo>     absolute URLs (canonical, hreflang, sitemap, OG) and 404 page paths
+//   FADEKIT_FORMS_URL=https://script.google.com/macros/s/…/exec   Apps Script Web App receiving the forms
+//   (without it, the contact and waitlist forms are shown disabled with an honest notice)
 import { cp, mkdir, readFile, rm, writeFile, readdir, stat } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -52,15 +53,18 @@ export function checkI18n() {
 
 const sha = (s) => createHash('sha256').update(s).digest();
 
-/** Public API base URL (always ends with "/"), or '' for the static demo build. */
-function apiBase() {
-  const raw = (process.env.FADEKIT_API_URL ?? '').trim();
-  if (!raw) return '';
-  const u = new URL(raw);
-  const local = /^(localhost|127\.0\.0\.1)$/.test(u.hostname);
-  if (u.protocol !== 'https:' && !(local && u.protocol === 'http:')) throw new Error('FADEKIT_API_URL must use https');
-  return u.toString().replace(/\/?$/, '/');
+/** Google Apps Script Web App URL receiving the forms, or '' when not configured yet. */
+export function formsEndpoint(raw = site.formsUrl) {
+  const v = (raw ?? '').trim();
+  if (!v) return '';
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{10,}\/exec$/.test(v)) {
+    throw new Error('FADEKIT_FORMS_URL must look like https://script.google.com/macros/s/<id>/exec (Apps Script › Deploy › Web app URL)');
+  }
+  return v;
 }
+
+/** Path of the site on its host ("/" locally, "/<repo>/" on GitHub Pages), used by root-level pages like 404.html. */
+const basePath = () => new URL(site.siteUrl).pathname.replace(/\/?$/, '/');
 const safeJson = (v) => JSON.stringify(v).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
 
 function relPrefix(outPath) {
@@ -123,16 +127,15 @@ export async function build({ quiet = false } = {}) {
 
   const bootScript = "document.documentElement.classList.replace('no-js','js');";
   const bootHash = sha(bootScript).toString('base64');
-  // API (Supabase Edge Function) URL, injected at build time. Empty = static demo mode.
-  const apiUrl = apiBase();
-  const apiOrigin = apiUrl ? new URL(apiUrl).origin : '';
+  // Forms endpoint (Apps Script Web App). Its POST answer is redirected to script.googleusercontent.com.
+  const formsUrl = formsEndpoint();
   const csp = [
     "default-src 'self'",
     `script-src 'self' 'sha256-${bootHash}'`,
     "style-src 'self'",
     "img-src 'self' data: blob:",
     "font-src 'self'",
-    `connect-src 'self'${apiOrigin ? ` ${apiOrigin}` : ''}`,
+    `connect-src 'self'${formsUrl ? ' https://script.google.com https://script.googleusercontent.com' : ''}`,
     "worker-src 'self' blob:",
     "manifest-src 'self'",
     "form-action 'self'",
@@ -150,7 +153,8 @@ export async function build({ quiet = false } = {}) {
 
   for (const { route, lang, out, special } of pages) {
     const t = I18N[lang];
-    const rel = relPrefix(out);
+    // 404.html is served at any missing URL: it needs paths from the site root, not relative ones.
+    const rel = special ? basePath() : relPrefix(out);
     const url = (id, l = lang) => {
       const target = routeById[id];
       if (!target) throw new Error(`Unknown route id "${id}" (from ${route.id})`);
@@ -183,14 +187,13 @@ export async function build({ quiet = false } = {}) {
       url,
       asset,
       csp,
-      apiUrl,
+      formsUrl,
       bootScript,
       version,
       year: new Date().getFullYear(),
       legalOrder,
       products,
       showStatus: true,
-      strictReferrer: route.id === 'activation' || route.id === 'library',
       galleryTemplates: catalog,
       galleryCategories: categories,
       packTemplates: route.data?.sku === 'SOCIAL' ? catalog.filter((c) => c.tier === 'social' || c.tier === 'free') : [],
@@ -205,15 +208,6 @@ export async function build({ quiet = false } = {}) {
         i18n: { ...t.studio, categories: t.categories, formats: t.formats, tiers: t.tiers, packs: { social: t.products.SOCIAL.name, pro: t.products.PRO.name } },
         urls: { social: url('pack-social'), pro: url('pack-growth'), free: asset('templates/free.json'), catalog: asset('templates/catalog.json'), previews: `${rel}assets/previews/` },
       }),
-      checkoutData: safeJson({
-        lang,
-        products: Object.fromEntries(Object.values(products).map((p) => [p.sku, { priceDisplay: p.priceDisplay, sellable: p.sellable, name: t.products[p.sku].name }])),
-        i18n: { errors: t.checkout.errors, pay: t.checkout.pay, redirecting: t.checkout.redirecting, notSellable: t.checkout.notSellable },
-        urls: { success: url('order-success'), cancelled: url('order-cancelled'), pending: url('order-pending') },
-      }),
-      orderI18n: safeJson({ lang, i18n: t.order }),
-      libraryI18n: safeJson({ lang, i18n: t.library, names: Object.fromEntries(Object.keys(PRODUCTS).map((s) => [s, t.products[s].name])) }),
-      activationI18n: safeJson({ lang, i18n: t.activation, names: Object.fromEntries(Object.keys(PRODUCTS).map((s) => [s, t.products[s].name])) }),
     };
 
     const html = env.render(route.view, data);
@@ -240,11 +234,7 @@ ${site.languages.map((x) => `    <xhtml:link rel="alternate" hreflang="${x}" hre
 </urlset>
 `;
   await writeFile(path.join(DIST, 'sitemap.xml'), sitemap);
-  const noindexPaths = routes.filter((r) => r.noindex).flatMap((r) => site.languages.map((l) => `/${r.path[l]}`));
-  await writeFile(
-    path.join(DIST, 'robots.txt'),
-    `User-agent: *\nAllow: /\n${noindexPaths.map((p) => `Disallow: ${p}`).join('\n')}\nDisallow: /api/\n\nSitemap: ${site.siteUrl}/sitemap.xml\n`,
-  );
+  await writeFile(path.join(DIST, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${site.siteUrl}/sitemap.xml\n`);
   await writeFile(
     path.join(DIST, 'manifest.webmanifest'),
     JSON.stringify(
@@ -265,13 +255,12 @@ ${site.languages.map((x) => `    <xhtml:link rel="alternate" hreflang="${x}" hre
       2,
     ),
   );
-  await writeFile(path.join(DIST, '.nojekyll'), '');
-  await writeFile(path.join(DIST, '_headers'), headersFile(csp));
-  await writeFile(path.join(DIST, '_redirects'), redirectsFile());
+  await writeFile(path.join(DIST, '.nojekyll'), ''); // GitHub Pages: serve files as-is (no Jekyll)
   const prem = await loadPremium(root);
 
   if (!quiet) {
     console.log(`✓ Built ${pages.length} pages into dist/ in ${Date.now() - t0} ms (version ${version})`);
+    console.log(`  forms: ${formsUrl ? 'connected to Apps Script' : 'not connected (FADEKIT_FORMS_URL empty)'} · base path ${basePath()}`);
     console.log(`  templates: ${freeTemplates.length} free, ${premiumWithPreview.length}/${premiumMeta.length} premium previews, premium sources ${prem.available ? `found (${prem.templates.length})` : 'absent (public build)'}`);
   }
   return { version, pages: pages.length };
@@ -285,15 +274,8 @@ function pageMeta(route, t) {
     'pack-social': [t.pack.socialTitle, t.pack.socialDesc],
     'pack-growth': [t.pack.growthTitle, t.pack.growthDesc],
     studio: [t.studio.title, t.studio.description],
-    checkout: [t.checkout.title, t.meta.description],
-    'order-success': [t.order.titles.success, t.meta.description],
-    'order-cancelled': [t.order.titles.cancelled, t.meta.description],
-    'order-pending': [t.order.titles.pending, t.meta.description],
-    library: [t.library.title, t.meta.description],
-    activation: [t.activation.title, t.activation.lead],
     faq: [t.faq.title, t.faq.description],
     contact: [t.contact.title, t.contact.description],
-    withdrawal: [t.withdrawal.title, t.withdrawal.description],
     404: [t.notFound.title, t.notFound.text],
     500: [t.serverError.title, t.serverError.text],
   };
@@ -310,52 +292,6 @@ function jsonLd(lang, t) {
       { '@type': 'WebSite', '@id': `${site.siteUrl}/#site`, name: 'FADEKIT', url: `${site.siteUrl}/`, inLanguage: lang, description: t.meta.description, publisher: { '@id': `${site.siteUrl}/#org` } },
     ],
   };
-}
-
-function headersFile(csp) {
-  // Netlify custom headers (https://docs.netlify.com/manage/routing/headers/). The <meta> CSP in
-  // each page is the fallback on hosts that ignore this file.
-  return `/*
-  Content-Security-Policy: ${csp}; frame-ancestors 'none'
-  X-Content-Type-Options: nosniff
-  X-Frame-Options: DENY
-  Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
-  Cross-Origin-Opener-Policy: same-origin
-  Strict-Transport-Security: max-age=31536000; includeSubDomains
-
-/assets/*
-  Cache-Control: public, max-age=604800
-
-/activation/*
-  Referrer-Policy: no-referrer
-  Cache-Control: no-store
-
-/en/activation/*
-  Referrer-Policy: no-referrer
-  Cache-Control: no-store
-
-/bibliotheque/*
-  Referrer-Policy: no-referrer
-  Cache-Control: no-store
-
-/en/library/*
-  Referrer-Policy: no-referrer
-  Cache-Control: no-store
-
-/commande/*
-  Cache-Control: no-store
-
-/en/order/*
-  Cache-Control: no-store
-`;
-}
-
-function redirectsFile() {
-  // Netlify redirects: old access URLs -> activation; unknown paths -> 404 page.
-  return `/acces/*       /activation/     301
-/en/access/*   /en/activation/  301
-`;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {

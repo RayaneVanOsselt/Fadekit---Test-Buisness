@@ -30,10 +30,6 @@
         </select>
       </div>
       <div class="field">
-        <label class="field__label" for="ct-order">{{ c.order }} <span class="tiny muted">({{ t.common.optional }})</span></label>
-        <input class="input mono" id="ct-order" name="orderId" type="text" maxlength="40" placeholder="FK-…" />
-      </div>
-      <div class="field">
         <label class="field__label" for="ct-msg">{{ c.message }}</label>
         <textarea class="textarea" id="ct-msg" name="message" required minlength="10" maxlength="3000" data-error="{{ c.errors.message }}"></textarea>
       </div>
@@ -48,8 +44,7 @@
       <ul class="plan__list">
         {%- for it in c.asideItems %}<li>{{ ui.icon('info') }}<span>{{ it }}</span></li>{% endfor %}
       </ul>
-      <p class="muted small"><a class="link" href="{{ url('withdrawal') }}">{{ t.legalNav.withdrawal }} →</a></p>
-      <p class="muted small"><a class="link" href="{{ url('activation') }}">{{ t.footer.access }} →</a></p>
+      <p class="muted small"><a class="link" href="{{ url('faq') }}">{{ t.nav.faq }} →</a></p>
     </aside>
   </div>
 </section>

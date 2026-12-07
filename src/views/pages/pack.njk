@@ -5,6 +5,9 @@
 {%- set pt = t.products[sku] -%}
 {%- set isSocial = sku == 'SOCIAL' -%}
 {%- set d = t.pack.deliverables -%}
+{% block scripts %}
+    <script type="module" src="{{ asset('js/forms.js') }}"></script>
+{% endblock %}
 {% block main %}
 <section class="page-hero">
   <div class="container">
@@ -56,7 +59,7 @@
       <h2 class="h3-size">{{ t.pack.facts }}</h2>
       <dl class="facts">
         {%- for key, row in t.pack.factRows %}
-        <div><dt>{{ row.label }}</dt><dd>{{ row.value }}{% if key == 'license' %} <a class="link" href="{{ url('license') }}">→</a>{% elif key == 'withdrawal' %} <a class="link" href="{{ url('withdrawal') }}">→</a>{% endif %}</dd></div>
+        <div><dt>{{ row.label }}</dt><dd>{{ row.value }}{% if key == 'license' %} <a class="link" href="{{ url('license') }}">→</a>{% endif %}</dd></div>
         {%- endfor %}
       </dl>
     </div>
@@ -70,15 +73,23 @@
         <ul class="plan__list">
           {%- for f in pt.features %}<li>{{ ui.icon('check') }}<span>{{ f }}</span></li>{% endfor %}
         </ul>
-        <div class="plan__cta" data-buy data-sku="{{ sku }}" data-checkout="{{ url('checkout') }}?sku={{ sku }}">
-          {%- if p.status == 'ready' %}
-          <span data-buy-closed>{{ ui.btn(t.cta.salesClosed, '#', '', '', '', '', true) }}</span>
-          <span data-buy-open hidden>{{ ui.btn(t.cta.buy + ' — ' + p.priceDisplay, url('checkout') + '?sku=' + sku, '', '', 'arrow-right') }}</span>
-          <p class="plan__note" data-buy-closed>{{ t.checkout.closedText }}</p>
-          {%- else %}
-          {{ ui.btn(t.cta.soon, '#', '', '', '', '', true) }}
-          <p class="plan__note">{{ pt.note }}</p>
-          {%- endif %}
+        {%- set w = t.waitlist %}
+        <form class="waitlist" id="waitlist" data-api-form="waitlist" novalidate>
+          <h3 class="waitlist__title">{{ w.title }}</h3>
+          <p class="small muted">{{ w.text | replace('{pack}', pt.name) }}{% if p.status == 'preparing' %} {{ pt.note }}{% endif %}</p>
+          <div data-form-offline hidden>{{ ui.notice(w.offline, 'info', 'info') }}</div>
+          <input type="hidden" name="pack" value="{{ sku }}" />
+          <div class="field">
+            <label class="field__label" for="wl-email">{{ w.email }}</label>
+            <input class="input" id="wl-email" name="email" type="email" inputmode="email" autocomplete="email" required maxlength="254" data-error="{{ w.errors.email }}" />
+          </div>
+          <label class="check"><input type="checkbox" name="consent" required data-error="{{ w.errors.consent }}" /><span class="small">{{ w.consent }} <a href="{{ url('privacy') }}">{{ t.legalNav.privacy }}</a></span></label>
+          <input class="hp-field" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <div class="notice notice--error" role="alert" data-form-error hidden></div>
+          <div data-form-sent hidden>{{ ui.notice(w.sent, 'success', 'check') }}</div>
+          <p>{{ ui.button(w.submit, '', '', 'arrow-right', 'submit', 'data-full') }}</p>
+        </form>
+        <div class="plan__cta">
           {{ ui.btn(t.cta.openStudio, url('studio'), 'secondary', '', 'arrow-right') }}
         </div>
       </div>

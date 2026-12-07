@@ -2,7 +2,7 @@
   "name": "fadekit",
   "version": "0.1.0",
   "private": true,
-  "description": "FADEKIT — boîte à outils visuels pour barbiers (site statique FR/EN + Studio, API Supabase Edge Function, paiements Mollie, pilotage Google Sheets).",
+  "description": "FADEKIT — boîte à outils visuels pour barbiers (site statique FR/EN + Studio sur GitHub Pages, formulaires et pilotage via Google Apps Script + Google Sheets).",
   "type": "module",
   "engines": {
     "node": ">=22.13"
@@ -11,7 +11,6 @@
     "dev": "node scripts/dev.mjs",
     "build": "node scripts/build.mjs",
     "preview": "node scripts/serve.mjs",
-    "api:local": "node scripts/local-api.mjs",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -22,14 +21,12 @@
     "content:build": "node scripts/build-content.mjs",
     "previews": "node scripts/render-previews.mjs",
     "brand:export": "node scripts/export-brand.mjs",
-    "premium:upload": "node scripts/upload-premium.mjs",
     "check:public": "node scripts/check-public.mjs",
     "check:links": "node scripts/check-links.mjs",
     "launch:check": "node scripts/launch-guard.mjs",
     "ci": "npm run lint && npm run content:validate && npm run build && npm test && npm run test:integration && npm run check:public && npm run check:links"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.6.2",
     "@eslint/js": "^9.39.5",
     "@fontsource-variable/manrope": "^5.3.2",
     "@fontsource-variable/playfair-display": "^5.3.1",

@@ -11,7 +11,7 @@
   <li><strong>Contact:</strong> {{ site.contactEmail or '' }}{% if not site.contactEmail %}<span class="todo">[TO COMPLETE: validated e-mail]</span>{% endif %} — or through the <a href="{{ url('contact') }}">contact page</a>.</li>
 </ul>
 <h2>Hosting</h2>
-<p>Website: {{ L.host.name }}{% if L.host.address %} — {{ L.host.address }}{% else %} <span class="todo">[TO COMPLETE: host address]</span>{% endif %}. Database and API: Supabase, Inc. (project hosted in the region chosen at creation, European Union recommended).</p>
+<p>Website: {{ L.host.name }}{% if L.host.address %} — {{ L.host.address }}{% else %} <span class="todo">[TO COMPLETE: host address]</span>{% endif %}. Pages hosted on GitHub Pages. The site’s forms (contact, waitlist) are received by a Google Apps Script and stored in a Google Sheets spreadsheet of the publisher.</p>
 <h2>Intellectual property</h2>
 <p>The FADEKIT brand, logo, texts, graphic templates and site code are protected. Any reproduction or reuse outside the <a href="{{ url('license') }}">usage licence</a> is prohibited without written permission. Fonts (Space Grotesk, Manrope, Anton, Bebas Neue, Playfair Display) are distributed under the SIL Open Font License 1.1.</p>
 <h2>Liability</h2>

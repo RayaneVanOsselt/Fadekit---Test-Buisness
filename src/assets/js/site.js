@@ -1,7 +1,6 @@
 // FADEKIT — global interactions: header, mobile menu, reveals, magnetic buttons,
-// pointer spotlight, gallery filters, commerce availability. Progressive enhancement only:
+// pointer spotlight, gallery filters. Progressive enhancement only:
 // every page is fully readable without JavaScript.
-import { getConfig } from './lib/api.js';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
@@ -138,23 +137,9 @@ function initGallery() {
   });
 }
 
-/* ---------------------------------------------------------- commerce availability */
-async function initCommerce() {
-  const buy = document.querySelectorAll('[data-buy]');
-  const cfg = await getConfig();
-  if (cfg.commerceEnabled) {
-    document.querySelector('.status-bar')?.setAttribute('hidden', '');
-    buy.forEach((b) => {
-      b.querySelectorAll('[data-buy-open]').forEach((el) => (el.hidden = false));
-      b.querySelectorAll('[data-buy-closed]').forEach((el) => (el.hidden = true));
-    });
-  }
-}
-
 initHeader();
 initMenu();
 initReveal();
 initMagnetic();
 initSpotlight();
 initGallery();
-initCommerce();

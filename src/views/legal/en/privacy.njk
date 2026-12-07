@@ -4,26 +4,21 @@
 <h2>The Studio: your images stay on your device</h2>
 <p>Images you import into the Studio are processed locally in your browser and never uploaded. Your drafts’ text and colours are saved in your browser’s local storage, on your device only; you can clear them from the Studio at any time.</p>
 <h2>Data, purposes and legal bases</h2>
+<p>No sales are open yet: FADEKIT processes no order or payment data.</p>
 <table>
   <thead><tr><th>Data</th><th>Purpose</th><th>Legal basis</th><th>Retention</th></tr></thead>
   <tbody>
-    <tr><td>E-mail, pack, amount, status, Mollie payment reference and method, immediate/delayed access choice</td><td>Fulfil the order, grant access, send confirmation</td><td>Contract</td><td>Legal accounting retention period <span class="todo">[TO CONFIRM with the accountant]</span></td></tr>
-    <tr><td>Company name, VAT number, address (business buyers)</td><td>Invoicing</td><td>Legal obligation</td><td>Same</td></tr>
-    <tr><td>Accepted terms version, consent timestamps</td><td>Proof of consent</td><td>Legal obligation / legitimate interest</td><td>Contract duration + limitation period</td></tr>
-    <tr><td>Activation code and access tokens: only a cryptographic fingerprint is kept, never the code itself. The encrypted copy needed to send the e-mail is erased once sent.</td><td>Unlock your pack and secure library access on your devices</td><td>Contract</td><td>Code: licence duration · access link: 30 minutes · device session: 180 days rolling (5 devices max)</td></tr>
-    <tr><td>Contact or withdrawal message</td><td>Answer your request</td><td>Contract / pre-contractual steps</td><td>3 years after last exchange <span class="todo">[TO VALIDATE]</span></td></tr>
-    <tr><td>E-mail for news (if you ticked the box)</td><td>Send FADEKIT news</td><td>Consent, withdrawable at any time</td><td>Until consent is withdrawn</td></tr>
-    <tr><td>Minimal technical logs: fingerprint of the IP address to limit attempts (never the IP itself), payment notification log</td><td>Security, abuse and fraud prevention</td><td>Legitimate interest</td><td>2 days (attempt limiting) · payment log: accounting period</td></tr>
+    <tr><td>Contact form: first name, e-mail address, topic, message, language, date</td><td>Answer your request</td><td>Consent (checkbox) / pre-contractual steps</td><td>3 years after the last exchange <span class="todo">[TO VALIDATE]</span></td></tr>
+    <tr><td>“Notify me at launch” list: e-mail address, pack of interest, language, date</td><td>Tell you once when sales open</td><td>Consent, withdrawable at any time</td><td>Up to 12 months after sales open, or until you ask for deletion <span class="todo">[TO VALIDATE]</span></td></tr>
+    <tr><td>Cryptographic fingerprint of the e-mail address typed in a form (never the address itself)</td><td>Limit repeated submissions and spam</td><td>Legitimate interest</td><td>10 minutes</td></tr>
   </tbody>
 </table>
-<p>We process no card or bank account data: it is entered only on Mollie’s payment page. We use no advertising trackers or third-party analytics.</p>
+<p>We use no advertising trackers or audience analytics.</p>
 <h2>Recipients and processors</h2>
 <ul>
-  <li><strong>Mollie B.V.</strong> (Netherlands) — payments (Bancontact, card).</li>
-  <li><strong>Supabase, Inc.</strong> — order and licence database, site API, private storage of pack files (project hosted in the European Union <span class="todo">[TO CONFIRM: project region]</span>).</li>
-  <li><strong>Netlify, Inc.</strong> — website pages hosting (no order data).</li>
-  <li><strong>Google</strong> (Google Workspace / Gmail, Google Sheets) — transactional e-mails and the seller’s operations sheet. Activation codes are never recorded there.</li>
+  <li><strong>GitHub, Inc.</strong> (United States) — website hosting (GitHub Pages). Like any host, GitHub may keep technical logs (including IP addresses) for service security.</li>
+  <li><strong>Google</strong> (Google Apps Script, Google Sheets, Gmail) — receiving the forms, storing them in the publisher’s tracking sheet and e-mailing contact messages to the publisher.</li>
 </ul>
-<p>Some providers may process data outside the European Union under appropriate safeguards (EU-US Data Privacy Framework adequacy decision or standard contractual clauses). <span class="todo">[TO CHECK for each provider before launch]</span></p>
+<p>These providers may process data outside the European Union under appropriate safeguards (EU-US Data Privacy Framework adequacy decision or standard contractual clauses). <span class="todo">[TO CHECK before launch]</span></p>
 <h2>Your rights</h2>
-<p>You can request access, rectification, erasure, restriction and portability of your data, object to processing based on legitimate interest and withdraw consent at any time. You can lodge a complaint with the Belgian Data Protection Authority (dataprotectionauthority.be).</p>
+<p>You can request access, rectification, erasure, restriction and portability of your data, object to processing based on legitimate interest and withdraw consent at any time, through the <a href="{{ url('contact') }}">contact page</a>. You can lodge a complaint with the Belgian Data Protection Authority (dataprotectionauthority.be).</p>

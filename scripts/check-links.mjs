@@ -4,10 +4,13 @@ import { existsSync, statSync } from 'node:fs';
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import site from '../src/config/site.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(root, 'dist');
 const problems = [];
+// Root-level pages (404.html) use paths from the site root, e.g. /<repo>/assets/… on GitHub Pages.
+const BASE = new URL(site.siteUrl).pathname.replace(/\/?$/, '/');
 
 async function walk(dir) {
   const out = [];
@@ -22,7 +25,8 @@ async function walk(dir) {
 function resolves(fromFile, ref) {
   const clean = ref.split('#')[0].split('?')[0];
   if (!clean) return true;
-  const target = path.resolve(path.dirname(fromFile), decodeURIComponent(clean));
+  if (clean.startsWith('/') && !clean.startsWith(BASE)) return false;
+  const target = clean.startsWith('/') ? path.join(DIST, decodeURIComponent(clean.slice(BASE.length))) : path.resolve(path.dirname(fromFile), decodeURIComponent(clean));
   if (!target.startsWith(DIST)) return false;
   if (existsSync(target) && statSync(target).isFile()) return true;
   return existsSync(path.join(target, 'index.html'));

@@ -1,12 +1,12 @@
 // FADEKIT Studio — editor UI. Uses the deterministic renderer for preview AND export.
-// Premium template sources are fetched from the API only when the server confirms access;
-// otherwise a watermarked preview image is shown. The browser is never the authority.
+// Only free templates are editable for now: premium sources are never published (content/premium/
+// is private) and no sales are open, so premium templates show a watermarked preview + a link to the
+// pack page (waitlist).
 import { renderTemplate, ensureFonts, initialState, FORMATS, SAFE_ZONES, DISPLAY_FONTS, BODY_FONTS, contrastRatio } from './renderer.js';
 import { readImageFile, ImportError, ACCEPT } from './image-import.js';
 import { History } from './history.js';
 import { loadDraft, saveDraft, clearDrafts } from '../lib/drafts.js';
 import { toast, fmt } from '../lib/toast.js';
-import { api, session } from '../lib/api.js';
 
 const DATA = JSON.parse(document.getElementById('studio-data').textContent);
 const T = DATA.i18n;
@@ -75,10 +75,6 @@ async function init() {
     return;
   }
 
-  // Premium tiers come from the server session (activation code -> device session); free otherwise.
-  const me = session.get() ? await api('me') : null;
-  if (me?.ok && Array.isArray(me.data?.tiers)) app.ownedTiers = me.data.tiers;
-
   buildFilters();
   buildLibrary();
   bindToolbar();
@@ -98,14 +94,7 @@ function canOpen(meta) {
 }
 
 async function getTemplate(meta) {
-  if (app.templates.has(meta.id)) return app.templates.get(meta.id);
-  if (meta.tier === 'free' || !canOpen(meta)) return null;
-  const res = await api(`templates/${encodeURIComponent(meta.id)}`);
-  if (res.ok && res.data && Array.isArray(res.data.layers)) {
-    app.templates.set(meta.id, res.data);
-    return res.data;
-  }
-  return null;
+  return canOpen(meta) ? (app.templates.get(meta.id) ?? null) : null;
 }
 
 /* ================================================================ library */
@@ -252,7 +241,7 @@ function showLocked(meta) {
   app.tpl = null;
   const packName = T.packs[meta.tier] ?? T.tiers[meta.tier];
   el.lockedText.textContent = fmt(T.lockedText, { pack: packName });
-  el.lockedCta.href = meta.tier === 'pro' ? DATA.urls.pro : DATA.urls.social;
+  el.lockedCta.href = `${meta.tier === 'pro' ? DATA.urls.pro : DATA.urls.social}#waitlist`;
   el.locked.hidden = false;
   setFormDisabled(true);
   el.messages.replaceChildren();
