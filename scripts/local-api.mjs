@@ -8,13 +8,14 @@
 //   npm run api:local            -> http://localhost:8787
 //   FADEKIT_API_URL=http://localhost:8787/functions/v1/api npm run dev
 import http from 'node:http';
-import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHandler } from '../supabase/functions/api/handler.js';
 import { b64url, hmacHex, randomToken } from '../supabase/functions/api/lib/crypto.js';
 import { createTestDb, createFakeMollie } from '../tests/helpers/backend.mjs';
 import { loadPremium, premiumRows } from './lib/premium.mjs';
+import freeTemplates from '../templates/free/index.mjs';
+import { premium as premiumMeta } from '../templates/catalog.mjs';
 
 const PORT = Number(process.env.PORT ?? 8787);
 const SITE = process.env.SITE_URL ?? 'http://localhost:8080/';
@@ -38,7 +39,16 @@ const env = {
 const db = await createTestDb();
 const mollie = createFakeMollie();
 const premium = await loadPremium(root);
-const rows = premium.available ? premiumRows(premium) : { templates: [], files: [] };
+const rows = premium.available ? premiumRows(premium) : fixtureRows();
+
+/** Public clone / CI: no private content. Use clearly fake stand-ins (built from a FREE template). */
+function fixtureRows() {
+  const base = freeTemplates[0];
+  const pdf = Buffer.from('%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Type/Pages/Count 0/Kids[]>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n').toString('base64');
+  const files = [];
+  for (const [id, sku] of [['guide-social', 'SOCIAL'], ['legendes-30', 'SOCIAL']]) for (const lang of ['fr', 'en']) files.push({ id, lang, sku, path: `${sku.toLowerCase()}/${lang}/fixture-${id}-${lang}.pdf`, name: `[FIXTURE] ${id} (${lang})`, size_bytes: 120, base64: pdf });
+  return { templates: premiumMeta.map((m) => ({ id: m.id, tier: m.tier, data: { ...base, id: m.id, tier: m.tier, category: m.category, name: m.name } })), files };
+}
 for (const t of rows.templates) await db.pg.query('insert into premium_templates(id, tier, data) values ($1, $2, $3)', [t.id, t.tier, JSON.stringify(t.data)]);
 for (const f of rows.files) await db.pg.query('insert into premium_files(id, lang, sku, path, name, size_bytes) values ($1,$2,$3,$4,$5,$6)', [f.id, f.lang, f.sku, f.path, f.name, f.size_bytes]);
 
@@ -129,7 +139,7 @@ const server = http.createServer(async (req, res) => {
       const s = signedFiles.get(m[1]);
       if (!s || s.until < Date.now()) return send(res, new Response('expired', { status: 403 }));
       const f = rows.files.find((x) => x.path === s.p);
-      return send(res, new Response(await readFile(path.join(root, 'content/premium/files', path.basename(f.path))), { headers: { 'content-type': 'application/pdf', 'content-disposition': `attachment; filename="${path.basename(f.path)}"` } }));
+      return send(res, new Response(Buffer.from(f.base64, 'base64'), { headers: { 'content-type': 'application/pdf', 'content-disposition': `attachment; filename="${path.basename(f.path)}"` } }));
     }
     if (url.pathname === '/') return send(res, new Response(page('FADEKIT API locale', `<h1>FADEKIT — API locale</h1><p>API : <code>${API}</code><br>Boîte mail : <a href="/__mail" style="color:#d9fa63">/__mail</a></p>`), { headers: { 'content-type': 'text/html; charset=utf-8' } }));
     return send(res, new Response('not found', { status: 404 }));
@@ -142,6 +152,6 @@ const server = http.createServer(async (req, res) => {
 server.listen(PORT, () => {
   console.log(`FADEKIT local API  ${API}`);
   console.log(`Local inbox        ${ORIGIN}/__mail`);
-  console.log(`Premium content    ${premium.available ? `${rows.templates.length} templates, ${rows.files.length} files` : 'absent (public clone)'}`);
+  console.log(`Premium content    ${premium.available ? `${rows.templates.length} templates, ${rows.files.length} files` : `absent (public clone): ${rows.templates.length} FIXTURE templates, ${rows.files.length} fixture files`}`);
   console.log(`Run the site with: FADEKIT_API_URL=${API} npm run dev`);
 });
