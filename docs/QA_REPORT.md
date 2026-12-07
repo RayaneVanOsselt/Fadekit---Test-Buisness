@@ -11,7 +11,7 @@
 | `npm run content:validate` | ✓ 3 modèles gratuits, 17 premium valides |
 | `npm run build` | ✓ 24 pages |
 | `npm test` (unitaires) | ✓ 4/4 |
-| `npm run test:integration` (Apps Script) | ✓ 16/16 |
+| `npm run test:integration` (Apps Script) | ✓ 19/19 |
 | `npm run check:public` | ✓ aucune source premium, fichier privé, secret, source map ou adresse e-mail publiés |
 | `npm run check:links` | ✓ 24 pages, en local et avec `SITE_URL=https://<compte>.github.io/Fadekit---Test-Buisness` |
 | `npm run test:e2e` | ✓ 8/8 (4 scénarios × desktop + mobile) |
@@ -26,6 +26,9 @@
 - un e-mail qui ne part pas (Gmail en échec, `OWNER_EMAIL` absente, quota) ne fait jamais perdre le message : le
   visiteur reçoit « ok », la ligne est écrite, la cause est notée dans *Erreurs* ;
 - menu « e-mail de test » : exemple identique à un vrai message, rien d'écrit dans la feuille ;
+- code collé avec des accents abîmés (reproduit en relisant le fichier UTF-8 en Mac Roman, comme `pbcopy` sans
+  locale UTF-8) : détecté (`encoding: "broken"`, `setup()` refuse) ; avec le bon code, `setup()` renomme l'onglet
+  abîmé (ou fusionne un doublon), réécrit les en-têtes, répare les textes écrits par le script, sans toucher aux saisies ;
 - liste d'attente → une ligne par adresse et par pack, doublons ignorés (majuscules comprises), pack inconnu → `TOUS` ;
 - un e-mail par nouvelle inscription (pas pour un doublon), désactivable avec `NOTIFY_WAITLIST=false` ;
 - refus : JSON invalide, corps trop long, type inconnu, e-mail invalide, consentement absent ou non booléen,

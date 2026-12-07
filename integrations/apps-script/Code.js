@@ -9,6 +9,10 @@
  *      et pour chaque inscription (désactivable : propriété NOTIFY_WAITLIST = false).
  *   Si un e-mail ne peut pas partir (quota, autorisation…), le message reste enregistré et l’onglet Erreurs le signale.
  *
+ * Copie : utilise `npm run apps-script:copy` (copie en UTF-8). Un copier-coller mal encodé abîme les accents
+ * (« Données » devient « Donn√©es ») ; l’URL …/exec l’indique alors (encoding: "broken") et le menu
+ * FADEKIT › Installer / vérifier répare la feuille une fois le bon code collé.
+ *
  * Installation : docs/OWNER_SETUP.md. En bref : coller ce fichier + appsscript.json, propriété OWNER_EMAIL,
  * exécuter setup(), puis Déployer › Nouveau déploiement › Application Web (Exécuter en tant que : moi ;
  * Accès : tout le monde). L’URL …/exec obtenue est publique par nature : ce n’est pas un secret.
@@ -17,7 +21,10 @@
  * l’injection de formules dans la feuille, aucun e-mail envoyé aux adresses saisies (pas de relais de spam).
  */
 
-var VERSION = 3;
+var VERSION = 4;
+
+/** Faux si ce fichier a été collé avec un mauvais encodage : 'é' n’est alors plus le caractère U+00E9. */
+var ENCODING_OK = 'é' === '\u00e9';
 var TIME_ZONE = 'Europe/Brussels';
 
 var SHEETS = {
@@ -51,7 +58,7 @@ var EMAIL_RE = /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[A-Za-z]{2,}$/;
 
 /** Vérification rapide : ouvrir l’URL …/exec dans le navigateur affiche {"ok":true,…}. */
 function doGet() {
-  return json_({ ok: true, service: 'fadekit-forms', version: VERSION });
+  return json_({ ok: true, service: 'fadekit-forms', version: VERSION, encoding: ENCODING_OK ? 'ok' : 'broken' });
 }
 
 /** Reçu du site : POST text/plain contenant du JSON (requête « simple », sans pré-vérification CORS). */
@@ -330,24 +337,114 @@ function sheet_(ss, key) {
   var sh = ss.getSheetByName(name);
   if (!sh) {
     sh = ss.insertSheet(name);
-    if (HEADERS[key]) {
-      sh.getRange(1, 1, 1, HEADERS[key].length).setValues([HEADERS[key]]).setFontWeight('bold').setBackground('#101110').setFontColor('#D9FA63');
-      sh.setFrozenRows(1);
-    }
+    writeHeaders_(sh, key);
   }
   return sh;
+}
+
+function writeHeaders_(sh, key) {
+  if (!HEADERS[key]) return;
+  sh.getRange(1, 1, 1, HEADERS[key].length).setValues([HEADERS[key]]).setFontWeight('bold').setBackground('#101110').setFontColor('#D9FA63');
+  sh.setFrozenRows(1);
 }
 
 /* ============================================================== installation & menu */
 
 function setup() {
+  if (!ENCODING_OK) throw new Error('Code mal copie (accents abimes). Recopie Code.js avec : npm run apps-script:copy, colle-le, enregistre, puis relance.');
   if (!ownerEmail_()) throw new Error('Ajoute la propriété OWNER_EMAIL (Paramètres du projet › Propriétés du script) : l’adresse qui reçoit les messages du site.');
   var ss = SpreadsheetApp.getActive();
+  var repaired = repairEncoding_(ss);
   Object.keys(HEADERS).forEach(function (k) {
-    sheet_(ss, k);
+    var existed = !!ss.getSheetByName(SHEETS[k]);
+    var sh = sheet_(ss, k);
+    if (existed) writeHeaders_(sh, k);
   });
   buildDashboard_(ss);
-  say_('FADEKIT est prêt.\n\nOnglets créés : Messages, Liste d’attente, Erreurs, Tableau de bord.\n\nÉtape suivante : Déployer › Nouveau déploiement › Application Web\n(Exécuter en tant que : moi · Accès : tout le monde), puis copie l’URL qui finit par /exec.');
+  say_(
+    'FADEKIT est prêt.\n\nOnglets : Messages, Liste d’attente, Erreurs, Tableau de bord.' +
+      (repaired ? '\n\nAccents réparés : ' + repaired + ' élément(s) (noms d’onglets, en-têtes, textes du script).' : '') +
+      '\n\nSi ce n’est pas déjà fait : Déployer › Gérer les déploiements › ✏️ › Nouvelle version › Déployer.'
+  );
+}
+
+/* ============================================================== réparation d’un ancien copier-coller mal encodé */
+
+/** Les 128 caractères Mac Roman des octets 0x80 à 0xFF (écrits en \\u pour résister à tout copier-coller). */
+var MAC_ROMAN_HIGH = '\u00C4\u00C5\u00C7\u00C9\u00D1\u00D6\u00DC\u00E1\u00E0\u00E2\u00E4\u00E3\u00E5\u00E7\u00E9\u00E8\u00EA\u00EB\u00ED\u00EC\u00EE\u00EF\u00F1\u00F3\u00F2\u00F4\u00F6\u00F5\u00FA\u00F9\u00FB\u00FC\u2020\u00B0\u00A2\u00A3\u00A7\u2022\u00B6\u00DF\u00AE\u00A9\u2122\u00B4\u00A8\u2260\u00C6\u00D8\u221E\u00B1\u2264\u2265\u00A5\u00B5\u2202\u2211\u220F\u03C0\u222B\u00AA\u00BA\u03A9\u00E6\u00F8\u00BF\u00A1\u00AC\u221A\u0192\u2248\u2206\u00AB\u00BB\u2026\u00A0\u00C0\u00C3\u00D5\u0152\u0153\u2013\u2014\u201C\u201D\u2018\u2019\u00F7\u25CA\u00FF\u0178\u2044\u20AC\u2039\u203A\uFB01\uFB02\u2021\u00B7\u201A\u201E\u2030\u00C2\u00CA\u00C1\u00CB\u00C8\u00CD\u00CE\u00CF\u00CC\u00D3\u00D4\uF8FF\u00D2\u00DA\u00DB\u00D9\u0131\u02C6\u02DC\u00AF\u02D8\u02D9\u02DA\u00B8\u02DD\u02DB\u02C7';
+
+/** Colonnes remplies par le script lui-même (jamais les saisies des visiteurs, qui ne sont pas abîmées). */
+var CODE_COLUMNS = { messages: [4], waitlist: [5], errors: [3] };
+
+/** « Donn√©es » → « Données ». Ne change rien si le texte n’est pas un texte UTF-8 lu en Mac Roman. */
+function unmangle_(s) {
+  if (typeof s !== 'string' || !/[\u0080-\uFFFF]/.test(s)) return s;
+  var bytes = [];
+  for (var i = 0; i < s.length; i++) {
+    var c = s.charCodeAt(i);
+    if (c < 0x80) {
+      bytes.push(c);
+      continue;
+    }
+    var k = MAC_ROMAN_HIGH.indexOf(s.charAt(i));
+    if (k < 0) return s;
+    bytes.push(k + 0x80 - 256); // octets signés, comme les attend Apps Script
+  }
+  var out = Utilities.newBlob(bytes).getDataAsString('UTF-8');
+  return out.indexOf('\uFFFD') === -1 ? out : s;
+}
+
+/** Renomme les onglets abîmés (ou fusionne s’ils existent déjà en double) et répare les textes écrits par le script. */
+function repairEncoding_(ss) {
+  var fixed = 0;
+  var keyOf = {};
+  Object.keys(SHEETS).forEach(function (k) {
+    keyOf[SHEETS[k]] = k;
+  });
+  var fixRow = function (key, row) {
+    return row.map(function (v, j) {
+      if (typeof v !== 'string') return v;
+      var good = (CODE_COLUMNS[key] || []).indexOf(j + 1) >= 0 ? unmangle_(v) : v;
+      return cell_(good);
+    });
+  };
+  ss.getSheets().forEach(function (sh) {
+    var name = sh.getName();
+    var good = unmangle_(name);
+    if (good === name || !keyOf[good]) return;
+    var target = ss.getSheetByName(good);
+    if (!target) {
+      sh.setName(good);
+      fixed++;
+      return;
+    }
+    // Onglet en double (abîmé + correct) : on déplace ses lignes dans le bon onglet, puis on le supprime.
+    var last = sh.getLastRow();
+    if (last > 1) {
+      sh.getRange(2, 1, last - 1, sh.getLastColumn())
+        .getValues()
+        .forEach(function (row) {
+          target.appendRow(fixRow(keyOf[good], row));
+        });
+    }
+    ss.deleteSheet(sh);
+    fixed++;
+  });
+  Object.keys(CODE_COLUMNS).forEach(function (key) {
+    var sh = ss.getSheetByName(SHEETS[key]);
+    if (!sh || sh.getLastRow() < 2) return;
+    CODE_COLUMNS[key].forEach(function (col) {
+      var values = sh.getRange(2, col, sh.getLastRow() - 1, 1).getValues();
+      values.forEach(function (r, i) {
+        var good = unmangle_(r[0]);
+        if (good !== r[0]) {
+          sh.getRange(i + 2, col).setValue(cell_(good));
+          fixed++;
+        }
+      });
+    });
+  });
+  return fixed;
 }
 
 function buildDashboard_(ss) {

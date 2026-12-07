@@ -8,6 +8,8 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 
 const CODE = await readFile(new URL('../../integrations/apps-script/Code.js', import.meta.url), 'utf8');
+/** The script as it arrives after a copy that reads UTF-8 as Mac Roman (pbcopy without a UTF-8 locale). */
+const MANGLED = new TextDecoder('macintosh').decode(Buffer.from(CODE, 'utf8'));
 const MANIFEST = JSON.parse(await readFile(new URL('../../integrations/apps-script/appsscript.json', import.meta.url), 'utf8'));
 
 function fakeSpreadsheet() {
@@ -17,7 +19,14 @@ function fakeSpreadsheet() {
     const sh = {
       name,
       rows,
+      getName: () => sh.name,
+      setName(n) {
+        sheets.delete(sh.name);
+        sh.name = n;
+        sheets.set(n, sh);
+      },
       getLastRow: () => rows.length,
+      getLastColumn: () => Math.max(0, ...rows.map((r) => r.length)),
       appendRow: (r) => rows.push([...r]),
       deleteRow: (i) => rows.splice(i - 1, 1),
       setFrozenRows() {},
@@ -30,6 +39,10 @@ function fakeSpreadsheet() {
               rows[r - 1 + i] ??= [];
               v.forEach((x, j) => (rows[r - 1 + i][c - 1 + j] = x));
             });
+            return range;
+          },
+          setValue(v) {
+            rows[r - 1][c - 1] = v;
             return range;
           },
           getValues: () => Array.from({ length: nr }, (_, i) => Array.from({ length: nc }, (_, j) => rows[r - 1 + i]?.[c - 1 + j] ?? '')),
@@ -46,6 +59,8 @@ function fakeSpreadsheet() {
   return {
     sheets,
     getUrl: () => 'https://docs.google.com/spreadsheets/d/FAKE_SHEET_ID/edit',
+    getSheets: () => [...sheets.values()],
+    deleteSheet: (sh) => sheets.delete(sh.name),
     getSheetByName: (n) => sheets.get(n) ?? null,
     insertSheet: (n) => {
       const s = makeSheet(n);
@@ -55,8 +70,7 @@ function fakeSpreadsheet() {
   };
 }
 
-function sandbox({ quota = 100, props = { OWNER_EMAIL: 'owner@example.com' }, mailFails = false } = {}) {
-  const ss = fakeSpreadsheet();
+function sandbox({ quota = 100, props = { OWNER_EMAIL: 'owner@example.com' }, mailFails = false, code = CODE, ss = fakeSpreadsheet() } = {}) {
   const sent = [];
   const cache = new Map();
   const alerts = [];
@@ -73,6 +87,7 @@ function sandbox({ quota = 100, props = { OWNER_EMAIL: 'owner@example.com' }, ma
     Utilities: {
       Charset: { UTF_8: 'UTF-8' },
       DigestAlgorithm: { SHA_256: 'sha256' },
+      newBlob: (bytes) => ({ getDataAsString: () => Buffer.from(bytes.map((b) => b & 255)).toString('utf8') }),
       formatDate: (d, tz, fmt) => `${d.toISOString()}|${tz}|${fmt}`,
       computeDigest: (_alg, s) => [...createHash('sha256').update(s, 'utf8').digest()].map((x) => (x > 127 ? x - 256 : x)),
     },
@@ -89,7 +104,7 @@ function sandbox({ quota = 100, props = { OWNER_EMAIL: 'owner@example.com' }, ma
     SpreadsheetApp: { getActive: () => ss, getUi: () => ({ alert: (t) => alerts.push(t) }) },
   };
   vm.createContext(ctx);
-  vm.runInContext(CODE, ctx);
+  vm.runInContext(code, ctx);
   /** Simulates the browser's POST (text/plain body containing JSON). */
   const post = (body) => JSON.parse(ctx.doPost({ postData: { contents: typeof body === 'string' ? body : JSON.stringify(body) } }).text);
   return { ctx, ss, sent, alerts, post, rows: (name) => ss.getSheetByName(name)?.rows ?? [] };
@@ -100,7 +115,54 @@ const waitlist = (o = {}) => ({ kind: 'waitlist', email: 'barber@example.com', p
 
 test('doGet answers a health check', () => {
   const s = sandbox();
-  assert.deepEqual(JSON.parse(s.ctx.doGet().text), { ok: true, service: 'fadekit-forms', version: 3 });
+  assert.deepEqual(JSON.parse(s.ctx.doGet().text), { ok: true, service: 'fadekit-forms', version: 4, encoding: 'ok' });
+});
+
+test('badly pasted code (accents read as Mac Roman) is detected and setup() refuses to run', () => {
+  assert.match(MANGLED, /Donn√©es personnelles/, 'the test really reproduces the bug');
+  const bad = sandbox({ code: MANGLED });
+  assert.equal(JSON.parse(bad.ctx.doGet().text).encoding, 'broken');
+  assert.throws(() => bad.ctx.setup(), /mal copie/);
+});
+
+test('setup() repairs a sheet filled by badly pasted code, without touching what visitors typed', () => {
+  const bad = sandbox({ code: MANGLED });
+  bad.post(contact({ topic: 'data', name: 'Zoé', message: 'Café crème — l’été ? 100 % ok' }));
+  bad.post(waitlist());
+  bad.ctx.logError_('contact', 'E-mail non envoyé : test');
+  assert.ok(bad.ss.getSheetByName('Liste d‚Äôattente'), 'broken tab name, as in the owner’s sheet');
+  assert.equal(bad.rows('Messages')[0][1], 'Pr√©nom');
+
+  const good = sandbox({ ss: bad.ss });
+  good.ctx.setup();
+  assert.equal(good.ss.getSheetByName('Liste d‚Äôattente'), null);
+  const wl = good.rows('Liste d’attente');
+  assert.deepEqual(wl[0], ['Date', 'E-mail', 'Pack', 'Langue', 'Consentement', 'Statut']);
+  assert.equal(wl[1][4], 'oui — formulaire du site');
+  const msg = good.rows('Messages');
+  assert.deepEqual(msg[0], ['Date', 'Prénom', 'E-mail', 'Sujet', 'Message', 'Langue', 'Statut']);
+  assert.deepEqual(msg[1].slice(1, 5), ['Zoé', 'sami@example.com', 'Données personnelles (RGPD)', 'Café crème — l’été ? 100 % ok']);
+  assert.equal(good.rows('Erreurs')[1][2], 'E-mail non envoyé : test');
+  assert.match(good.alerts.at(-1), /Accents réparés : \d+/);
+
+  good.ctx.setup();
+  assert.doesNotMatch(good.alerts.at(-1), /Accents réparés/, 'second run: nothing left to repair');
+});
+
+test('repair merges a duplicate tab (broken name + correct name) and leaves correct text alone', () => {
+  const bad = sandbox({ code: MANGLED });
+  bad.post(waitlist({ email: 'first@example.com' }));
+  const good = sandbox({ ss: bad.ss });
+  good.post(waitlist({ email: 'second@example.com' }));
+  good.ctx.setup();
+  assert.equal(good.ss.getSheetByName('Liste d‚Äôattente'), null);
+  const wl = good.rows('Liste d’attente');
+  assert.deepEqual(wl.slice(1).map((r) => [r[1], r[4]]), [
+    ['second@example.com', 'oui — formulaire du site'],
+    ['first@example.com', 'oui — formulaire du site'],
+  ]);
+  for (const ok of ['Données à l’été', 'Ça coûte 9,90 €', 'plain ascii']) assert.equal(good.ctx.unmangle_(ok), ok);
+  assert.equal(good.ctx.unmangle_('R√©pondre √† Sami ‚Äî ok'), 'Répondre à Sami — ok');
 });
 
 test('contact: row in "Messages" + e-mail to the owner with the visitor as reply-to', () => {

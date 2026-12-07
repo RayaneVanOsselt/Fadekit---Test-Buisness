@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## 2026-12-07 (nuit) — Accents abîmés dans les e-mails (Apps Script version 4)
+- Cause : le code avait été copié avec `pbcopy` dans un terminal sans locale UTF-8, qui lit le fichier en Mac Roman
+  (« é » → « √© »). Le code collé dans Apps Script, donc les e-mails, menus, onglets et en-têtes, étaient abîmés.
+- `npm run apps-script:copy` : copie `Code.js` en UTF-8 et vérifie le presse-papiers.
+- Le script signale un code mal collé (`encoding: "broken"` sur `…/exec`, `setup()` refuse de tourner).
+- *Installer / vérifier* répare une feuille abîmée : nom de l'onglet *Liste d'attente*, en-têtes, textes écrits par
+  le script (sujet, consentement, erreurs) ; les saisies des visiteurs ne sont jamais modifiées.
+- Tests Apps Script : 19.
+
 ## 2026-12-07 (nuit) — E-mails du formulaire de contact (Apps Script version 3)
 - E-mail « nouveau message » plus lisible : sujet `Nouveau message de <prénom> — <sujet>`, version HTML aux couleurs
   FADEKIT, bouton « Répondre à <prénom> » pré-rempli (dans la langue du visiteur), heure de Bruxelles, lien vers la feuille.

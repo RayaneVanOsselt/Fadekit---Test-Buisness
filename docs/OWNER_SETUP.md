@@ -30,7 +30,9 @@ Il tourne chez Google, ordinateur éteint, gratuitement.
 1. **Compte** : idéalement un Gmail dédié à FADEKIT (c'est l'expéditeur des notifications ; limite 100 e-mails/jour).
 2. **Feuille** : crée une Google Sheet nommée **FADEKIT — Pilotage**.
 3. **Code** : dans la feuille, *Extensions* › *Apps Script*.
-   - Efface le contenu de `Code.gs` et colle tout le fichier `integrations/apps-script/Code.js`.
+   - Dans le terminal du projet : `npm run apps-script:copy` (copie `Code.js` en gardant les accents, et le vérifie).
+   - Efface le contenu de `Code.gs` et colle (Cmd+V).
+   - ⚠️ N'utilise pas `pbcopy` seul : dans certains terminaux, il transforme « é » en « √© ».
    - ⚙️ *Paramètres du projet* › coche **Afficher le fichier manifeste « appsscript.json »**.
    - Retourne dans l'éditeur, ouvre `appsscript.json` et remplace son contenu par `integrations/apps-script/appsscript.json`.
    - Enregistre (icône disquette).
@@ -71,11 +73,13 @@ l'URL écrite dans `site.mjs`, par exemple pour passer à un autre déploiement 
 Après chaque changement du code dans l'éditeur Apps Script : *Déployer* › *Gérer les déploiements* › ✏️ ›
 Version : **Nouvelle version** › *Déployer*. L'URL ne change pas. Sans cette étape, le site continue d'utiliser l'ancienne version.
 
-**Mettre à jour vers une nouvelle version de `Code.js`** (par exemple la version 3 du 2026-12-07) :
-1. Dans le terminal : `pbcopy < integrations/apps-script/Code.js` (copie tout le fichier).
+**Mettre à jour vers une nouvelle version de `Code.js`** (par exemple la version 4 du 2026-12-07) :
+1. Dans le terminal du projet : `npm run apps-script:copy` (doit afficher ✓ … accents intact).
 2. Éditeur Apps Script › `Code.gs` › tout sélectionner (Cmd+A) › coller (Cmd+V) › enregistrer.
-3. *Déployer* › *Gérer les déploiements* › ✏️ › Version : **Nouvelle version** › *Déployer*.
-4. Ouvre l'URL `…/exec` : le numéro `version` affiché doit être le nouveau (3).
+3. Recharge la feuille › menu **FADEKIT** › *Installer / vérifier* (répare aussi les accents abîmés par une ancienne copie).
+4. *Déployer* › *Gérer les déploiements* › ✏️ › Version : **Nouvelle version** › *Déployer*.
+5. Ouvre l'URL `…/exec` : `version` doit être le nouveau numéro et `encoding` doit valoir `"ok"`.
+   `"broken"` = le code a été collé avec des accents abîmés : recommence à l'étape 1.
 `appsscript.json` ne change pas ; aucune nouvelle autorisation n'est demandée.
 
 Ce qui se règle facilement dans `Code.js` :
