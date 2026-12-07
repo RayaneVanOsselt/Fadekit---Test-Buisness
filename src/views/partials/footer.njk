@@ -1,0 +1,43 @@
+{%- import "partials/macros.njk" as ui -%}
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <img src="{{ asset('img/brand/fadekit-horizontal.svg') }}" alt="FADEKIT" width="225" height="30" loading="lazy" />
+        <p>{{ t.footer.tagline }}</p>
+        <p class="tiny">{{ t.footer.market }}</p>
+      </div>
+      <div class="footer-col">
+        <h2>{{ t.footer.product }}</h2>
+        <ul>
+          <li><a href="{{ url('studio') }}">{{ t.nav.studio }}</a></li>
+          <li><a href="{{ url('packs') }}">{{ t.nav.packs }}</a></li>
+          <li><a href="{{ url('pack-social') }}">{{ t.products.SOCIAL.name }}</a></li>
+          <li><a href="{{ url('pack-growth') }}">{{ t.products.PRO.name }}</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h2>{{ t.footer.help }}</h2>
+        <ul>
+          <li><a href="{{ url('faq') }}">{{ t.nav.faq }}</a></li>
+          <li><a href="{{ url('contact') }}">{{ t.cta.contact }}</a></li>
+          <li><a href="{{ url('access') }}">{{ t.footer.access }}</a></li>
+          <li><a href="{{ url('library') }}">{{ t.nav.library }}</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h2>{{ t.footer.legal }}</h2>
+        <ul>
+          {%- for id in legalOrder %}
+          <li><a href="{{ url(id) }}">{{ t.legalNav[id] }}</a></li>
+          {%- endfor %}
+        </ul>
+      </div>
+    </div>
+    <p class="footer-signature" aria-hidden="true">FADEKIT<span>.</span></p>
+    <div class="footer-bottom">
+      <p>© {{ year }} FADEKIT. {{ t.footer.rights }}</p>
+      <p>{{ t.common.version }} {{ version }}</p>
+    </div>
+  </div>
+</footer>

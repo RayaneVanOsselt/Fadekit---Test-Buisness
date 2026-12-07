@@ -1,0 +1,154 @@
+/* ==========================================================================
+   FADEKIT — Design tokens
+   Single source for colours, type, spacing, radius and motion.
+   To re-brand: change the values below (see docs/CHANGER-QUOI.md).
+   ========================================================================== */
+
+/* Fonts — self-hosted WOFF2, SIL Open Font License 1.1 (licences in /assets/fonts/) */
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('../fonts/space-grotesk-latin-wght-normal.woff2') format('woff2');
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Manrope';
+  src: url('../fonts/manrope-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+/* Studio-only display fonts: declared here, downloaded only when used */
+@font-face {
+  font-family: 'Anton';
+  src: url('../fonts/anton-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Bebas Neue';
+  src: url('../fonts/bebas-neue-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Playfair Display';
+  src: url('../fonts/playfair-display-latin-wght-normal.woff2') format('woff2');
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Playfair Display';
+  src: url('../fonts/playfair-display-latin-wght-italic.woff2') format('woff2');
+  font-weight: 400 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  /* Colour */
+  --c-bg: #101110;
+  --c-surface: #181a18;
+  --c-surface-2: #1f221f;
+  --c-surface-3: #262a26;
+  --c-text: #f5f4ee;
+  --c-muted: #a4a7a1;
+  --c-faint: #6f736d;
+  --c-border: #30332f;
+  --c-border-strong: #454a44;
+  --c-accent: #d9fa63;
+  --c-accent-hover: #e6ff8a;
+  --c-accent-ink: #101110; /* text placed ON the accent */
+  --c-accent-soft: rgba(217, 250, 99, 0.12);
+  --c-success: #7fe3a5;
+  --c-success-bg: rgba(127, 227, 165, 0.1);
+  --c-error: #ff9b8a;
+  --c-error-bg: rgba(255, 155, 138, 0.1);
+  --c-warning: #f6cf6e;
+  --c-warning-bg: rgba(246, 207, 110, 0.1);
+  --c-focus: #d9fa63;
+
+  /* Type */
+  --font-display: 'Space Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-body: 'Manrope', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  --fs-2xs: 0.75rem;
+  --fs-xs: 0.8125rem;
+  --fs-sm: 0.9375rem;
+  --fs-base: 1rem;
+  --fs-md: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --fs-lg: clamp(1.125rem, 1.02rem + 0.45vw, 1.375rem);
+  --fs-h4: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem);
+  --fs-h3: clamp(1.375rem, 1.2rem + 0.8vw, 1.875rem);
+  --fs-h2: clamp(2rem, 1.35rem + 2.9vw, 3.75rem);
+  --fs-h1: clamp(2.625rem, 1.4rem + 5.6vw, 6.5rem);
+  --fs-display: clamp(3.25rem, 1.2rem + 9vw, 10rem);
+
+  --lh-tight: 0.98;
+  --lh-snug: 1.15;
+  --lh-body: 1.6;
+  --ls-tight: -0.035em;
+  --ls-snug: -0.02em;
+  --ls-caps: 0.14em;
+
+  /* Spacing — 4/8 scale */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 40px;
+  --sp-8: 48px;
+  --sp-9: 64px;
+  --sp-10: 80px;
+  --sp-11: 96px;
+  --sp-12: 128px;
+  --section-y: clamp(72px, 6vw + 40px, 152px);
+
+  /* Layout */
+  --container: 1240px;
+  --container-narrow: 760px;
+  --gutter: clamp(16px, 4vw, 40px);
+  --gap: clamp(16px, 2vw, 24px);
+  --header-h: 72px;
+
+  /* Radius */
+  --r-xs: 6px;
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 24px;
+  --r-xl: 32px;
+  --r-pill: 999px;
+
+  /* Elevation */
+  --shadow-1: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 12px 32px -16px rgba(0, 0, 0, 0.7);
+  --shadow-2: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 30px 80px -30px rgba(0, 0, 0, 0.85);
+  --shadow-accent: 0 18px 50px -18px rgba(217, 250, 99, 0.45);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-1: 180ms;
+  --dur-2: 280ms;
+  --dur-3: 400ms;
+
+  /* Z-index */
+  --z-header: 50;
+  --z-drawer: 70;
+  --z-toast: 90;
+
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-1: 0ms;
+    --dur-2: 0ms;
+    --dur-3: 0ms;
+  }
+}

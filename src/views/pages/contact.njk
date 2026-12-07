@@ -1,0 +1,56 @@
+{% extends "layouts/base.njk" %}
+{%- import "partials/macros.njk" as ui -%}
+{%- set c = t.contact -%}
+{% block scripts %}
+    <script type="module" src="{{ asset('js/forms.js') }}"></script>
+{% endblock %}
+{% block main %}
+<section class="page-hero">
+  <div class="container">
+    <h1>{{ c.h1 }}</h1>
+    <p class="lead">{{ c.lead }}</p>
+  </div>
+</section>
+<section class="section">
+  <div class="container contact-grid">
+    <form class="form-grid card" data-api-form="contact" novalidate>
+      <div data-form-offline hidden>{{ ui.notice(c.offline, 'info', 'info') }}</div>
+      <div class="field">
+        <label class="field__label" for="ct-name">{{ c.name }}</label>
+        <input class="input" id="ct-name" name="name" type="text" autocomplete="given-name" required maxlength="80" data-error="{{ c.errors.name }}" />
+      </div>
+      <div class="field">
+        <label class="field__label" for="ct-email">{{ c.email }}</label>
+        <input class="input" id="ct-email" name="email" type="email" inputmode="email" autocomplete="email" required maxlength="254" data-error="{{ c.errors.email }}" />
+      </div>
+      <div class="field">
+        <label class="field__label" for="ct-topic">{{ c.topic }}</label>
+        <select class="select" id="ct-topic" name="topic">
+          {%- for k, v in c.topics %}<option value="{{ k }}">{{ v }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label class="field__label" for="ct-order">{{ c.order }} <span class="tiny muted">({{ t.common.optional }})</span></label>
+        <input class="input mono" id="ct-order" name="orderId" type="text" maxlength="40" placeholder="FK-…" />
+      </div>
+      <div class="field">
+        <label class="field__label" for="ct-msg">{{ c.message }}</label>
+        <textarea class="textarea" id="ct-msg" name="message" required minlength="10" maxlength="3000" data-error="{{ c.errors.message }}"></textarea>
+      </div>
+      <label class="check"><input type="checkbox" name="consent" required data-error="{{ c.errors.consent }}" /><span>{{ c.consent }} <a href="{{ url('privacy') }}">{{ t.legalNav.privacy }}</a></span></label>
+      <input class="hp-field" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <div class="notice notice--error" role="alert" data-form-error hidden></div>
+      <div data-form-sent hidden>{{ ui.notice(c.sent, 'success', 'check') }}</div>
+      <p>{{ ui.button(c.submit, '', '', 'arrow-right', 'submit') }}</p>
+    </form>
+    <aside class="stack">
+      <h2 class="h3-size">{{ c.asideTitle }}</h2>
+      <ul class="plan__list">
+        {%- for it in c.asideItems %}<li>{{ ui.icon('info') }}<span>{{ it }}</span></li>{% endfor %}
+      </ul>
+      <p class="muted small"><a class="link" href="{{ url('withdrawal') }}">{{ t.legalNav.withdrawal }} →</a></p>
+      <p class="muted small"><a class="link" href="{{ url('access') }}">{{ t.footer.access }} →</a></p>
+    </aside>
+  </div>
+</section>
+{% endblock %}

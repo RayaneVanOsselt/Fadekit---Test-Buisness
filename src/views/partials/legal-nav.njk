@@ -1,0 +1,7 @@
+<nav class="legal-nav" aria-label="{{ t.footer.legal }}">
+  <ul>
+    {%- for id in legalOrder %}
+    <li><a href="{{ url(id) }}"{% if page.id == id %} aria-current="page"{% endif %}>{{ t.legalNav[id] }}</a></li>
+    {%- endfor %}
+  </ul>
+</nav>

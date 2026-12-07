@@ -1,0 +1,45 @@
+{
+  "name": "fadekit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "FADEKIT — boîte à outils visuels pour barbiers (site statique FR/EN + Studio + API Cloudflare Worker).",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/serve.mjs",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "node --test --test-reporter=spec tests/unit/",
+    "test:e2e": "playwright test",
+    "content:validate": "node scripts/validate-templates.mjs",
+    "content:build": "node scripts/build-content.mjs",
+    "previews": "node scripts/render-previews.mjs",
+    "brand:export": "node scripts/export-brand.mjs",
+    "check:public": "node scripts/check-public.mjs",
+    "check:links": "node scripts/check-links.mjs",
+    "ci": "npm run lint && npm run content:validate && npm run build && npm test && npm run check:public && npm run check:links",
+    "worker:dev": "npm run build && wrangler dev",
+    "db:migrate:local": "wrangler d1 migrations apply fadekit-db --local",
+    "db:migrate:remote": "node scripts/confirm-target.mjs staging && wrangler d1 migrations apply fadekit-db-staging --remote --env staging",
+    "deploy:preview": "npm run ci && wrangler deploy --env staging",
+    "deploy:prod": "node scripts/launch-guard.mjs && npm run ci && wrangler deploy --env production"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource-variable/playfair-display": "^5.3.1",
+    "@fontsource-variable/space-grotesk": "^5.3.1",
+    "@fontsource/anton": "^5.3.1",
+    "@fontsource/bebas-neue": "^5.3.1",
+    "@playwright/test": "^1.65.2",
+    "eslint": "^9.39.5",
+    "globals": "^17.15.0",
+    "nunjucks": "^3.2.4",
+    "prettier": "^3.10.2"
+  }
+}

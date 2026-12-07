@@ -1,0 +1,15 @@
+{% extends "layouts/base.njk" %}
+{%- import "partials/macros.njk" as ui -%}
+{% block main %}
+<section class="section">
+  <div class="container not-found">
+    <div class="stack">
+      <p class="code" aria-hidden="true">404</p>
+      <h1 class="h2-size">{{ t.notFound.h1 }}</h1>
+      <p class="lead">{{ t.notFound.text }}</p>
+      <p class="cluster">{{ ui.btn(t.cta.backHome, url('home')) }}{{ ui.btn(t.cta.openStudio, url('studio'), 'secondary', '', '') }}</p>
+      <p class="tiny muted" lang="en">{{ en.notFound.text }} <a href="{{ rel }}en/">{{ en.cta.backHome }}</a></p>
+    </div>
+  </div>
+</section>
+{% endblock %}
