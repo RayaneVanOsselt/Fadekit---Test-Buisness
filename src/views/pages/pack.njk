@@ -1,0 +1,89 @@
+{% extends "layouts/base.njk" %}
+{%- import "partials/macros.njk" as ui -%}
+{%- set sku = page.data.sku -%}
+{%- set p = products[sku] -%}
+{%- set pt = t.products[sku] -%}
+{%- set isSocial = sku == 'SOCIAL' -%}
+{%- set d = t.pack.deliverables -%}
+{% block main %}
+<section class="page-hero">
+  <div class="container">
+    <ol class="breadcrumb">
+      <li><a href="{{ url('home') }}">{{ t.nav.home }}</a></li>
+      <li><a href="{{ url('packs') }}">{{ t.nav.packs }}</a></li>
+      <li aria-current="page">{{ pt.name }}</li>
+    </ol>
+    <div class="cluster">
+      {%- if p.status == 'preparing' %}<span class="badge badge--warning">{{ pt.badge }}</span>{% else %}<span class="badge badge--accent">{{ pt.badge }}</span>{% endif %}
+    </div>
+    <h1>{{ pt.name }}</h1>
+    <p class="lead">{{ t.pack.socialLead if isSocial else t.pack.growthLead }}</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container pack-layout">
+    <div class="stack stack--lg">
+      {%- if p.status == 'preparing' %}
+      {{ ui.notice(t.pack.preparingNotice, 'warning', 'alert') }}
+      {%- endif %}
+
+      <h2 class="h3-size">{{ t.pack.included }}</h2>
+      <ul class="deliverables">
+        {%- if isSocial %}
+        {%- set items = [['layers', d.templates20], ['text', d.captions30], ['file', d.usageGuide], ['image', d.png]] %}
+        {%- else %}
+        {%- set items = [['layers', d.templates60], ['file', d.ebook], ['calendar', d.calendar], ['video', d.scripts], ['calc', d.calculator], ['heart', d.loyalty], ['text', d.captions30], ['image', d.png]] %}
+        {%- endif %}
+        {%- for it in items %}
+        <li data-reveal><span class="ico-box">{{ ui.icon(it[0]) }}</span><div><strong>{{ it[1].title }}</strong><span>{{ it[1].text }}</span></div></li>
+        {%- endfor %}
+      </ul>
+
+      <h2 class="h3-size">{{ t.pack.whoFor }}</h2>
+      <p class="muted">{{ t.pack.socialWho if isSocial else t.pack.growthWho }}</p>
+
+      {%- if packTemplates.length %}
+      <h2 class="h3-size">{{ t.pack.previews }}</h2>
+      <ul class="gallery">
+        {%- for tpl in packTemplates %}
+        {{ ui.tplCard(tpl, t, lang, url, asset) }}
+        {%- endfor %}
+      </ul>
+      <p class="tiny muted">{{ t.common.fictionalNote }}</p>
+      {%- endif %}
+
+      <h2 class="h3-size">{{ t.pack.facts }}</h2>
+      <dl class="facts">
+        {%- for key, row in t.pack.factRows %}
+        <div><dt>{{ row.label }}</dt><dd>{{ row.value }}{% if key == 'license' %} <a class="link" href="{{ url('license') }}">→</a>{% elif key == 'withdrawal' %} <a class="link" href="{{ url('withdrawal') }}">→</a>{% endif %}</dd></div>
+        {%- endfor %}
+      </dl>
+    </div>
+
+    <aside class="pack-aside">
+      <div class="card plan spotlight{% if isSocial %} beam{% endif %}">
+        {%- if isSocial %}<span class="beam__ring" aria-hidden="true"></span>{% endif %}
+        <div class="plan__head"><h2 class="plan__name">{{ pt.name }}</h2></div>
+        <div class="plan__price"><strong>{{ p.priceDisplay }}</strong><span>{{ t.common.perUnit }}</span></div>
+        <p class="plan__desc">{{ pt.tagline }}</p>
+        <ul class="plan__list">
+          {%- for f in pt.features %}<li>{{ ui.icon('check') }}<span>{{ f }}</span></li>{% endfor %}
+        </ul>
+        <div class="plan__cta" data-buy data-sku="{{ sku }}" data-checkout="{{ url('checkout') }}?sku={{ sku }}">
+          {%- if p.status == 'ready' %}
+          <span data-buy-closed>{{ ui.btn(t.cta.salesClosed, '#', '', '', '', '', true) }}</span>
+          <span data-buy-open hidden>{{ ui.btn(t.cta.buy + ' — ' + p.priceDisplay, url('checkout') + '?sku=' + sku, '', '', 'arrow-right') }}</span>
+          <p class="plan__note" data-buy-closed>{{ t.checkout.closedText }}</p>
+          {%- else %}
+          {{ ui.btn(t.cta.soon, '#', '', '', '', '', true) }}
+          <p class="plan__note">{{ pt.note }}</p>
+          {%- endif %}
+          {{ ui.btn(t.cta.openStudio, url('studio'), 'secondary', '', 'arrow-right') }}
+        </div>
+      </div>
+      <p class="tiny muted">{{ t.common.vatNote }}</p>
+    </aside>
+  </div>
+</section>
+{% endblock %}

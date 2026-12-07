@@ -1,0 +1,7 @@
+{
+  "printWidth": 180,
+  "singleQuote": true,
+  "trailingComma": "all",
+  "semi": true,
+  "overrides": [{ "files": "*.njk", "options": { "parser": "html" } }]
+}

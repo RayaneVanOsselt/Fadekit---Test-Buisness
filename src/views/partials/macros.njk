@@ -1,0 +1,106 @@
+{#- Reusable UI macros. Keep markup here so pages stay short and consistent. -#}
+
+{% macro icon(name, cls='') -%}
+<svg class="icon {{ cls }}" aria-hidden="true" focusable="false"><use href="#i-{{ name }}" /></svg>
+{%- endmacro %}
+
+{#- Premium button: rolling label + sweep fill + magnetic pull (see components.css / site.js) -#}
+{% macro btn(label, href, variant='', size='', iconName='arrow-right', extra='', disabled=false) -%}
+{%- set cls = 'btn' + (' btn--' + variant if variant else '') + (' btn--' + size if size else '') -%}
+{%- if disabled -%}
+<span class="{{ cls }}" aria-disabled="true" role="link" {{ extra | safe }}>
+  <span class="btn__label"><span>{{ label }}</span></span>
+</span>
+{%- else -%}
+<a class="{{ cls }}" href="{{ href }}" data-magnetic {{ extra | safe }}>
+  <span class="btn__label"><span>{{ label }}</span><span aria-hidden="true">{{ label }}</span></span>
+  {%- if iconName %}<svg class="btn__icon icon" aria-hidden="true" focusable="false"><use href="#i-{{ iconName }}" /></svg>{% endif %}
+</a>
+{%- endif -%}
+{%- endmacro %}
+
+{% macro button(label, variant='', size='', iconName='', type='button', extra='') -%}
+{%- set cls = 'btn' + (' btn--' + variant if variant else '') + (' btn--' + size if size else '') -%}
+<button class="{{ cls }}" type="{{ type }}" {{ extra | safe }}>
+  <span class="btn__label"><span>{{ label }}</span><span aria-hidden="true">{{ label }}</span></span>
+  {%- if iconName %}<svg class="btn__icon icon" aria-hidden="true" focusable="false"><use href="#i-{{ iconName }}" /></svg>{% endif %}
+</button>
+{%- endmacro %}
+
+{% macro fadeBars(count=9, reveal=true) -%}
+<div class="fade-bars" aria-hidden="true"{% if reveal %} data-reveal{% endif %}>{% for i in range(0, count) %}<i></i>{% endfor %}</div>
+{%- endmacro %}
+
+{#- Split a list of words for the word-by-word entrance; `hl` words are highlighted -#}
+{% macro splitWords(words, hl) -%}
+<span class="split">{% for w in words %}<span class="w{% if w == hl %} hl{% endif %}"><span>{{ w }}</span></span>{% if not loop.last %} {% endif %}{% endfor %}</span>
+{%- endmacro %}
+
+{% macro eyebrow(text) -%}<p class="eyebrow">{{ text }}</p>{%- endmacro %}
+
+{#- Pricing card -#}
+{% macro plan(p, t, url, featured=false, guideHref='') -%}
+{%- set pt = t.products[p.sku] -%}
+<article class="card plan spotlight{% if featured %} plan--featured beam{% endif %}" data-reveal>
+  {%- if featured %}<span class="beam__ring" aria-hidden="true"></span>{% endif %}
+  <div class="plan__head">
+    <h3 class="plan__name">{{ pt.name }}</h3>
+    {%- if p.status == 'preparing' %}<span class="badge badge--warning">{{ pt.badge }}</span>
+    {%- elif featured %}<span class="badge badge--accent">{{ pt.badge }}</span>{% endif %}
+  </div>
+  <div class="plan__price"><strong>{{ p.priceDisplay }}</strong><span>{{ t.common.perUnit if p.priceCents > 0 else '' }}</span></div>
+  <p class="plan__desc">{{ pt.tagline }}</p>
+  <ul class="plan__list">
+    {%- for f in pt.features %}
+    <li>{{ icon('check') }}<span>{{ f }}</span></li>
+    {%- endfor %}
+  </ul>
+  <div class="plan__cta">
+    {%- if p.sku == 'FREE' %}
+    {{ btn(pt.cta, url('studio'), '', '', 'arrow-right', '', false) }}
+    {%- if guideHref %}
+    <p class="plan__note"><a class="link" href="{{ guideHref }}" download>{{ icon('download') }} {{ t.cta.downloadGuide }}</a></p>
+    {%- endif %}
+    {%- elif p.status == 'ready' %}
+    {{ btn(t.cta.seePack, url('pack-social') if p.sku == 'SOCIAL' else url('pack-growth'), 'secondary' if not featured else '', '', 'arrow-right') }}
+    <p class="plan__note">{{ t.cta.salesClosed }}</p>
+    {%- else %}
+    {{ btn(t.cta.seePack, url('pack-growth'), 'secondary', '', 'arrow-right') }}
+    <p class="plan__note">{{ pt.note }}</p>
+    {%- endif %}
+  </div>
+</article>
+{%- endmacro %}
+
+{#- Template preview card -#}
+{% macro tplCard(tpl, t, lang, url, asset) -%}
+<li class="tpl" data-cat="{{ tpl.category }}" data-tier="{{ tpl.tier }}">
+  <div class="tpl__media">
+    {%- if tpl.preview %}
+    <img src="{{ asset('previews/' + tpl.id + '.webp', false) }}" alt="{{ t.common.preview }} — {{ tpl.name[lang] }}" width="540" height="540" loading="lazy" decoding="async" />
+    {%- else %}
+    <span class="tpl__ph" aria-hidden="true">{{ fadeBars(5, false) }}</span>
+    {%- endif %}
+    {%- if tpl.tier == 'free' %}<span class="tpl__badge badge badge--accent">{{ t.common.free }}</span>
+    {%- else %}<span class="tpl__badge badge">{{ t.tiers[tpl.tier] }}</span><span class="tpl__lock" title="{{ t.studio.lockedLabel }}">{{ icon('lock') }}</span>{% endif %}
+  </div>
+  <div>
+    <p class="tpl__name">{{ tpl.name[lang] }}</p>
+    <p class="tpl__cat">{{ t.categories[tpl.category] }}</p>
+  </div>
+  {%- if tpl.tier == 'free' %}
+  <a class="tpl__link" href="{{ url('studio') }}?t={{ tpl.id }}"><span class="visually-hidden">{{ t.home.gallery.openFree }} : {{ tpl.name[lang] }}</span></a>
+  {%- else %}
+  <a class="tpl__link" href="{{ url('pack-social') if tpl.tier == 'social' else url('pack-growth') }}"><span class="visually-hidden">{{ t.home.gallery.locked if tpl.tier == 'social' else t.home.gallery.lockedPro }} : {{ tpl.name[lang] }}</span></a>
+  {%- endif %}
+</li>
+{%- endmacro %}
+
+{% macro notice(text, kind='info', iconName='info', title='') -%}
+<div class="notice notice--{{ kind }}" role="{{ 'alert' if kind == 'error' else 'status' }}">
+  {{ icon(iconName, 'notice__icon') }}
+  <div>{% if title %}<strong>{{ title }}</strong><br />{% endif %}{{ text }}</div>
+</div>
+{%- endmacro %}
+
+{% macro todo(t) -%}<span class="todo">[{{ t.common.toComplete }}]</span>{%- endmacro %}

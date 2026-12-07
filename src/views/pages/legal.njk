@@ -1,0 +1,22 @@
+{% extends "layouts/base.njk" %}
+{%- import "partials/macros.njk" as ui -%}
+{%- set doc = page.data.doc -%}
+{% block main %}
+<section class="page-hero">
+  <div class="container">
+    <h1>{{ t.legalNav[doc] }}</h1>
+    <p class="muted small">{{ t.common.version }} {{ site.legalVersion }}</p>
+  </div>
+</section>
+<section class="section">
+  <div class="container legal-layout">
+    {% include "partials/legal-nav.njk" %}
+    <div class="stack stack--lg">
+      {{ ui.notice(t.common.draftLegal, 'warning', 'alert') }}
+      <article class="prose">
+        {% include "legal/" + lang + "/" + doc + ".njk" %}
+      </article>
+    </div>
+  </div>
+</section>
+{% endblock %}

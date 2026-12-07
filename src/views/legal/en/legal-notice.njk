@@ -1,0 +1,20 @@
+{%- set L = site.legal -%}
+<p class="muted">The French version of the legal documents is the reference version for the Belgian launch market.</p>
+<h2>Publisher</h2>
+<ul>
+  <li><strong>Name or company name:</strong> {{ L.legalName or '' }}{% if not L.legalName %}<span class="todo">[TO COMPLETE: operator’s legal name]</span>{% endif %}</li>
+  <li><strong>Trade name:</strong> {{ L.tradeName }}</li>
+  <li><strong>Legal form:</strong> {{ L.status or '' }}{% if not L.status %}<span class="todo">[TO COMPLETE]</span>{% endif %}</li>
+  <li><strong>Geographic address:</strong> {{ L.address or '' }}{% if not L.address %}<span class="todo">[TO COMPLETE]</span>{% endif %}</li>
+  <li><strong>Company number (BCE/KBO):</strong> {{ L.bce or '' }}{% if not L.bce %}<span class="todo">[TO COMPLETE]</span>{% endif %}</li>
+  <li><strong>VAT number:</strong> {{ L.vat or '' }}{% if not L.vat %}<span class="todo">[TO COMPLETE — or small-business exemption statement if applicable]</span>{% endif %}</li>
+  <li><strong>Contact:</strong> {{ site.contactEmail or '' }}{% if not site.contactEmail %}<span class="todo">[TO COMPLETE: validated e-mail]</span>{% endif %} — or through the <a href="{{ url('contact') }}">contact page</a>.</li>
+</ul>
+<h2>Hosting</h2>
+<p>{{ L.host.name }} — {{ L.host.address }}. <span class="todo">[TO ADJUST to the host actually used]</span></p>
+<h2>Intellectual property</h2>
+<p>The FADEKIT brand, logo, texts, graphic templates and site code are protected. Any reproduction or reuse outside the <a href="{{ url('license') }}">usage licence</a> is prohibited without written permission. Fonts (Space Grotesk, Manrope, Anton, Bebas Neue, Playfair Display) are distributed under the SIL Open Font License 1.1.</p>
+<h2>Liability</h2>
+<p>We do our best to keep information accurate and up to date. Marketing content (guides, captions, tips) is general guidance: it guarantees no business result and is not legal, tax or accounting advice.</p>
+<h2>Governing law</h2>
+<p>This site is governed by Belgian law. Consumers keep the protection of the mandatory rules of their country of residence.</p>

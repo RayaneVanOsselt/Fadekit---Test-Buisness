@@ -1,0 +1,64 @@
+{%- import "partials/macros.njk" as ui -%}
+<!doctype html>
+<html lang="{{ lang }}" class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{{ title }}</title>
+    <meta name="description" content="{{ description }}" />
+    {%- if noindex %}
+    <meta name="robots" content="noindex, nofollow" />
+    {%- endif %}
+    <meta http-equiv="Content-Security-Policy" content="{{ csp }}" />
+    <meta name="referrer" content="{{ 'no-referrer' if strictReferrer else 'strict-origin-when-cross-origin' }}" />
+    <meta name="theme-color" content="#101110" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="format-detection" content="telephone=no" />
+    {%- if canonical %}
+    <link rel="canonical" href="{{ canonical }}" />
+    {%- endif %}
+    {%- for alt in alternates %}
+    <link rel="alternate" hreflang="{{ alt.hreflang }}" href="{{ alt.href }}" />
+    {%- endfor %}
+    <link rel="icon" href="{{ asset('img/brand/favicon.svg') }}" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="{{ asset('img/brand/apple-touch-icon.png') }}" />
+    <link rel="manifest" href="{{ rel }}manifest.webmanifest" />
+    <link rel="preload" href="{{ asset('fonts/space-grotesk-latin-wght-normal.woff2', false) }}" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="{{ asset('fonts/manrope-latin-wght-normal.woff2', false) }}" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="{{ asset('css/site.css') }}" />
+    {%- block head %}{% endblock %}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="FADEKIT" />
+    <meta property="og:title" content="{{ title }}" />
+    <meta property="og:description" content="{{ description }}" />
+    <meta property="og:locale" content="{{ t.meta.ogLocale }}" />
+    {%- if canonical %}
+    <meta property="og:url" content="{{ canonical }}" />
+    {%- endif %}
+    <meta property="og:image" content="{{ site.siteUrl }}/assets/img/brand/og-image-1200x630.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>{{ bootScript | safe }}</script>
+    <script type="application/ld+json">{{ jsonLd | safe }}</script>
+    <script type="module" src="{{ asset('js/site.js') }}"></script>
+    {%- block scripts %}{% endblock %}
+  </head>
+  <body class="page-{{ page.id }}" data-lang="{{ lang }}" data-api="{{ rel }}api/">
+    {% include "partials/icons.njk" %}
+    <a class="skip-link" href="#main">{{ t.nav.skip }}</a>
+    {%- if showStatus %}
+    <div class="status-bar" role="note">
+      <div class="container status-bar__inner"><span class="pulse-dot" aria-hidden="true"></span><span>{{ t.status.prelaunch }}</span></div>
+    </div>
+    {%- endif %}
+    {% include "partials/header.njk" %}
+    <main id="main" tabindex="-1">
+      {% block main %}{% endblock %}
+    </main>
+    {%- if not hideFooter %}
+    {% include "partials/footer.njk" %}
+    {%- endif %}
+    <div class="toast-region" aria-live="polite" aria-atomic="false" data-toasts></div>
+  </body>
+</html>

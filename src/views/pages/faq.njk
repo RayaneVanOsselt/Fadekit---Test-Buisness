@@ -1,0 +1,25 @@
+{% extends "layouts/base.njk" %}
+{%- import "partials/macros.njk" as ui -%}
+{% block head %}
+    <script type="application/ld+json">{{ faqJsonLd | safe }}</script>
+{% endblock %}
+{% block main %}
+<section class="page-hero">
+  <div class="container">
+    <h1>{{ t.faq.h1 }}</h1>
+    <p class="lead">{{ t.faq.lead }} <a class="link" href="{{ url('contact') }}">{{ t.cta.contact }} →</a></p>
+  </div>
+</section>
+<section class="section">
+  <div class="container container--narrow">
+    <div class="accordion">
+      {%- for item in t.faq.items %}
+      <details>
+        <summary>{{ item.q }}<span class="accordion__icon" aria-hidden="true"></span></summary>
+        <div class="accordion__body"><p>{{ item.a }}</p></div>
+      </details>
+      {%- endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

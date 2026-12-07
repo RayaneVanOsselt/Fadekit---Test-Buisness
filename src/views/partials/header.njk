@@ -1,0 +1,45 @@
+{%- import "partials/macros.njk" as ui -%}
+<header class="site-header" data-header>
+  <div class="container site-header__inner">
+    <a class="brand-link" href="{{ url('home') }}" aria-label="FADEKIT — {{ t.nav.home }}">
+      <img src="{{ asset('img/brand/fadekit-horizontal.svg') }}" alt="FADEKIT" width="195" height="26" />
+    </a>
+    <nav class="nav" aria-label="{{ t.nav.main }}">
+      <ul>
+        <li><a href="{{ url('studio') }}"{% if page.id == 'studio' %} aria-current="page"{% endif %}>{{ t.nav.studio }}</a></li>
+        <li><a href="{{ url('packs') }}"{% if page.id == 'packs' or page.id.startsWith('pack-') %} aria-current="page"{% endif %}>{{ t.nav.packs }}</a></li>
+        <li><a href="{{ url('faq') }}"{% if page.id == 'faq' %} aria-current="page"{% endif %}>{{ t.nav.faq }}</a></li>
+      </ul>
+    </nav>
+    <div class="header-actions">
+      <div class="lang-switch" role="group" aria-label="{{ t.nav.language }}">
+        {%- for l in site.languages %}
+        {%- if l == lang %}
+        <span aria-current="true" lang="{{ l }}">{{ l | upper }}</span>
+        {%- else %}
+        <a href="{{ alt[l] }}" hreflang="{{ l }}" lang="{{ l }}" data-lang-link="{{ l }}" title="{{ t.nav.switchTo }}">{{ l | upper }}</a>
+        {%- endif %}
+        {%- endfor %}
+      </div>
+      {%- if page.id != 'studio' %}
+      {{ ui.btn(t.cta.primary, url('studio'), '', 'sm') }}
+      {%- endif %}
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle data-label-open="{{ t.nav.menu }}" data-label-close="{{ t.nav.close }}">
+        <span class="menu-toggle__bars" aria-hidden="true"><span></span></span>
+        <span class="visually-hidden" data-menu-label>{{ t.nav.menu }}</span>
+      </button>
+    </div>
+  </div>
+</header>
+<div class="mobile-menu" id="mobile-menu" hidden data-mobile-menu>
+  <nav aria-label="{{ t.nav.main }}">
+    <ul>
+      <li><a href="{{ url('home') }}">{{ t.nav.home }}</a></li>
+      <li><a href="{{ url('studio') }}">{{ t.nav.studio }}</a></li>
+      <li><a href="{{ url('packs') }}">{{ t.nav.packs }}</a></li>
+      <li><a href="{{ url('faq') }}">{{ t.nav.faq }}</a></li>
+      <li><a href="{{ url('library') }}">{{ t.nav.library }}</a></li>
+    </ul>
+  </nav>
+  {{ ui.btn(t.cta.primary, url('studio'), '', 'lg', 'arrow-right', 'data-full') }}
+</div>

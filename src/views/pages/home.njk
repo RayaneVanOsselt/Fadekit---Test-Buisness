@@ -1,0 +1,234 @@
+{% extends "layouts/base.njk" %}
+{%- import "partials/macros.njk" as ui -%}
+
+{% block scripts %}
+    <script type="module" src="{{ asset('js/hero-demo.js') }}"></script>
+{% endblock %}
+
+{% block main %}
+{#- ===== Hero ===== -#}
+<section class="hero" aria-labelledby="hero-title">
+  <div class="container hero__grid">
+    <div class="hero__copy">
+      {{ ui.eyebrow(t.home.eyebrow) }}
+      <h1 id="hero-title">{{ ui.splitWords(t.home.h1, t.home.h1Highlight) }}</h1>
+      <p class="lead">{{ t.home.lead }}</p>
+      <div class="hero__actions">
+        {{ ui.btn(t.cta.primary, url('studio'), '', 'lg') }}
+        {{ ui.btn(t.cta.secondary, '#packs', 'secondary', 'lg', '') }}
+      </div>
+      <ul class="hero__meta">
+        {%- for m in t.home.meta %}
+        <li>{{ ui.icon('check') }}{{ m }}</li>
+        {%- endfor %}
+      </ul>
+    </div>
+
+    <div class="demo" data-hero-demo data-template="free-creneaux" data-src="{{ asset('templates/free.json') }}" data-default-salon="{{ t.home.demo.defaultSalon }}">
+      <div class="demo__bar">
+        <span class="demo__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>{{ t.home.demo.label }}</span>
+        <span class="badge badge--accent">{{ t.home.demo.tag }}</span>
+      </div>
+      <div class="demo__stage">
+        <canvas class="demo__canvas" width="1080" height="1350" role="img" aria-label="{{ t.home.demo.canvasLabel }}" data-demo-canvas></canvas>
+        <noscript><p class="small muted">{{ t.home.demo.fallback }}</p></noscript>
+      </div>
+      <div class="demo__controls">
+        <label class="field">
+          <span class="field__label">{{ t.home.demo.salonLabel }}</span>
+          <input class="input" type="text" maxlength="24" autocomplete="organization" placeholder="{{ t.home.demo.salonPlaceholder }}" value="{{ t.home.demo.defaultSalon }}" data-demo-salon />
+        </label>
+        <div class="demo__row">
+          <div class="demo__formats" role="group" aria-label="{{ t.home.demo.formatLabel }}">
+            <button class="chip" type="button" aria-pressed="false" data-demo-format="story">{{ t.formats.story }}</button>
+            <button class="chip" type="button" aria-pressed="false" data-demo-format="square">{{ t.formats.square }}</button>
+            <button class="chip" type="button" aria-pressed="true" data-demo-format="portrait">{{ t.formats.portrait }}</button>
+          </div>
+          <div class="demo__swatches" role="group" aria-label="{{ t.home.demo.colorLabel }}">
+            <button type="button" aria-pressed="true" data-demo-accent="#D9FA63"><span class="visually-hidden">Lime</span></button>
+            <button type="button" aria-pressed="false" data-demo-accent="#FF6B3D"><span class="visually-hidden">Orange</span></button>
+            <button type="button" aria-pressed="false" data-demo-accent="#8FD3FF"><span class="visually-hidden">Bleu</span></button>
+            <button type="button" aria-pressed="false" data-demo-accent="#F5F4EE"><span class="visually-hidden">Blanc</span></button>
+          </div>
+        </div>
+        {{ ui.btn(t.home.demo.open, url('studio') + '?t=free-creneaux', 'secondary', '', 'arrow-right', 'data-demo-open') }}
+      </div>
+    </div>
+  </div>
+</section>
+
+{#- ===== Category ticker ===== -#}
+<div class="ticker" aria-label="{{ t.home.gallery.eyebrow }}">
+  <div class="marquee">
+    <ul class="marquee__track">
+      {%- for c in t.home.ticker %}<li>{{ c }}</li>{% endfor %}
+    </ul>
+    <ul class="marquee__track" aria-hidden="true">
+      {%- for c in t.home.ticker %}<li>{{ c }}</li>{% endfor %}
+    </ul>
+  </div>
+</div>
+
+{#- ===== How it works ===== -#}
+<section class="section" aria-labelledby="how-title">
+  <div class="container">
+    <div class="section-head section-head--split">
+      <div class="stack">
+        {{ ui.eyebrow(t.home.how.eyebrow) }}
+        <h2 id="how-title" data-reveal>{{ t.home.how.title }}</h2>
+      </div>
+      <p class="lead" data-reveal>{{ t.home.how.lead }}</p>
+    </div>
+    <ol class="steps">
+      {%- for s in t.home.how.steps %}
+      <li class="card step spotlight" data-reveal>
+        <span class="step__num" aria-hidden="true">0{{ loop.index }}</span>
+        <h3>{{ s.title }}</h3>
+        <p class="muted">{{ s.text }}</p>
+        <div class="step__visual" aria-hidden="true">
+          {%- if loop.index == 1 %}<div class="mini-gallery"><i></i><i></i><i></i></div>
+          {%- elif loop.index == 2 %}<div class="mini-form"><i></i><i></i><i></i></div>
+          {%- else %}<div class="mini-export"><b>{{ ui.icon('download') }}</b><span>visuel-1080x1920.png</span></div>{% endif %}
+        </div>
+      </li>
+      {%- endfor %}
+    </ol>
+  </div>
+</section>
+
+{#- ===== Features (bento) ===== -#}
+<section class="section section--line" aria-labelledby="features-title">
+  <div class="container">
+    <div class="section-head section-head--split">
+      <div class="stack">
+        {{ ui.eyebrow(t.home.features.eyebrow) }}
+        <h2 id="features-title" data-reveal>{{ t.home.features.title }}</h2>
+      </div>
+      <p class="lead" data-reveal>{{ t.home.features.lead }}</p>
+    </div>
+    {%- set f = t.home.features.items %}
+    <div class="bento">
+      <article class="card spotlight b-7" data-reveal>
+        <h3>{{ f.niche.title }}</h3>
+        <p>{{ f.niche.text }}</p>
+        <div class="card__foot cluster">
+          {%- for c in ['availability','prices','closing','news','beforeafter','booking'] %}
+          <span class="badge badge--outline">{{ t.categories[c] }}</span>
+          {%- endfor %}
+        </div>
+      </article>
+      <article class="card spotlight b-5" data-reveal>
+        <h3>{{ f.formats.title }}</h3>
+        <p>{{ f.formats.text }}</p>
+        <div class="card__foot formats-demo" aria-hidden="true">
+          <figure><span class="f-story"></span><figcaption>9:16</figcaption></figure>
+          <figure><span class="f-square"></span><figcaption>1:1</figcaption></figure>
+          <figure><span class="f-portrait"></span><figcaption>4:5</figcaption></figure>
+        </div>
+      </article>
+      <article class="card spotlight b-4" data-reveal>
+        <h3>{{ f.privacy.title }}</h3>
+        <p>{{ f.privacy.text }}</p>
+        <div class="card__foot privacy-visual">{{ ui.icon('shield') }}<span>{{ f.privacy.visual }}</span></div>
+      </article>
+      <article class="card spotlight b-4" data-reveal>
+        <h3>{{ f.once.title }}</h3>
+        <p>{{ f.once.text }}</p>
+        <div class="card__foot big-figure" aria-hidden="true">{{ f.once.figure }}</div>
+      </article>
+      <article class="card spotlight b-4" data-reveal>
+        <h3>{{ f.account.title }}</h3>
+        <p>{{ f.account.text }}</p>
+        <div class="card__foot">{{ ui.btn(t.cta.openStudio, url('studio'), 'ghost', 'sm') }}</div>
+      </article>
+    </div>
+  </div>
+</section>
+
+{#- ===== Template gallery ===== -#}
+<section class="section section--line" id="modeles" aria-labelledby="gallery-title" data-gallery>
+  <div class="container">
+    <div class="section-head section-head--split">
+      <div class="stack">
+        {{ ui.eyebrow(t.home.gallery.eyebrow) }}
+        <h2 id="gallery-title" data-reveal>{{ t.home.gallery.title }}</h2>
+      </div>
+      <p class="lead" data-reveal>{{ t.home.gallery.lead }}</p>
+    </div>
+    <div class="filters" role="group" aria-label="{{ t.home.gallery.eyebrow }}">
+      <button class="chip" type="button" aria-pressed="true" data-filter="all">{{ t.categories.all }}</button>
+      {%- for c in galleryCategories %}
+      <button class="chip" type="button" aria-pressed="false" data-filter="{{ c }}">{{ t.categories[c] }}</button>
+      {%- endfor %}
+    </div>
+    <ul class="gallery">
+      {%- for tpl in galleryTemplates %}
+      {{ ui.tplCard(tpl, t, lang, url, asset) }}
+      {%- endfor %}
+    </ul>
+    <p class="tiny muted" data-gallery-empty hidden>{{ t.home.gallery.empty }}</p>
+    <p class="tiny muted">{{ t.common.fictionalNote }}</p>
+  </div>
+</section>
+
+{#- ===== Pricing ===== -#}
+<section class="section section--line" id="packs" aria-labelledby="pricing-title">
+  <div class="container">
+    <div class="section-head section-head--split">
+      <div class="stack">
+        {{ ui.eyebrow(t.home.pricing.eyebrow) }}
+        <h2 id="pricing-title" data-reveal>{{ t.home.pricing.title }}</h2>
+      </div>
+      <p class="lead" data-reveal>{{ t.home.pricing.lead }}</p>
+    </div>
+    <div class="pricing">
+      {{ ui.plan(products.FREE, t, url, false, asset('downloads/fadekit-mini-guide-' + lang + '.pdf', false)) }}
+      {{ ui.plan(products.SOCIAL, t, url, true) }}
+      {{ ui.plan(products.PRO, t, url) }}
+    </div>
+    <div class="card elite-strip" data-reveal>
+      <div class="stack">
+        <div class="cluster"><h3 class="plan__name">{{ t.products.ELITE.name }}</h3><span class="badge badge--outline">{{ t.products.ELITE.badge }}</span></div>
+        <p class="muted small">{{ t.products.ELITE.tagline }} {{ t.products.ELITE.note }}</p>
+      </div>
+    </div>
+    <p class="tiny muted">{{ t.common.vatNote }}</p>
+  </div>
+</section>
+
+{#- ===== FAQ ===== -#}
+<section class="section section--line" aria-labelledby="faq-title">
+  <div class="container">
+    <div class="grid">
+      <div class="faq-intro stack">
+        {{ ui.eyebrow(t.home.faq.eyebrow) }}
+        <h2 id="faq-title" data-reveal>{{ t.home.faq.title }}</h2>
+        <p><a class="link" href="{{ url('faq') }}">{{ t.home.faq.more }} →</a></p>
+      </div>
+      <div class="accordion faq-list">
+        {%- for item in t.faq.items | batch(6) | first %}
+        <details>
+          <summary>{{ item.q }}<span class="accordion__icon" aria-hidden="true"></span></summary>
+          <div class="accordion__body"><p>{{ item.a }}</p></div>
+        </details>
+        {%- endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+{#- ===== Final CTA ===== -#}
+<section class="section--tight">
+  <div class="container">
+    <div class="cta-band" data-reveal>
+      {{ ui.fadeBars(10, false) }}
+      <div>
+        <h2>{{ t.home.final.title }}</h2>
+        <p>{{ t.home.final.text }}</p>
+      </div>
+      {{ ui.btn(t.cta.primary, url('studio'), '', 'lg') }}
+    </div>
+  </div>
+</section>
+{% endblock %}

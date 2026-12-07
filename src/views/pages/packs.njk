@@ -1,0 +1,57 @@
+{% extends "layouts/base.njk" %}
+{%- import "partials/macros.njk" as ui -%}
+{% block main %}
+<section class="page-hero">
+  <div class="container">
+    {{ ui.eyebrow(t.packs.eyebrow) }}
+    <h1>{{ t.packs.h1 }}</h1>
+    <p class="lead">{{ t.packs.lead }}</p>
+  </div>
+</section>
+
+<section class="section--tight section">
+  <div class="container stack">
+    <div class="pricing">
+      {{ ui.plan(products.FREE, t, url, false, asset('downloads/fadekit-mini-guide-' + lang + '.pdf', false)) }}
+      {{ ui.plan(products.SOCIAL, t, url, true) }}
+      {{ ui.plan(products.PRO, t, url) }}
+    </div>
+    <div class="card elite-strip">
+      <div class="stack">
+        <div class="cluster"><h2 class="plan__name">{{ t.products.ELITE.name }}</h2><span class="badge badge--outline">{{ t.products.ELITE.badge }}</span></div>
+        <p class="muted small">{{ t.products.ELITE.tagline }} {{ t.products.ELITE.note }}</p>
+      </div>
+    </div>
+    <p class="tiny muted">{{ t.common.vatNote }}</p>
+  </div>
+</section>
+
+<section class="section section--line" aria-labelledby="compare-title">
+  <div class="container">
+    <h2 id="compare-title" class="section-head">{{ t.packs.compareTitle }}</h2>
+    {%- set tb = t.packs.table %}
+    <div class="compare-wrap" tabindex="0" role="region" aria-labelledby="compare-title">
+      <table class="compare">
+        <thead>
+          <tr>
+            <th scope="col">{{ tb.feature }}</th>
+            <th scope="col">{{ t.products.FREE.name }}<br /><span class="muted small">{{ products.FREE.priceDisplay }}</span></th>
+            <th scope="col" class="col-featured">{{ t.products.SOCIAL.name }}<br /><span class="muted small">{{ products.SOCIAL.priceDisplay }}</span></th>
+            <th scope="col">{{ t.products.PRO.name }}<br /><span class="muted small">{{ products.PRO.priceDisplay }} · {{ t.products.PRO.badge }}</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">{{ tb.templates }}</th><td>3</td><td class="col-featured">20</td><td>60</td></tr>
+          <tr><th scope="row">{{ tb.export }}</th><td>{{ ui.icon('check') }}</td><td class="col-featured">{{ ui.icon('check') }}</td><td>{{ ui.icon('check') }}</td></tr>
+          <tr><th scope="row">{{ tb.guide }}</th><td>{{ tb.miniGuide }}</td><td class="col-featured">{{ tb.usageGuide }}</td><td>{{ tb.fullGuide }}</td></tr>
+          <tr><th scope="row">{{ tb.captions }}</th><td class="is-off">—</td><td class="col-featured">30</td><td>30</td></tr>
+          <tr><th scope="row">{{ tb.calendar }}</th><td class="is-off">—</td><td class="col-featured is-off">—</td><td>{{ ui.icon('check') }}</td></tr>
+          <tr><th scope="row">{{ tb.scripts }}</th><td class="is-off">—</td><td class="col-featured is-off">—</td><td>15</td></tr>
+          <tr><th scope="row">{{ tb.calculator }}</th><td class="is-off">—</td><td class="col-featured is-off">—</td><td>{{ ui.icon('check') }}</td></tr>
+          <tr><th scope="row">{{ tb.loyalty }}</th><td class="is-off">—</td><td class="col-featured is-off">—</td><td>10</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

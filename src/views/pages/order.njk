@@ -1,0 +1,28 @@
+{% extends "layouts/base.njk" %}
+{%- import "partials/macros.njk" as ui -%}
+{%- set o = t.order -%}
+{% block scripts %}
+    <script type="module" src="{{ asset('js/commerce.js') }}"></script>
+{% endblock %}
+{% block main %}
+<section class="section">
+  <div class="container">
+    {#- State is ALWAYS verified server-side: the URL alone never shows success. -#}
+    <div class="state-card" data-order-state data-expected="{{ page.data.state }}" data-library="{{ url('library') }}" data-access="{{ url('access') }}" data-checkout="{{ url('checkout') }}">
+      <span class="state-icon" data-order-icon><span class="spinner" aria-hidden="true"></span></span>
+      <h1 class="h2-size" data-order-title>{{ o.cancelledTitle if page.data.state == 'cancelled' else o.checking }}</h1>
+      <p class="lead" data-order-text>{{ o.cancelledText if page.data.state == 'cancelled' else o.checkingText }}</p>
+      <dl class="summary" data-order-summary hidden>
+        <div><dt>{{ o.orderNumber }}</dt><dd class="mono" data-order-id></dd></div>
+      </dl>
+      <div class="cluster" data-order-actions>
+        {%- if page.data.state == 'cancelled' %}
+        {{ ui.btn(o.retry, url('packs'), '', '', 'arrow-right') }}
+        {{ ui.btn(t.cta.openStudio, url('studio'), 'secondary', '', '') }}
+        {%- endif %}
+      </div>
+    </div>
+  </div>
+</section>
+<script type="application/json" id="order-i18n">{{ orderI18n | safe }}</script>
+{% endblock %}

@@ -1,0 +1,120 @@
+{% extends "layouts/base.njk" %}
+{%- import "partials/macros.njk" as ui -%}
+{%- set s = t.studio -%}
+
+{% block head %}
+    <link rel="stylesheet" href="{{ asset('css/studio.css') }}" />
+{% endblock %}
+{% block scripts %}
+    <script type="module" src="{{ asset('js/studio/editor.js') }}"></script>
+{% endblock %}
+
+{% block main %}
+<script type="application/json" id="studio-data">{{ studioData | safe }}</script>
+<section class="studio" data-studio aria-labelledby="studio-title">
+  <div class="studio__head container-fluid">
+    <div class="studio__title">
+      <h1 id="studio-title">{{ s.h1 }}</h1>
+      <p class="muted small">{{ s.intro }}</p>
+    </div>
+    <div class="studio__draft">
+      <span class="tiny muted" data-draft-status aria-live="polite"></span>
+      <button class="btn btn--ghost btn--sm" type="button" data-draft-clear>
+        <span class="btn__label"><span>{{ s.draftClear }}</span><span aria-hidden="true">{{ s.draftClear }}</span></span>
+      </button>
+    </div>
+  </div>
+
+  <noscript><div class="container">{{ ui.notice(s.noscript, 'warning', 'alert') }}</div></noscript>
+
+  <div class="studio__layout">
+    {#- Template library -#}
+    <aside class="studio__lib sheet" id="studio-lib" aria-labelledby="lib-title" data-sheet="lib">
+      <div class="sheet__head">
+        <h2 id="lib-title" class="studio__h2">{{ s.templatesTitle }}</h2>
+        <button class="sheet__close btn btn--ghost btn--icon btn--sm" type="button" data-sheet-close aria-label="{{ s.closePanel }}">{{ ui.icon('x') }}</button>
+      </div>
+      <div class="studio__filters filters" role="group" aria-label="{{ s.templatesTitle }}" data-lib-filters></div>
+      <ul class="studio__tpls" data-lib-list aria-busy="true">
+        <li class="skeleton studio__tpl-skel"></li><li class="skeleton studio__tpl-skel"></li><li class="skeleton studio__tpl-skel"></li><li class="skeleton studio__tpl-skel"></li>
+      </ul>
+    </aside>
+
+    {#- Canvas stage -#}
+    <div class="studio__stage">
+      <div class="studio__toolbar" role="toolbar" aria-label="{{ s.format }}">
+        <div class="seg" role="group" aria-label="{{ s.format }}" data-formats>
+          <button class="chip" type="button" data-format="story" aria-pressed="false">{{ t.formats.story }}<span class="tiny mono"> 9:16</span></button>
+          <button class="chip" type="button" data-format="square" aria-pressed="false">{{ t.formats.square }}<span class="tiny mono"> 1:1</span></button>
+          <button class="chip" type="button" data-format="portrait" aria-pressed="true">{{ t.formats.portrait }}<span class="tiny mono"> 4:5</span></button>
+        </div>
+        <div class="studio__tools">
+          <button class="tool" type="button" data-action="zoom-out" aria-label="{{ s.zoomOut }}" title="{{ s.zoomOut }}">{{ ui.icon('zoom-out') }}</button>
+          <output class="tool-readout mono" data-zoom-readout aria-label="{{ s.zoom }}">100%</output>
+          <button class="tool" type="button" data-action="zoom-in" aria-label="{{ s.zoomIn }}" title="{{ s.zoomIn }}">{{ ui.icon('zoom-in') }}</button>
+          <button class="tool" type="button" data-action="zoom-fit" aria-label="{{ s.zoomFit }}" title="{{ s.zoomFit }}">{{ ui.icon('fit') }}</button>
+          <span class="tool-sep" aria-hidden="true"></span>
+          <button class="tool" type="button" data-action="safe" aria-pressed="false" aria-label="{{ s.safe }}" title="{{ s.safe }}">{{ ui.icon('scan') }}</button>
+          <span class="tool-sep" aria-hidden="true"></span>
+          <button class="tool" type="button" data-action="undo" aria-label="{{ s.undo }}" title="{{ s.undo }}" disabled>{{ ui.icon('undo') }}</button>
+          <button class="tool" type="button" data-action="redo" aria-label="{{ s.redo }}" title="{{ s.redo }}" disabled>{{ ui.icon('redo') }}</button>
+          <button class="tool" type="button" data-action="reset" aria-label="{{ s.reset }}" title="{{ s.reset }}">{{ ui.icon('reset') }}</button>
+        </div>
+      </div>
+
+      <div class="studio__viewport" data-viewport>
+        <div class="studio__artboard" data-artboard>
+          <canvas class="studio__canvas" width="1080" height="1350" role="img" aria-label="{{ s.canvasLabel }}" data-canvas></canvas>
+        </div>
+        <div class="studio__locked" data-locked hidden>
+          <div class="studio__locked-card card">
+            <span class="state-icon">{{ ui.icon('lock') }}</span>
+            <h2 class="studio__h2">{{ s.lockedTitle }}</h2>
+            <p class="muted small" data-locked-text></p>
+            <a class="btn btn--sm" href="#" data-locked-cta data-magnetic><span class="btn__label"><span>{{ s.lockedCta }}</span><span aria-hidden="true">{{ s.lockedCta }}</span></span></a>
+          </div>
+        </div>
+        <div class="studio__loading" data-loading>
+          <span class="spinner" aria-hidden="true"></span><span class="small muted">{{ s.loadingTemplates }}</span>
+        </div>
+      </div>
+
+      <div class="studio__messages" aria-live="polite" data-messages></div>
+      <p class="studio__sample tiny muted">{{ s.sampleNote }}</p>
+    </div>
+
+    {#- Customisation panel -#}
+    <aside class="studio__panel sheet" id="studio-panel" aria-labelledby="panel-title" data-sheet="panel">
+      <div class="sheet__head">
+        <h2 id="panel-title" class="studio__h2">{{ s.openPanel }}</h2>
+        <button class="sheet__close btn btn--ghost btn--icon btn--sm" type="button" data-sheet-close aria-label="{{ s.closePanel }}">{{ ui.icon('x') }}</button>
+      </div>
+      <div class="tabs" role="tablist" aria-label="{{ s.openPanel }}">
+        <button class="tab" role="tab" id="tab-content" aria-controls="pane-content" aria-selected="true" data-tab="content">{{ ui.icon('type') }}{{ s.tabs.content }}</button>
+        <button class="tab" role="tab" id="tab-style" aria-controls="pane-style" aria-selected="false" tabindex="-1" data-tab="style">{{ ui.icon('palette') }}{{ s.tabs.style }}</button>
+        <button class="tab" role="tab" id="tab-images" aria-controls="pane-images" aria-selected="false" tabindex="-1" data-tab="images">{{ ui.icon('image') }}{{ s.tabs.images }}</button>
+      </div>
+      <form class="studio__form" data-form novalidate autocomplete="off">
+        <div class="pane" role="tabpanel" id="pane-content" aria-labelledby="tab-content" data-pane="content"></div>
+        <div class="pane" role="tabpanel" id="pane-style" aria-labelledby="tab-style" data-pane="style" hidden></div>
+        <div class="pane" role="tabpanel" id="pane-images" aria-labelledby="tab-images" data-pane="images" hidden></div>
+      </form>
+      <div class="studio__export">
+        <button class="btn btn--block btn--lg" type="button" data-action="export" data-magnetic>
+          <span class="btn__label"><span>{{ s.export }}</span><span aria-hidden="true">{{ s.export }}</span></span>
+          <svg class="btn__icon icon" aria-hidden="true" focusable="false"><use href="#i-download" /></svg>
+        </button>
+        <p class="tiny muted">{{ s.draftNote }}</p>
+      </div>
+    </aside>
+  </div>
+
+  {#- Mobile action bar -#}
+  <div class="studio__mobilebar" role="group" aria-label="{{ s.h1 }}">
+    <button class="mb-btn" type="button" data-open-sheet="lib" aria-controls="studio-lib" aria-expanded="false">{{ ui.icon('grid') }}<span>{{ s.tabs.templates }}</span></button>
+    <button class="mb-btn" type="button" data-open-sheet="panel" aria-controls="studio-panel" aria-expanded="false">{{ ui.icon('sliders') }}<span>{{ s.openPanel }}</span></button>
+    <button class="mb-btn mb-btn--primary" type="button" data-action="export">{{ ui.icon('download') }}<span>PNG</span></button>
+  </div>
+  <div class="sheet-backdrop" data-sheet-backdrop hidden></div>
+</section>
+{% endblock %}

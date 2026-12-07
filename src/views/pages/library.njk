@@ -1,0 +1,28 @@
+{% extends "layouts/base.njk" %}
+{%- import "partials/macros.njk" as ui -%}
+{%- set l = t.library -%}
+{% block scripts %}
+    <script type="module" src="{{ asset('js/commerce.js') }}"></script>
+{% endblock %}
+{% block main %}
+<section class="page-hero">
+  <div class="container">
+    <h1>{{ l.h1 }}</h1>
+    <p class="lead">{{ l.lead }}</p>
+  </div>
+</section>
+<section class="section">
+  <div class="container stack stack--lg" data-library data-studio-url="{{ url('studio') }}" data-access-url="{{ url('access') }}">
+    <div data-library-loading class="cluster"><span class="spinner" aria-hidden="true"></span><span class="muted small">{{ t.common.loading }}</span></div>
+    <div data-library-offline hidden>{{ ui.notice(l.offline, 'info', 'info') }}</div>
+    <div data-library-signedout hidden class="stack">
+      {{ ui.notice(l.signedOut, 'info', 'mail') }}
+      <p class="cluster">{{ ui.btn(t.order.requestLink, url('access')) }}</p>
+    </div>
+    <ul class="library-list" data-library-list hidden></ul>
+    <p data-library-empty hidden class="muted">{{ l.empty }}</p>
+    <p data-library-signout-wrap hidden><button class="btn btn--ghost btn--sm" type="button" data-library-signout><span class="btn__label"><span>{{ l.signOut }}</span><span aria-hidden="true">{{ l.signOut }}</span></span></button></p>
+  </div>
+</section>
+<script type="application/json" id="library-i18n">{{ libraryI18n | safe }}</script>
+{% endblock %}
