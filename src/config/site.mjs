@@ -12,7 +12,7 @@ const siteUrl = (process.env.SITE_URL || 'http://localhost:8080').replace(/\/+$/
  * Paste it in FORMS_URL below, or set the FADEKIT_FORMS_URL variable (GitHub › Settings › Secrets and variables › Actions › Variables).
  * null = forms shown but disabled, with an honest notice.
  */
-const FORMS_URL = null; // e.g. 'https://script.google.com/macros/s/AKfy…/exec'
+const FORMS_URL = 'https://script.google.com/macros/s/AKfycbz228xPrgH4cbi4cZv9JpPWNjmDJbCxc0bP9HrBMMd-N-yyhz1OxpXy1TtfjzR-ExHScw/exec';
 const formsUrl = (process.env.FADEKIT_FORMS_URL || '').trim() || FORMS_URL;
 
 export default {

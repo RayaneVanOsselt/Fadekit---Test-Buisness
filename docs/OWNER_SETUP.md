@@ -61,7 +61,9 @@ Il tourne chez Google, ordinateur éteint, gratuitement.
 3. Sur le site en ligne : envoie un message depuis *Contact* et inscris-toi sur la page d'un pack.
    Tu dois recevoir l'e-mail et voir les lignes dans les onglets *Messages* et *Liste d'attente*.
 
-(Variante : envoie-moi l'URL, elle n'est pas secrète, et je l'inscris dans `src/config/site.mjs`.)
+(Variante : envoie-moi l'URL, elle n'est pas secrète, et je l'inscris dans `src/config/site.mjs`.
+**C'est ce qui a été fait le 2026-12-07** : la variable GitHub est donc facultative. Si tu la crées, elle remplace
+l'URL écrite dans `site.mjs`, par exemple pour passer à un autre déploiement sans modifier le code.)
 
 ## 4. Si tu modifies le script plus tard
 

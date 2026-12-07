@@ -15,7 +15,7 @@
 | `npm run check:public` | ✓ aucune source premium, fichier privé, secret, source map ou adresse e-mail publiés |
 | `npm run check:links` | ✓ 24 pages, en local et avec `SITE_URL=https://<compte>.github.io/Fadekit---Test-Buisness` |
 | `npm run test:e2e` | ✓ 8/8 (4 scénarios × desktop + mobile) |
-| `npm run launch:check` | ✗ 16 points (attendu : identité légale, URL des formulaires, pages légales à valider) |
+| `npm run launch:check` | ✗ 15 points (attendu : identité légale et pages légales à valider) |
 
 ## Ce qui est testé
 
@@ -43,9 +43,14 @@
 **Vérification visuelle** (navigateur intégré, 1280 px et 375 px) : formulaire « Préviens-moi » dans la colonne du pack,
 état « bientôt actif » quand l'URL n'est pas configurée.
 
+**Vrai Apps Script** (déployé par le propriétaire, URL dans `src/config/site.mjs`), uniquement avec des requêtes sans effet :
+- `GET` → `{"ok":true,"service":"fadekit-forms","version":2}` ;
+- `POST` JSON invalide → `{"ok":false,"error":"bad_request"}` ;
+- depuis la page *Contact* servie en local, dans un vrai navigateur : `POST` avec le champ piège rempli → `200 {"ok":true}`
+  après la redirection vers `script.googleusercontent.com` ; aucune erreur CORS ni CSP, formulaire actif.
+
 ## Limites (non testé)
-- **Pas de test contre le vrai Google** : l'Apps Script n'est pas encore déployé (action du propriétaire). Le
-  comportement CORS d'une Application Web (POST texte → redirection vers `script.googleusercontent.com`) suit la
-  documentation Google mais doit être confirmé sur le site publié (docs/OWNER_SETUP.md étape 3).
-- GitHub Pages pas encore activé : publication réelle non vérifiée.
+- **Envoi réel** (ligne dans la feuille + e-mail reçu) : à faire par le propriétaire sur le site publié, pour ne pas
+  écrire de fausses données dans sa feuille.
+- Publication GitHub Pages pas encore vérifiée : le workflow ne tourne qu'une fois la pull request mergée dans `main`.
 - Safari réel et Firefox non testés (Chrome + émulation mobile uniquement). Lighthouse non mesuré.
