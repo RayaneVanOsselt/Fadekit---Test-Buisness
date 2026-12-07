@@ -24,7 +24,8 @@
     "check:public": "node scripts/check-public.mjs",
     "check:links": "node scripts/check-links.mjs",
     "launch:check": "node scripts/launch-guard.mjs",
-    "ci": "npm run lint && npm run content:validate && npm run build && npm test && npm run test:integration && npm run check:public && npm run check:links"
+    "ci": "npm run lint && npm run content:validate && npm run build && npm test && npm run test:integration && npm run check:public && npm run check:links",
+    "apps-script:copy": "node scripts/copy-apps-script.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

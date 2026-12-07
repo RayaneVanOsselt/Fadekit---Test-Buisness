@@ -11,11 +11,12 @@
   avec anti-spam (champ piège, limites), validation et protection contre l'injection de formules.
   **Apps Script déployé par le propriétaire** et relié au site (`FORMS_URL` dans `src/config/site.mjs`) ; réponse
   vérifiée depuis un vrai navigateur (requête « robot » sans effet : CORS et CSP OK).
-- **Script version 3** (dans le dépôt) : e-mail plus lisible avec bouton « Répondre », e-mail à chaque inscription,
-  aucun message perdu si Gmail échoue. **À recopier dans l'éditeur Apps Script + nouvelle version du déploiement**
-  (docs/OWNER_SETUP.md § 4) ; tant que ce n'est pas fait, la version 2 en ligne continue de fonctionner.
+- **Script version 4** (dans le dépôt) : e-mail lisible avec bouton « Répondre », e-mail à chaque inscription,
+  aucun message perdu si Gmail échoue, détection d'un code mal copié (`encoding` dans la réponse de `…/exec`) et
+  réparation des accents de la feuille par *Installer / vérifier*. La version 3 en ligne a été collée avec des accents
+  abîmés (« √© ») : **à recoller avec `npm run apps-script:copy`** (docs/OWNER_SETUP.md § 4).
 - Publication automatique sur GitHub Pages après les tests (`.github/workflows/pages.yml`), CI sur chaque push.
-- Tests : unitaires 4/4, Apps Script 16/16, navigateur 8/8 (desktop + mobile), lint, contrôles publics et liens ✓
+- Tests : unitaires 4/4, Apps Script 19/19, navigateur 8/8 (desktop + mobile), lint, contrôles publics et liens ✓
   (docs/QA_REPORT.md).
 
 ## Retiré le 2026-12-07 (demande du propriétaire)
@@ -30,8 +31,9 @@ CGV et formulaire de rétractation. Récupérable dans l'historique git si besoi
 ## Actions du propriétaire (docs/OWNER_SETUP.md)
 1. Sauvegarde privée de `content/premium/` (présent uniquement sur ce Mac).
 2. ~~Installation de l'Apps Script~~ ✓ fait, URL reliée au site.
-3. Mise à jour de l'Apps Script en version 3 (≈ 3 min, docs/OWNER_SETUP.md § 4), puis menu FADEKIT › e-mail de test.
-4. Push de la branche, puis merge de la pull request dans `main` (= mise en ligne, 2 à 4 min).
+3. Mise à jour de l'Apps Script en version 4 (≈ 3 min, docs/OWNER_SETUP.md § 4) : coller, *Installer / vérifier*,
+   nouvelle version du déploiement, puis menu FADEKIT › e-mail de test.
+4. ✓ Site en ligne (pull requests #3 et #4 mergées). Merger la suivante pour publier les derniers changements.
 5. Test réel sur le site publié : un message *Contact* + une inscription sur une page pack (ligne + e-mail).
 6. Identité légale (`npm run launch:check` : 15 points, identité et mentions légales).
 
