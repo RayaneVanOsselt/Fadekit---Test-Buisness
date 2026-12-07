@@ -36,7 +36,7 @@ Il tourne chez Google, ordinateur éteint, gratuitement.
    - Enregistre (icône disquette).
 4. **Ton adresse** : ⚙️ *Paramètres du projet* › *Propriétés du script* › *Ajouter* :
    `OWNER_EMAIL` = l'adresse qui doit recevoir les messages du site.
-   Option : `NOTIFY_WAITLIST` = `true` si tu veux aussi un e-mail à chaque inscription « Préviens-moi ».
+   Tu reçois aussi un e-mail à chaque inscription « Préviens-moi ». Pour l'éviter : `NOTIFY_WAITLIST` = `false`.
 5. **Installation** : dans l'éditeur, choisis la fonction `setup` dans la liste en haut, clique **Exécuter**.
    Google demande l'autorisation : *Examiner les autorisations* › ton compte › *Paramètres avancés* ›
    *Accéder à FADEKIT (non sécurisé)* › *Autoriser*. C'est normal pour un script que tu as créé toi-même.
@@ -48,7 +48,8 @@ Il tourne chez Google, ordinateur éteint, gratuitement.
    - Qui a accès : **Tout le monde**
    - *Déployer*, puis copie l'**URL de l'application Web** (elle finit par `/exec`).
 7. **Vérification** : ouvre cette URL dans ton navigateur. Tu dois voir `{"ok":true,"service":"fadekit-forms","version":2}`.
-   Dans la feuille, menu **FADEKIT** › *M'envoyer un e-mail de test*.
+   Dans la feuille, menu **FADEKIT** › *M'envoyer un e-mail de test* : tu reçois un exemple exact de l'e-mail
+   « nouveau message » (rien n'est écrit dans la feuille). Regarde aussi le dossier Spam la première fois.
 
 > Cette URL n'est pas un secret : elle sera visible dans le code du site (c'est le principe d'un formulaire).
 > Les protections sont dans le script : champ piège anti-robots, limites d'envoi, validation, aucune formule exécutée.
@@ -70,15 +71,22 @@ l'URL écrite dans `site.mjs`, par exemple pour passer à un autre déploiement 
 Après chaque changement du code dans l'éditeur Apps Script : *Déployer* › *Gérer les déploiements* › ✏️ ›
 Version : **Nouvelle version** › *Déployer*. L'URL ne change pas. Sans cette étape, le site continue d'utiliser l'ancienne version.
 
+**Mettre à jour vers une nouvelle version de `Code.js`** (par exemple la version 3 du 2026-12-07) :
+1. Dans le terminal : `pbcopy < integrations/apps-script/Code.js` (copie tout le fichier).
+2. Éditeur Apps Script › `Code.gs` › tout sélectionner (Cmd+A) › coller (Cmd+V) › enregistrer.
+3. *Déployer* › *Gérer les déploiements* › ✏️ › Version : **Nouvelle version** › *Déployer*.
+4. Ouvre l'URL `…/exec` : le numéro `version` affiché doit être le nouveau (3).
+`appsscript.json` ne change pas ; aucune nouvelle autorisation n'est demandée.
+
 Ce qui se règle facilement dans `Code.js` :
 
 | Je veux… | Où dans `Code.js` |
 |---|---|
 | changer les sujets du formulaire | `TOPICS` (garder les mêmes clés que `contact.topics` dans `src/i18n/fr.mjs` et `en.mjs`) |
-| être prévenu à chaque inscription | propriété `NOTIFY_WAITLIST` = `true` (sans toucher au code) |
+| ne plus être prévenu à chaque inscription | propriété `NOTIFY_WAITLIST` = `false` (sans toucher au code) |
 | changer les limites anti-spam | `LIMITS` (`perEmail`, `global`, `windowSeconds`) |
 | ajouter une colonne | `HEADERS` + la ligne `appendRow([...])` correspondante dans `saveContact_` ou `saveWaitlist_` |
-| changer l'e-mail reçu | `subject` et `body` dans `saveContact_` |
+| changer l'e-mail reçu | `contactMail_` (message de contact) et `waitlistMail_` (inscription) |
 
 Après une modification, lance aussi `npm run test:integration` (le test exécute le vrai `Code.js`).
 

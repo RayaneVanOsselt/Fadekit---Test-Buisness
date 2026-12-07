@@ -15,7 +15,7 @@ Première mise en service pas à pas : **docs/OWNER_SETUP.md**. Ce fichier sert 
 |---|---|---|
 | `SITE_URL` | fournie automatiquement par le workflow (`actions/configure-pages`) | URL canonique, hreflang, sitemap, chemins de la page 404 |
 | `FADEKIT_FORMS_URL` | GitHub › Settings › Secrets and variables › Actions › **Variables** | URL `…/exec` de l'Apps Script (pas un secret) |
-| `OWNER_EMAIL`, `NOTIFY_WAITLIST` | Apps Script › Paramètres du projet › Propriétés du script | destinataire des messages ; e-mail à chaque inscription (option) |
+| `OWNER_EMAIL`, `NOTIFY_WAITLIST` | Apps Script › Paramètres du projet › Propriétés du script | destinataire des messages ; `false` = pas d'e-mail à chaque inscription |
 
 ## Déployer
 

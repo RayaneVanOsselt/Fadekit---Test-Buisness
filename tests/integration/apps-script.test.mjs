@@ -45,6 +45,7 @@ function fakeSpreadsheet() {
   };
   return {
     sheets,
+    getUrl: () => 'https://docs.google.com/spreadsheets/d/FAKE_SHEET_ID/edit',
     getSheetByName: (n) => sheets.get(n) ?? null,
     insertSheet: (n) => {
       const s = makeSheet(n);
@@ -54,7 +55,7 @@ function fakeSpreadsheet() {
   };
 }
 
-function sandbox({ quota = 100, props = { OWNER_EMAIL: 'owner@example.com' } } = {}) {
+function sandbox({ quota = 100, props = { OWNER_EMAIL: 'owner@example.com' }, mailFails = false } = {}) {
   const ss = fakeSpreadsheet();
   const sent = [];
   const cache = new Map();
@@ -66,15 +67,23 @@ function sandbox({ quota = 100, props = { OWNER_EMAIL: 'owner@example.com' } } =
     String,
     Number,
     Object,
+    encodeURIComponent,
     console,
     PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => props[k] ?? null }) },
     Utilities: {
       Charset: { UTF_8: 'UTF-8' },
       DigestAlgorithm: { SHA_256: 'sha256' },
+      formatDate: (d, tz, fmt) => `${d.toISOString()}|${tz}|${fmt}`,
       computeDigest: (_alg, s) => [...createHash('sha256').update(s, 'utf8').digest()].map((x) => (x > 127 ? x - 256 : x)),
     },
     CacheService: { getScriptCache: () => ({ get: (k) => cache.get(k) ?? null, put: (k, v) => cache.set(k, v) }) },
-    MailApp: { getRemainingDailyQuota: () => quota - sent.length, sendEmail: (o) => sent.push(o) },
+    MailApp: {
+      getRemainingDailyQuota: () => quota - sent.length,
+      sendEmail: (o) => {
+        if (mailFails) throw new Error('Service invoked too many times');
+        sent.push(o);
+      },
+    },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
     ContentService: { MimeType: { JSON: 'json' }, createTextOutput: (text) => ({ text, setMimeType() { return this; } }) },
     SpreadsheetApp: { getActive: () => ss, getUi: () => ({ alert: (t) => alerts.push(t) }) },
@@ -91,7 +100,7 @@ const waitlist = (o = {}) => ({ kind: 'waitlist', email: 'barber@example.com', p
 
 test('doGet answers a health check', () => {
   const s = sandbox();
-  assert.deepEqual(JSON.parse(s.ctx.doGet().text), { ok: true, service: 'fadekit-forms', version: 2 });
+  assert.deepEqual(JSON.parse(s.ctx.doGet().text), { ok: true, service: 'fadekit-forms', version: 3 });
 });
 
 test('contact: row in "Messages" + e-mail to the owner with the visitor as reply-to', () => {
@@ -101,13 +110,45 @@ test('contact: row in "Messages" + e-mail to the owner with the visitor as reply
   assert.equal(rows[0][0], 'Date');
   assert.deepEqual(rows[1].slice(1), ['Sami', 'sami@example.com', 'Question sur le Studio', 'Bonjour, une question sur le Studio.', 'fr', 'nouveau']);
   assert.equal(s.sent.length, 1);
-  assert.equal(s.sent[0].to, 'owner@example.com');
-  assert.equal(s.sent[0].replyTo, 'sami@example.com');
-  assert.match(s.sent[0].body, /une question sur le Studio/);
-  assert.equal(s.sent[0].htmlBody, undefined, 'plain text only');
+  const mail = s.sent[0];
+  assert.equal(mail.to, 'owner@example.com');
+  assert.equal(mail.replyTo, 'sami@example.com');
+  assert.equal(mail.subject, '[FADEKIT] Nouveau message de Sami — Question sur le Studio');
+  assert.match(mail.body, /une question sur le Studio/);
+  assert.match(mail.body, /Europe\/Brussels/, 'date shown in Belgian time');
+  assert.match(mail.body, /docs\.google\.com\/spreadsheets/, 'link to the sheet');
+  assert.match(mail.htmlBody, /href="mailto:sami@example\.com\?subject=Re%3A%20ton%20message%20%C3%A0%20FADEKIT&amp;body=Salut%20Sami%2C/);
+  assert.match(mail.htmlBody, />Répondre à Sami</);
+  assert.equal(s.rows('Erreurs').length, 0);
 });
 
-test('waitlist: one row per address and pack, duplicates ignored, no e-mail by default', () => {
+test('owner e-mail: visitor input is escaped in HTML, English visitors flagged', () => {
+  const s = sandbox();
+  s.post(contact({ name: '<img src=x onerror=alert(1)>', message: 'Hello\n<script>alert("x")</script> & co', lang: 'en', email: "o'brien+test@example.com" }));
+  const html = s.sent[0].htmlBody;
+  assert.ok(!/<script|<img/i.test(html), 'no raw tag from the visitor');
+  assert.match(html, /&lt;script&gt;alert\(&quot;x&quot;\)&lt;\/script&gt; &amp; co/);
+  assert.match(html, /Hello<br>/);
+  assert.match(html, /href="mailto:o&#39;brien%2Btest@example\.com\?subject=Re%3A%20your%20message/);
+  assert.match(s.sent[0].body, /réponds en anglais/);
+});
+
+test('Gmail failure never loses a message: visitor gets "ok", row saved, error logged', () => {
+  const s = sandbox({ mailFails: true });
+  assert.deepEqual(s.post(contact()), { ok: true });
+  assert.equal(s.rows('Messages').length, 2);
+  assert.match(s.rows('Erreurs')[1][2], /E-mail non envoyé.*Service invoked too many times/);
+});
+
+test('OWNER_EMAIL missing: message saved, problem visible in "Erreurs"', () => {
+  const s = sandbox({ props: {} });
+  assert.deepEqual(s.post(contact()), { ok: true });
+  assert.equal(s.rows('Messages').length, 2);
+  assert.equal(s.sent.length, 0);
+  assert.match(s.rows('Erreurs')[1][2], /OWNER_EMAIL/);
+});
+
+test('waitlist: one row per address and pack, duplicates ignored, one e-mail per new sign-up', () => {
   const s = sandbox();
   assert.equal(s.post(waitlist()).ok, true);
   assert.deepEqual(s.post(waitlist({ email: 'BARBER@example.com' })), { ok: true, already: true });
@@ -117,14 +158,18 @@ test('waitlist: one row per address and pack, duplicates ignored, no e-mail by d
   assert.equal(rows.length, 4);
   assert.deepEqual(rows.slice(1).map((r) => r[2]), ['SOCIAL', 'PRO', 'TOUS']);
   assert.equal(rows[1][5], 'inscrit');
-  assert.equal(s.sent.length, 0);
+  assert.equal(s.sent.length, 3, 'no e-mail for the duplicate');
+  assert.equal(s.sent[0].to, 'owner@example.com');
+  assert.equal(s.sent[0].replyTo, 'barber@example.com');
+  assert.equal(s.sent[0].subject, '[FADEKIT] Nouvelle inscription — Social Pack (1 au total)');
+  assert.equal(s.sent[2].subject, '[FADEKIT] Nouvelle inscription — tous les packs (3 au total)');
 });
 
-test('waitlist notification is opt-in (NOTIFY_WAITLIST=true)', () => {
-  const s = sandbox({ props: { OWNER_EMAIL: 'owner@example.com', NOTIFY_WAITLIST: 'true' } });
-  s.post(waitlist());
-  assert.equal(s.sent.length, 1);
-  assert.equal(s.sent[0].to, 'owner@example.com');
+test('waitlist e-mails can be switched off (NOTIFY_WAITLIST=false)', () => {
+  const s = sandbox({ props: { OWNER_EMAIL: 'owner@example.com', NOTIFY_WAITLIST: ' False ' } });
+  assert.equal(s.post(waitlist()).ok, true);
+  assert.equal(s.rows('Liste d’attente').length, 2);
+  assert.equal(s.sent.length, 0);
 });
 
 test('validation: bad JSON, unknown kind, bad e-mail, no consent, short message', () => {
@@ -164,11 +209,22 @@ test('rate limit per address, then a global cap', () => {
   assert.equal(s.post(contact({ email: 'late@example.com' })).error, 'rate');
 });
 
-test('Gmail quota nearly used: message still saved, no e-mail sent', () => {
+test('Gmail quota nearly used: message still saved, no e-mail sent, reason logged', () => {
   const s = sandbox({ quota: 5 });
   assert.equal(s.post(contact()).ok, true);
   assert.equal(s.rows('Messages').length, 2);
   assert.equal(s.sent.length, 0);
+  assert.match(s.rows('Erreurs')[1][2], /quota/);
+});
+
+test('menu "test e-mail" sends a real-looking sample and writes nothing', () => {
+  const s = sandbox();
+  s.ctx.menuTestEmail();
+  assert.equal(s.sent.length, 1);
+  assert.match(s.sent[0].subject, /^\[FADEKIT\] TEST — Nouveau message de Test/);
+  assert.ok(s.sent[0].htmlBody.includes('Répondre à Test'));
+  assert.equal(s.rows('Messages').length, 0);
+  assert.match(s.alerts[0], /owner@example\.com/);
 });
 
 test('setup() needs OWNER_EMAIL, creates the tabs; dashboard formulas use en_US syntax', () => {
