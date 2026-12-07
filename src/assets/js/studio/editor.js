@@ -6,7 +6,7 @@ import { readImageFile, ImportError, ACCEPT } from './image-import.js';
 import { History } from './history.js';
 import { loadDraft, saveDraft, clearDrafts } from '../lib/drafts.js';
 import { toast, fmt } from '../lib/toast.js';
-import { api } from '../lib/api.js';
+import { api, session } from '../lib/api.js';
 
 const DATA = JSON.parse(document.getElementById('studio-data').textContent);
 const T = DATA.i18n;
@@ -75,8 +75,9 @@ async function init() {
     return;
   }
 
-  const me = await api('me');
-  if (me.ok && Array.isArray(me.data?.tiers)) app.ownedTiers = me.data.tiers;
+  // Premium tiers come from the server session (activation code -> device session); free otherwise.
+  const me = session.get() ? await api('me') : null;
+  if (me?.ok && Array.isArray(me.data?.tiers)) app.ownedTiers = me.data.tiers;
 
   buildFilters();
   buildLibrary();

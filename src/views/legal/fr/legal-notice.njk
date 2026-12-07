@@ -12,7 +12,7 @@
 </ul>
 
 <h2>Hébergement</h2>
-<p>{{ L.host.name }} — {{ L.host.address }}. <span class="todo">[À AJUSTER selon l’hébergeur réellement retenu]</span></p>
+<p>Site : {{ L.host.name }}{% if L.host.address %} — {{ L.host.address }}{% else %} <span class="todo">[À COMPLÉTER : adresse de l’hébergeur]</span>{% endif %}. Base de données et API : Supabase, Inc. (projet hébergé dans la région choisie à sa création, Union européenne recommandée).</p>
 
 <h2>Propriété intellectuelle</h2>
 <p>La marque FADEKIT, le logo, les textes, les modèles graphiques et le code du site sont protégés. Toute reproduction ou réutilisation en dehors de la <a href="{{ url('license') }}">licence d’utilisation</a> est interdite sans autorisation écrite.</p>

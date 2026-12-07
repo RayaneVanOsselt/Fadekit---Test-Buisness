@@ -12,13 +12,14 @@
   </div>
 </section>
 <section class="section">
-  <div class="container stack stack--lg" data-library data-studio-url="{{ url('studio') }}" data-access-url="{{ url('access') }}">
+  <div class="container stack stack--lg" data-library data-studio-url="{{ url('studio') }}" data-activation-url="{{ url('activation') }}">
     <div data-library-loading class="cluster"><span class="spinner" aria-hidden="true"></span><span class="muted small">{{ t.common.loading }}</span></div>
     <div data-library-offline hidden>{{ ui.notice(l.offline, 'info', 'info') }}</div>
     <div data-library-signedout hidden class="stack">
-      {{ ui.notice(l.signedOut, 'info', 'mail') }}
-      <p class="cluster">{{ ui.btn(t.order.requestLink, url('access')) }}</p>
+      {{ ui.notice(l.signedOut, 'info', 'lock') }}
+      <p class="cluster">{{ ui.btn(l.activate, url('activation')) }}{{ ui.btn(t.cta.openStudio, url('studio'), 'secondary', '', '') }}</p>
     </div>
+    <p class="tiny muted mono" data-library-account hidden></p>
     <ul class="library-list" data-library-list hidden></ul>
     <p data-library-empty hidden class="muted">{{ l.empty }}</p>
     <p data-library-signout-wrap hidden><button class="btn btn--ghost btn--sm" type="button" data-library-signout><span class="btn__label"><span>{{ l.signOut }}</span><span aria-hidden="true">{{ l.signOut }}</span></span></button></p>

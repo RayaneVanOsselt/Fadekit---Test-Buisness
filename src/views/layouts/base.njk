@@ -23,6 +23,9 @@
     <link rel="icon" href="{{ asset('img/brand/favicon.svg') }}" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="{{ asset('img/brand/apple-touch-icon.png') }}" />
     <link rel="manifest" href="{{ rel }}manifest.webmanifest" />
+    {%- if apiUrl and (page.id in ['checkout', 'order-success', 'library', 'activation', 'studio']) %}
+    <link rel="preconnect" href="{{ apiUrl }}" crossorigin />
+    {%- endif %}
     <link rel="preload" href="{{ asset('fonts/space-grotesk-latin-wght-normal.woff2', false) }}" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="{{ asset('fonts/manrope-latin-wght-normal.woff2', false) }}" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="{{ asset('css/site.css') }}" />
@@ -44,7 +47,7 @@
     <script type="module" src="{{ asset('js/site.js') }}"></script>
     {%- block scripts %}{% endblock %}
   </head>
-  <body class="page-{{ page.id }}" data-lang="{{ lang }}" data-api="{{ rel }}api/">
+  <body class="page-{{ page.id }}" data-lang="{{ lang }}" data-api="{{ apiUrl }}">
     {% include "partials/icons.njk" %}
     <a class="skip-link" href="#main">{{ t.nav.skip }}</a>
     {%- if showStatus %}

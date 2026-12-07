@@ -1,0 +1,10 @@
+# Supabase CLI configuration (used by `npx supabase ...`; see docs/DEPLOYMENT.md).
+# No secret here: secrets are set with `npx supabase secrets set` and never committed.
+project_id = "fadekit"
+
+[functions.api]
+enabled = true
+# The API authenticates its own callers (Mollie webhook, customers' device sessions,
+# HMAC-signed Apps Script). Supabase's JWT check would block Mollie's webhook.
+verify_jwt = false
+entrypoint = "./functions/api/index.js"
