@@ -1,7 +1,7 @@
 # État du projet — 2026-12-07
 
 **Branche** : `claude/fadekit-mvp-5e8664` (pull request vers `main` ; merge = mise en ligne, sur accord du propriétaire).
-**Hébergement** : GitHub Pages (à activer par le propriétaire). **Paiements** : aucun, reportés. **Coût** : 0 €/mois.
+**Hébergement** : GitHub Pages (source « GitHub Actions » activée ; le site se publie au merge sur `main`). **Paiements** : aucun, reportés. **Coût** : 0 €/mois.
 
 ## Fait et testé
 - Site bilingue FR/EN (24 pages), design « dark + lime », responsive, SEO, sans cookie ni traceur.
@@ -9,6 +9,8 @@
 - Pages packs : contenu, aperçus, prix prévus, formulaire « Préviens-moi au lancement ».
 - Formulaire de contact + liste d'attente → Google Apps Script → feuille « FADEKIT — Pilotage » + e-mail au propriétaire,
   avec anti-spam (champ piège, limites), validation et protection contre l'injection de formules.
+  **Apps Script déployé par le propriétaire** et relié au site (`FORMS_URL` dans `src/config/site.mjs`) ; réponse
+  vérifiée depuis un vrai navigateur (requête « robot » sans effet : CORS et CSP OK).
 - Publication automatique sur GitHub Pages après les tests (`.github/workflows/pages.yml`), CI sur chaque push.
 - Tests : unitaires 4/4, Apps Script 12/12, navigateur 8/8 (desktop + mobile), lint, contrôles publics et liens ✓
   (docs/QA_REPORT.md).
@@ -24,9 +26,10 @@ CGV et formulaire de rétractation. Récupérable dans l'historique git si besoi
 
 ## Actions du propriétaire (docs/OWNER_SETUP.md)
 1. Sauvegarde privée de `content/premium/` (présent uniquement sur ce Mac).
-2. Merge de la pull request, puis Settings › Pages › Source : GitHub Actions.
-3. Installation de l'Apps Script (≈ 15 min), puis variable GitHub `FADEKIT_FORMS_URL`.
-4. Identité légale (`npm run launch:check` : 16 points, dont l'URL des formulaires et les mentions légales).
+2. Push de la branche, puis merge de la pull request dans `main` (= mise en ligne, 2 à 4 min).
+3. ~~Installation de l'Apps Script~~ ✓ fait, URL reliée au site.
+4. Test réel sur le site publié : un message *Contact* + une inscription sur une page pack (ligne + e-mail).
+5. Identité légale (`npm run launch:check` : 15 points, identité et mentions légales).
 
 ## Prochaine tâche
 Après la mise en ligne : tester contact + liste d'attente sur le site publié, compléter l'identité légale.

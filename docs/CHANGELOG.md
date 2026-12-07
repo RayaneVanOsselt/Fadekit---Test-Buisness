@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 2026-12-07 (nuit) — Formulaires reliés au vrai Apps Script
+- URL de l'Application Web du propriétaire inscrite dans `src/config/site.mjs` (`FORMS_URL`) : contact et liste
+  d'attente actifs dès la mise en ligne, sans variable GitHub.
+- Vérifié sans écrire dans la feuille : réponse du script, refus d'une requête invalide, envoi « robot » depuis un vrai
+  navigateur (CORS + CSP OK).
+
 ## 2026-12-07 (soir) — Site 100 % GitHub, formulaires Apps Script, paiements reportés
 
 À la demande du propriétaire : **Mollie, Supabase et Netlify sont retirés**, les paiements seront choisis plus tard.

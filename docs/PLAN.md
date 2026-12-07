@@ -10,7 +10,7 @@ via Google Apps Script, **paiements reportés**.
 | **B** | Studio canvas (3 formats, export PNG), 3 modèles gratuits, 17 modèles Social, PDF Social Pack | ✅ Social (privé, non vendu) · 🟡 Growth Pro |
 | **C** | Paiement, droits d'accès, bibliothèque | ⏸ reporté (aucun paiement) · ✅ formulaires + feuille Google |
 | **D** | Conformité, sécurité, accessibilité, SEO, tests e2e | ✅ · 🟡 campagne marketing |
-| **E** | Mise en ligne de test, preuve e-mail + feuille | 🔒 activation de GitHub Pages et de l'Apps Script |
+| **E** | Mise en ligne de test, preuve e-mail + feuille | 🟡 Apps Script déployé et relié · 🔒 merge dans `main` + envoi réel |
 | **F** | Documentation, actions propriétaire, retour arrière, QA | ✅ |
 
 ## Critères de fin — état au 2026-12-07
@@ -20,7 +20,7 @@ via Google Apps Script, **paiements reportés**.
 | Build, lint, tests unitaires/intégration/e2e | ✅ | docs/QA_REPORT.md |
 | Navigation sans lien mort, SEO de base (24 pages), y compris sous `/<dépôt>/` | ✅ | `npm run check:links` |
 | Responsive (desktop + Pixel 7) | ✅ | `npm run test:e2e` |
-| Formulaires : validation, anti-spam, feuille, e-mail | ✅ simulé · 🔒 réel | tests Apps Script + e2e |
+| Formulaires : validation, anti-spam, feuille, e-mail | ✅ simulé · ✅ vrai script joignable · 🔒 envoi réel | tests Apps Script + e2e, docs/QA_REPORT.md |
 | Aucune source premium ni secret publié | ✅ | `npm run check:public` |
 | Identité légale complétée | 🔒 | `npm run launch:check` |
 
