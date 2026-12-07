@@ -6,6 +6,15 @@
 
 const siteUrl = (process.env.SITE_URL || 'http://localhost:8080').replace(/\/+$/, '');
 
+/**
+ * Address of the Google Apps Script Web App that receives the contact and waitlist forms
+ * (integrations/apps-script/, see docs/OWNER_SETUP.md). Public by nature: it is not a secret.
+ * Paste it in FORMS_URL below, or set the FADEKIT_FORMS_URL variable (GitHub › Settings › Secrets and variables › Actions › Variables).
+ * null = forms shown but disabled, with an honest notice.
+ */
+const FORMS_URL = null; // e.g. 'https://script.google.com/macros/s/AKfy…/exec'
+const formsUrl = (process.env.FADEKIT_FORMS_URL || '').trim() || FORMS_URL;
+
 export default {
   brand: {
     name: 'FADEKIT',
@@ -13,6 +22,7 @@ export default {
   },
   /** Absolute public URL of the site, without trailing slash (used for canonical, hreflang, sitemap, OG). */
   siteUrl,
+  formsUrl,
   languages: ['fr', 'en'],
   defaultLang: 'fr',
   locales: { fr: 'fr-BE', en: 'en' },
@@ -29,10 +39,10 @@ export default {
     bce: null,
     vat: null,
     vatRegime: null,
-    /** Website host (static pages). The API and database run on Supabase (see privacy policy). */
+    /** Website host: GitHub Pages. Forms are received by Google Apps Script (see privacy policy). */
     host: {
-      name: 'Netlify, Inc.',
-      address: null, // to copy from Netlify's legal pages when the site goes live (do not guess)
+      name: 'GitHub, Inc.',
+      address: null, // to copy from GitHub's legal pages when the site goes live (do not guess)
     },
   },
   social: {

@@ -6,18 +6,6 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev"],
       "port": 8080
-    },
-    {
-      "name": "fadekit-api-local",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "api:local"],
-      "port": 8787
-    },
-    {
-      "name": "fadekit-dev-connected",
-      "runtimeExecutable": "sh",
-      "runtimeArgs": ["-c", "FADEKIT_API_URL=http://localhost:8787/functions/v1/api npm run dev"],
-      "port": 8080
     }
   ]
 }

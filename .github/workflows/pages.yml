@@ -1,0 +1,53 @@
+# Publishes the site on GitHub Pages at every push to main (and on demand).
+# One-time setup by the owner: GitHub › Settings › Pages › Build and deployment › Source: "GitHub Actions".
+# Optional: GitHub › Settings › Secrets and variables › Actions › Variables › FADEKIT_FORMS_URL
+# = the Apps Script Web App URL (…/exec) that receives the contact and waitlist forms.
+name: Deploy site (GitHub Pages)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Test and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - id: pages
+        uses: actions/configure-pages@v5
+      - name: Lint, tests and public-output checks
+        run: npm run ci
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
+          FADEKIT_FORMS_URL: ${{ vars.FADEKIT_FORMS_URL }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    name: Publish
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

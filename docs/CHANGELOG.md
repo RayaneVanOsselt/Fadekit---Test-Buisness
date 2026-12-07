@@ -1,6 +1,27 @@
 # Journal des modifications
 
-## 2026-12-07 — Paiements Mollie, codes d'activation, pilotage Google
+## 2026-12-07 (soir) — Site 100 % GitHub, formulaires Apps Script, paiements reportés
+
+À la demande du propriétaire : **Mollie, Supabase et Netlify sont retirés**, les paiements seront choisis plus tard.
+
+**Supprimé** : API Supabase et schéma SQL, paiement Mollie, codes d'activation, pages checkout, commande, activation,
+bibliothèque, CGV et rétractation ; simulateur local, envoi du contenu premium vers Supabase, `netlify.toml`,
+workflow de déploiement Supabase, dépendance PGlite.
+
+**Ajouté**
+- Publication automatique sur **GitHub Pages** après les tests (`.github/workflows/pages.yml`), site compatible
+  avec l'adresse `https://<compte>.github.io/<dépôt>/` (page 404 comprise).
+- **Apps Script réécrit** en Application Web : reçoit le formulaire de contact et la liste « Préviens-moi au lancement »,
+  écrit dans « FADEKIT — Pilotage », prévient le propriétaire par e-mail ; anti-spam, validation, protection des
+  formules, effacement RGPD, tableau de bord.
+- Formulaire « Préviens-moi au lancement » sur les pages packs ; le Studio renvoie les modèles verrouillés vers ce formulaire.
+- Tests : Apps Script (12), unitaires du site (4), navigateur desktop + mobile (8).
+- Guide d'installation de l'Apps Script et d'adaptation du script (docs/OWNER_SETUP.md).
+
+**Modifié** : textes FR/EN (packs « bientôt », FAQ, contact), confidentialité et cookies (GitHub + Google uniquement),
+mentions légales, licence, documentation complète.
+
+## 2026-12-07 — Paiements Mollie, codes d'activation, pilotage Google (retiré le soir même)
 
 **Remplacé** : Stripe → **Mollie** (Bancontact, cartes) ; Cloudflare → **Netlify** (site) + **Supabase** (base,
 API, fichiers) + **Google Apps Script** (e-mails, feuille de pilotage). Plus aucun code ni dépendance Stripe/Cloudflare.

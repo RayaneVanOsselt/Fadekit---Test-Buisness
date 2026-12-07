@@ -1,105 +1,92 @@
-# Mise en service — actions du propriétaire uniquement
+# Mise en service — actions du propriétaire
 
-Tout le code est prêt et testé. Il reste les étapes qui demandent **ton** identité, **tes** comptes ou **ta** décision.
-Aucune ne nécessite de carte bancaire. Ne colle jamais un mot de passe, un code 2FA ou une clé secrète dans un chat :
-tu les saisis toi-même dans les tableaux de bord indiqués.
+Il te reste 3 choses à faire : publier le site sur GitHub Pages, installer l'Apps Script, relier les deux.
+Aucun paiement, aucune carte bancaire. Ne colle jamais un mot de passe ou un code 2FA dans un chat.
 
-Durée estimée : 1 h 30 à 2 h (hors délai de vérification Mollie).
+Durée : environ 30 minutes.
 
 ---
 
-## 0. Sauvegarde du contenu premium (5 min) — important
+## 0. Sauvegarde du contenu premium (5 min)
 
 Les sources des modèles premium et les PDF du Social Pack sont dans `content/premium/` **uniquement sur ce Mac**
-(volontairement exclus du dépôt public). Copie ce dossier dans un endroit privé : dépôt GitHub **privé**, clé USB,
-ou drive personnel. Sans cette copie, une panne du Mac les ferait disparaître.
+(volontairement hors du dépôt public). Copie ce dossier en lieu sûr (clé USB, drive personnel, dépôt **privé**).
 
-## 1. Générer 3 secrets (2 min, sur ton Mac)
+## 1. Publier le site sur GitHub Pages (5 min)
 
-Dans le Terminal, lance 3 fois :
+1. Fusionne la pull request dans `main` sur github.com.
+2. Dépôt › **Settings** › **Pages** › *Build and deployment* › Source : **GitHub Actions**.
+3. Dépôt › **Actions** › *Deploy site (GitHub Pages)* › **Run workflow**. Après 1 à 2 minutes, le site est en ligne à
+   `https://<ton-compte>.github.io/Fadekit---Test-Buisness/` (lien affiché dans le résultat du workflow).
 
-```bash
-node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
-```
+Ensuite, chaque modification fusionnée dans `main` est publiée automatiquement, après les tests.
+Les formulaires s'affichent « bientôt actif » tant que l'étape 3 n'est pas faite.
 
-Range les 3 valeurs dans ton gestionnaire de mots de passe sous les noms `FK_CODE_PEPPER`, `FK_OUTBOX_KEY`,
-`FK_OPS_SECRET`. **Ne change jamais `FK_CODE_PEPPER` après la première vente** (les codes existants ne
-fonctionneraient plus).
+## 2. Installer l'Apps Script (15 min)
 
-## 2. Supabase (20 min)
+Il reçoit les formulaires du site, les range dans ta feuille et t'envoie un e-mail pour chaque message de contact.
+Il tourne chez Google, ordinateur éteint, gratuitement.
 
-1. Crée un compte sur https://supabase.com (connexion avec GitHub possible). Plan **Free**. N'ajoute pas de carte.
-2. **New project** : nom `fadekit`, région **Central EU (Frankfurt)** (données dans l'UE), mot de passe de base
-   fort → gestionnaire de mots de passe. Note la **référence du projet** (les lettres dans l'URL `https://<ref>.supabase.co`).
-3. Installe la base et l'API, au choix :
-   - **Depuis GitHub (recommandé)** : dans le dépôt GitHub › Settings › Secrets and variables › Actions, crée
-     `SUPABASE_ACCESS_TOKEN` (Supabase › Account › Access Tokens › Generate), `SUPABASE_DB_PASSWORD`,
-     `SUPABASE_PROJECT_REF`. Puis Actions › **Deploy Supabase** › Run workflow › tape `DEPLOY`.
-   - **Depuis le Mac** : `npx supabase login`, puis
-     `npx supabase link --project-ref <ref>`, `npx supabase db push`, `npx supabase functions deploy api --no-verify-jwt`.
-4. **Edge Functions › Secrets** (tableau de bord Supabase) : ajoute
+1. **Compte** : idéalement un Gmail dédié à FADEKIT (c'est l'expéditeur des notifications ; limite 100 e-mails/jour).
+2. **Feuille** : crée une Google Sheet nommée **FADEKIT — Pilotage**.
+3. **Code** : dans la feuille, *Extensions* › *Apps Script*.
+   - Efface le contenu de `Code.gs` et colle tout le fichier `integrations/apps-script/Code.js`.
+   - ⚙️ *Paramètres du projet* › coche **Afficher le fichier manifeste « appsscript.json »**.
+   - Retourne dans l'éditeur, ouvre `appsscript.json` et remplace son contenu par `integrations/apps-script/appsscript.json`.
+   - Enregistre (icône disquette).
+4. **Ton adresse** : ⚙️ *Paramètres du projet* › *Propriétés du script* › *Ajouter* :
+   `OWNER_EMAIL` = l'adresse qui doit recevoir les messages du site.
+   Option : `NOTIFY_WAITLIST` = `true` si tu veux aussi un e-mail à chaque inscription « Préviens-moi ».
+5. **Installation** : dans l'éditeur, choisis la fonction `setup` dans la liste en haut, clique **Exécuter**.
+   Google demande l'autorisation : *Examiner les autorisations* › ton compte › *Paramètres avancés* ›
+   *Accéder à FADEKIT (non sécurisé)* › *Autoriser*. C'est normal pour un script que tu as créé toi-même.
+   Le script demande seulement : modifier **cette** feuille, envoyer des e-mails en ton nom, afficher des menus.
+   Retourne dans l'onglet de la feuille : un message « FADEKIT est prêt » s'affiche et les onglets sont créés.
+6. **Mise en ligne du script** : *Déployer* › *Nouveau déploiement* › ⚙️ type **Application Web** :
+   - Description : `FADEKIT formulaires`
+   - Exécuter en tant que : **Moi**
+   - Qui a accès : **Tout le monde**
+   - *Déployer*, puis copie l'**URL de l'application Web** (elle finit par `/exec`).
+7. **Vérification** : ouvre cette URL dans ton navigateur. Tu dois voir `{"ok":true,"service":"fadekit-forms","version":2}`.
+   Dans la feuille, menu **FADEKIT** › *M'envoyer un e-mail de test*.
 
-   | Nom | Valeur |
-   |---|---|
-   | `SITE_URL` | l'adresse Netlify, ex. `https://fadekit.netlify.app/` (étape 4) |
-   | `ALLOWED_ORIGINS` | la même adresse sans `/` final, ex. `https://fadekit.netlify.app` |
-   | `MOLLIE_API_KEY` | ta clé **test** Mollie `test_…` (étape 3) |
-   | `COMMERCE_ENABLED` | `true` seulement quand tu veux tester les achats (sinon absent = vente fermée) |
-   | `FK_CODE_PEPPER`, `FK_OUTBOX_KEY`, `FK_OPS_SECRET` | les 3 secrets de l'étape 1 |
-   | `FK_SELLER_LINE` | ligne vendeur des e-mails, ex. `FADEKIT — <nom légal> — <adresse> — BCE <n°>` |
-   | `FK_VAT_NOTE` | mention TVA validée par ton comptable |
+> Cette URL n'est pas un secret : elle sera visible dans le code du site (c'est le principe d'un formulaire).
+> Les protections sont dans le script : champ piège anti-robots, limites d'envoi, validation, aucune formule exécutée.
 
-   Ne mets **pas** `ALLOW_LIVE_PAYMENTS` maintenant (voir étape 8). Si l'API répond « service key » dans les logs,
-   ajoute `FK_SERVICE_KEY` = la clé **secret** de Project Settings › API Keys.
-5. Envoie le contenu premium dans Supabase : copie `.env.example` en `.env`, remplis `SUPABASE_URL` et
-   `SUPABASE_SECRET_KEY` (Project Settings › API Keys › secret), puis `npm run premium:upload` et tape `upload`.
+## 3. Relier le site au script (3 min)
 
-## 3. Mollie (15 min + vérification par Mollie)
+1. Dépôt GitHub › **Settings** › **Secrets and variables** › **Actions** › onglet **Variables** › *New repository variable* :
+   nom `FADEKIT_FORMS_URL`, valeur = l'URL `…/exec`.
+2. **Actions** › *Deploy site (GitHub Pages)* › **Run workflow**.
+3. Sur le site en ligne : envoie un message depuis *Contact* et inscris-toi sur la page d'un pack.
+   Tu dois recevoir l'e-mail et voir les lignes dans les onglets *Messages* et *Liste d'attente*.
 
-1. Crée un compte sur https://www.mollie.com (gratuit, sans abonnement).
-2. Complète l'onboarding : identité, entreprise/activité, compte bancaire de versement, **profil de site**
-   (adresse Netlify, activité « produits numériques »). Mollie vérifie avant d'autoriser les paiements réels.
-3. Active **Bancontact** et **Cartes** dans Settings › Payment methods.
-4. Developers › API keys : copie la clé **Test** (`test_…`) dans le secret Supabase `MOLLIE_API_KEY`.
-   L'adresse du webhook est fixée par l'API, rien à configurer chez Mollie.
+(Variante : envoie-moi l'URL, elle n'est pas secrète, et je l'inscris dans `src/config/site.mjs`.)
 
-## 4. Netlify (10 min)
+## 4. Si tu modifies le script plus tard
 
-1. Crée un compte sur https://www.netlify.com (connexion avec GitHub), plan **Free**, sans carte.
-2. Add new project › Import an existing project › GitHub › ce dépôt. Branche de production : `main`.
-   Les réglages de build viennent de `netlify.toml`.
-3. Site configuration › Environment variables : `SITE_URL` = ton adresse `https://….netlify.app`,
-   `FADEKIT_API_URL` = `https://<ref>.supabase.co/functions/v1/api`. Puis Deploys › Trigger deploy.
-4. Site configuration › Build & deploy › Branches : **Branch deploys : None** (chaque déploiement de production
-   coûte 15 crédits sur 300/mois ; les aperçus de pull request sont gratuits).
+Après chaque changement du code dans l'éditeur Apps Script : *Déployer* › *Gérer les déploiements* › ✏️ ›
+Version : **Nouvelle version** › *Déployer*. L'URL ne change pas. Sans cette étape, le site continue d'utiliser l'ancienne version.
 
-## 5. Google : e-mails et « FADEKIT — Pilotage » (15 min)
+Ce qui se règle facilement dans `Code.js` :
 
-1. Recommandé : crée un compte Gmail dédié à FADEKIT (c'est l'expéditeur des e-mails clients). Limite : 100 e-mails/jour.
-2. Avec ce compte, crée une Google Sheet nommée **FADEKIT — Pilotage**.
-3. Extensions › Apps Script. Remplace le contenu par `integrations/apps-script/Code.js`. Dans Project Settings,
-   coche « Show appsscript.json » et colle `integrations/apps-script/appsscript.json`.
-4. Project Settings › Script properties : `API_URL` = `https://<ref>.supabase.co/functions/v1/api`,
-   `OPS_SECRET` = la valeur de `FK_OPS_SECRET`, `OWNER_EMAIL` = l'adresse qui reçoit les messages du formulaire contact.
-5. Exécute la fonction `setup`, accepte les autorisations Google. Une fenêtre « FADEKIT est connecté » confirme.
-   Le menu **FADEKIT** apparaît dans la feuille ; la synchronisation tourne toutes les 5 minutes.
+| Je veux… | Où dans `Code.js` |
+|---|---|
+| changer les sujets du formulaire | `TOPICS` (garder les mêmes clés que `contact.topics` dans `src/i18n/fr.mjs` et `en.mjs`) |
+| être prévenu à chaque inscription | propriété `NOTIFY_WAITLIST` = `true` (sans toucher au code) |
+| changer les limites anti-spam | `LIMITS` (`perEmail`, `global`, `windowSeconds`) |
+| ajouter une colonne | `HEADERS` + la ligne `appendRow([...])` correspondante dans `saveContact_` ou `saveWaitlist_` |
+| changer l'e-mail reçu | `subject` et `body` dans `saveContact_` |
 
-## 6. Test complet en mode test (15 min)
+Après une modification, lance aussi `npm run test:integration` (le test exécute le vrai `Code.js`).
 
-Sur le site Netlify : achète le Social Pack avec ton e-mail, paie avec le moyen de test Mollie, vérifie la page
-« Paiement confirmé », l'e-mail « Ton pack FADEKIT est prêt ! », l'activation, la bibliothèque, un téléchargement,
-le Studio débloqué, la ligne dans la feuille. Puis rembourse ce paiement test dans Mollie : la licence doit passer
-« révoquée » dans la feuille et le pack se reverrouiller.
+## 5. Légal (avant de faire connaître le site)
 
-## 7. Légal, fiscal, prix (hors code)
+Envoie-moi ton identité légale (nom, forme, adresse, BCE, statut TVA, e-mail de contact public) : je l'intègre.
+`npm run launch:check` liste ce qui manque (docs/LEGAL_CHECKLIST.md).
 
-- Complète l'identité légale dans `src/config/site.mjs` (nom, forme, adresse, BCE, TVA, contact) — ou envoie-les et
-  je les intègre. Fais relire CGV, licence, confidentialité (docs/LEGAL_CHECKLIST.md).
-- Valide avec ton comptable le régime TVA et la mention de prix ; valide les prix (9,90 € / 29,90 €).
-- `npm run launch:check` liste ce qui bloque encore.
+## Paiements (plus tard)
 
-## 8. Ouverture des ventes réelles (ta décision)
-
-Seulement quand les étapes 6 et 7 sont faites et Mollie a validé ton compte : remplace `MOLLIE_API_KEY` par la clé
-`live_…` et ajoute `ALLOW_LIVE_PAYMENTS` = `true` dans les secrets Supabase. Retour en arrière immédiat : supprime
-`COMMERCE_ENABLED` (vente fermée) ou remets la clé `test_`.
+Rien n'est branché. Quand tu voudras vendre, on choisira ensemble la solution. Attention : GitHub Pages n'autorise pas
+un site principalement dédié aux transactions commerciales ; la vente demandera sans doute un autre hébergement ou
+une page de paiement externe (docs/DECISIONS.md D-12).

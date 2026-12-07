@@ -1,7 +1,7 @@
 > **⚠ Brief d'origine, partiellement remplacé (7 décembre 2026).** Sur instruction du propriétaire :
-> **Stripe et Cloudflare sont abandonnés.** Les sections 4 (architecture) et 7 (Stripe) ne s'appliquent plus.
-> Paiement : **Mollie** (Bancontact, cartes) · Hébergement : **Netlify Free** · Base de données/API : **Supabase Free**
-> · E-mails et pilotage : **Google Apps Script + Google Sheets**. Accès aux packs par **code d'activation**.
+> **Stripe, Cloudflare, Mollie, Supabase et Netlify sont abandonnés.** Les sections 4 (architecture) et 7 (paiement)
+> ne s'appliquent plus. Hébergement : **GitHub Pages** · Formulaires et pilotage : **Google Apps Script + Google Sheets**
+> · **Aucun paiement pour l'instant** (packs « bientôt disponibles » + liste d'attente).
 > Référence à jour : [CLAUDE.md](../CLAUDE.md), [ARCHITECTURE.md](ARCHITECTURE.md), [DECISIONS.md](DECISIONS.md).
 
 # FADEKIT — PROMPT MAÎTRE POUR CLAUDE CODE

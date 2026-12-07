@@ -13,20 +13,14 @@ const DIST = path.join(root, 'dist');
 const problems = [];
 
 const SECRET_PATTERNS = [
-  // Mollie API keys are "live_"/"test_" + 30 characters (a run of one repeated character = test fixture)
-  [/\b(live|test)_(?!([A-Za-z0-9])\2{29}\b)[A-Za-z0-9]{30}\b/, 'Mollie API key'],
-  [/\baccess_[A-Za-z0-9]{40}\b/, 'Mollie access token'],
-  [/sb_secret_[A-Za-z0-9_-]{16,}/, 'Supabase secret key'],
-  [/\bsbp_[0-9a-f]{40}\b/, 'Supabase access token'],
-  [/eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/, 'JWT (Supabase service key?)'],
-  [/sk_(live|test)_[0-9A-Za-z]{8,}/, 'Stripe secret key'],
-  [/rk_(live|test)_[0-9A-Za-z]{8,}/, 'Stripe restricted key'],
-  [/whsec_[0-9A-Za-z]{8,}/, 'Stripe webhook secret'],
+  [/eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/, 'JWT / service token'],
   [/AKIA[0-9A-Z]{16}/, 'AWS key'],
   [/-----BEGIN [A-Z ]*PRIVATE KEY-----/, 'private key'],
   [/ghp_[0-9A-Za-z]{30,}|github_pat_[0-9A-Za-z_]{30,}/, 'GitHub token'],
   [/AIza[0-9A-Za-z_-]{35}/, 'Google API key'],
+  [/ya29\.[0-9A-Za-z_-]{20,}/, 'Google OAuth token'],
   [/xox[baprs]-[0-9A-Za-z-]{10,}/, 'Slack token'],
+  [/\b(sk|rk)_live_[0-9A-Za-z]{8,}|\blive_[A-Za-z0-9]{30}\b/, 'live payment API key'],
 ];
 const PRIVATE_NAMES = ['fadekit-guide-pack-social', 'fadekit-30-legendes', 'fadekit-30-captions', 'premium.generated'];
 const TEXT_EXT = new Set(['.html', '.js', '.mjs', '.css', '.json', '.xml', '.txt', '.webmanifest', '.svg', '.md', '']);
@@ -53,7 +47,7 @@ for (const file of await walk(DIST)) {
   const rel = path.relative(root, file);
   const ext = path.extname(file);
   if (ext === '.map') problems.push(`${rel}: source map in public output`);
-  if (/(^|\/)(\.env|\.dev\.vars)/.test(rel)) problems.push(`${rel}: env file in public output`);
+  if (/(^|\/)\.env/.test(rel)) problems.push(`${rel}: env file in public output`);
   if (PRIVATE_NAMES.some((n) => rel.includes(n))) problems.push(`${rel}: private file name in public output`);
   if (!TEXT_EXT.has(ext)) continue;
   const txt = await readFile(file, 'utf8');
@@ -83,7 +77,7 @@ try {
   const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8' }).split('\0').filter(Boolean);
   for (const f of tracked) {
     if (/^(content\/premium|build|dist|node_modules)\//.test(f)) problems.push(`git: ${f} is tracked (must stay private/ignored)`);
-    if (/(^|\/)(\.env(\..+)?|\.dev\.vars(\..+)?)$/.test(f) && !/\.example$/.test(f)) problems.push(`git: ${f} is tracked`);
+    if (/(^|\/)\.env(\..+)?$/.test(f) && !/\.example$/.test(f)) problems.push(`git: ${f} is tracked`);
   }
   const staged = execFileSync('git', ['ls-files', '-z', '--others', '--exclude-standard'], { cwd: root, encoding: 'utf8' }).split('\0').filter(Boolean);
   for (const f of [...tracked, ...staged]) {
