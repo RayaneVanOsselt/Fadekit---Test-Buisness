@@ -13,7 +13,7 @@ export const routes = [
   { id: 'order-cancelled', view: 'pages/order.njk', data: { state: 'cancelled' }, path: { fr: 'commande/annulee/', en: 'en/order/cancelled/' }, noindex: true },
   { id: 'order-pending', view: 'pages/order.njk', data: { state: 'pending' }, path: { fr: 'commande/en-attente/', en: 'en/order/pending/' }, noindex: true },
   { id: 'library', view: 'pages/library.njk', path: { fr: 'bibliotheque/', en: 'en/library/' }, noindex: true },
-  { id: 'access', view: 'pages/access.njk', path: { fr: 'acces/', en: 'en/access/' }, noindex: true },
+  { id: 'activation', view: 'pages/activation.njk', path: { fr: 'activation/', en: 'en/activation/' }, noindex: true },
   { id: 'faq', view: 'pages/faq.njk', path: { fr: 'faq/', en: 'en/faq/' }, priority: 0.6 },
   { id: 'contact', view: 'pages/contact.njk', path: { fr: 'contact/', en: 'en/contact/' }, priority: 0.4 },
   { id: 'legal-notice', view: 'pages/legal.njk', data: { doc: 'legal-notice' }, path: { fr: 'mentions-legales/', en: 'en/legal-notice/' }, priority: 0.2, legal: true },

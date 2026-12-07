@@ -29,9 +29,10 @@ export default {
     bce: null,
     vat: null,
     vatRegime: null,
+    /** Website host (static pages). The API and database run on Supabase (see privacy policy). */
     host: {
-      name: 'GitHub, Inc. (GitHub Pages) — ou Cloudflare, Inc. selon le déploiement retenu',
-      address: '88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA',
+      name: 'Netlify, Inc.',
+      address: null, // to copy from Netlify's legal pages when the site goes live (do not guess)
     },
   },
   social: {

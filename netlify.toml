@@ -1,0 +1,13 @@
+# Netlify (Free plan: 300 credits/month, hard limit — sites pause instead of billing when exhausted).
+# Each PRODUCTION deploy costs 15 credits: only `main` deploys to production; deploy previews are free.
+# Set in Netlify > Site configuration > Environment variables (not secrets, both are public URLs):
+#   SITE_URL         https://<your-site>.netlify.app
+#   FADEKIT_API_URL  https://<project-ref>.supabase.co/functions/v1/api
+[build]
+  command = "npm run build"
+  publish = "dist"
+  # Skip the build (and its credits) when nothing that affects the website changed.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- src/ templates/ shared/ supabase/functions/_shared/ scripts/build.mjs scripts/lib/ content/public/ package.json package-lock.json netlify.toml"
+
+[build.environment]
+  NODE_VERSION = "22"

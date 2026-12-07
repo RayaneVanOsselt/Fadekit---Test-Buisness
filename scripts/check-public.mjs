@@ -13,6 +13,12 @@ const DIST = path.join(root, 'dist');
 const problems = [];
 
 const SECRET_PATTERNS = [
+  // Mollie API keys are "live_"/"test_" + 30 characters (a run of one repeated character = test fixture)
+  [/\b(live|test)_(?!([A-Za-z0-9])\2{29}\b)[A-Za-z0-9]{30}\b/, 'Mollie API key'],
+  [/\baccess_[A-Za-z0-9]{40}\b/, 'Mollie access token'],
+  [/sb_secret_[A-Za-z0-9_-]{16,}/, 'Supabase secret key'],
+  [/\bsbp_[0-9a-f]{40}\b/, 'Supabase access token'],
+  [/eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/, 'JWT (Supabase service key?)'],
   [/sk_(live|test)_[0-9A-Za-z]{8,}/, 'Stripe secret key'],
   [/rk_(live|test)_[0-9A-Za-z]{8,}/, 'Stripe restricted key'],
   [/whsec_[0-9A-Za-z]{8,}/, 'Stripe webhook secret'],
@@ -81,7 +87,7 @@ try {
   }
   const staged = execFileSync('git', ['ls-files', '-z', '--others', '--exclude-standard'], { cwd: root, encoding: 'utf8' }).split('\0').filter(Boolean);
   for (const f of [...tracked, ...staged]) {
-    if (!/\.(js|mjs|json|md|njk|html|css|yml|yaml|toml|jsonc|gs|txt|sql|csv|example)$/.test(f)) continue;
+    if (!/\.(js|mjs|json|md|njk|html|css|yml|yaml|toml|jsonc|gs|txt|sql|csv|example|sh)$/.test(f)) continue;
     if (f === 'scripts/check-public.mjs') continue;
     const txt = await readFile(path.join(root, f), 'utf8').catch(() => '');
     if (txt.includes(PREMIUM_MARKER) && !/scripts\/lib\/premium\.mjs$|tests\//.test(f)) problems.push(`repo: ${f} contains the premium marker`);

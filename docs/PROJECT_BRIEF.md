@@ -1,3 +1,9 @@
+> **⚠ Brief d'origine, partiellement remplacé (7 décembre 2026).** Sur instruction du propriétaire :
+> **Stripe et Cloudflare sont abandonnés.** Les sections 4 (architecture) et 7 (Stripe) ne s'appliquent plus.
+> Paiement : **Mollie** (Bancontact, cartes) · Hébergement : **Netlify Free** · Base de données/API : **Supabase Free**
+> · E-mails et pilotage : **Google Apps Script + Google Sheets**. Accès aux packs par **code d'activation**.
+> Référence à jour : [CLAUDE.md](../CLAUDE.md), [ARCHITECTURE.md](ARCHITECTURE.md), [DECISIONS.md](DECISIONS.md).
+
 # FADEKIT — PROMPT MAÎTRE POUR CLAUDE CODE
 Version 1.0 · Brief de réalisation · Français · Décembre 2026
 

@@ -1,0 +1,92 @@
+{% extends "layouts/base.njk" %}
+{%- import "partials/macros.njk" as ui -%}
+{%- set a = t.activation -%}
+{% block scripts %}
+    <script type="module" src="{{ asset('js/activation.js') }}"></script>
+{% endblock %}
+{% block main %}
+<section class="activation">
+  <div class="activation__glow" aria-hidden="true"></div>
+  <div class="container activation__wrap" data-activation data-library-url="{{ url('library') }}">
+    <div class="activation-card card beam">
+      <span class="beam__ring" aria-hidden="true"></span>
+
+      {#- 1) Default view: e-mail + code -#}
+      <div class="activation__view" data-view="form">
+        <header class="activation__head">
+          <img class="activation__logo" src="{{ asset('img/brand/fadekit-mark.svg') }}" alt="FADEKIT" width="56" height="56" />
+          {{ ui.eyebrow(a.eyebrow) }}
+          <h1 class="activation__title">{{ a.h1 }}</h1>
+          <p class="muted">{{ a.lead }}</p>
+        </header>
+
+        <div data-activation-offline hidden>{{ ui.notice(a.offline, 'info', 'info') }}</div>
+
+        <form class="form-grid" data-activation-form novalidate>
+          <div class="field">
+            <label class="field__label" for="ac-email">{{ a.email }}</label>
+            <input class="input" id="ac-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" required maxlength="254" aria-describedby="ac-email-err" />
+            <p class="field__error" id="ac-email-err" hidden>{{ a.errors.email }}</p>
+          </div>
+          <div class="field">
+            <label class="field__label" for="ac-code">{{ a.code }}</label>
+            <input class="input input--code" id="ac-code" name="code" type="text" inputmode="text" autocomplete="one-time-code" autocapitalize="characters" autocorrect="off" spellcheck="false" required maxlength="32" placeholder="FADE-XXXX-XXXX-XXXX-XXXX" aria-describedby="ac-code-hint ac-code-err" />
+            <p class="field__hint" id="ac-code-hint">{{ a.codeHint }}</p>
+            <p class="field__error" id="ac-code-err" hidden>{{ a.errors.code }}</p>
+          </div>
+          <div class="notice notice--error" role="alert" data-activation-error hidden></div>
+          <button class="btn btn--lg btn--block" type="submit" data-activation-submit data-magnetic>
+            <span class="btn__label"><span>{{ a.submit }}</span><span aria-hidden="true">{{ a.submit }}</span></span>
+            <svg class="btn__icon icon" aria-hidden="true" focusable="false"><use href="#i-lock" /></svg>
+          </button>
+          <p class="tiny muted activation__security">{{ ui.icon('shield') }} {{ a.security }}</p>
+        </form>
+
+        <details class="activation__recover" data-recover>
+          <summary>{{ a.recoverTitle }}</summary>
+          <form class="form-grid" data-recover-form novalidate>
+            <p class="small muted">{{ a.recoverText }}</p>
+            <div class="field">
+              <label class="field__label" for="rc-email">{{ a.email }}</label>
+              <input class="input" id="rc-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" required maxlength="254" aria-describedby="rc-email-err" />
+              <p class="field__error" id="rc-email-err" hidden>{{ a.errors.email }}</p>
+            </div>
+            <input class="hp-field" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+            <div data-recover-sent hidden>{{ ui.notice(a.recoverSent, 'success', 'mail') }}</div>
+            <div class="notice notice--error" role="alert" data-recover-error hidden></div>
+            <p>{{ ui.button(a.recoverSubmit, 'secondary', '', 'mail', 'submit') }}</p>
+          </form>
+        </details>
+
+        <p class="tiny muted activation__free">{{ a.freeNote }} <a class="link" href="{{ url('studio') }}">{{ t.cta.openStudio }}</a></p>
+      </div>
+
+      {#- 2) Access link landing: the token is in the URL fragment (never sent to servers or referrers).
+          Nothing is consumed until the user clicks, so mail scanners and prefetchers cannot burn it. -#}
+      <div class="activation__view" data-view="link" hidden>
+        <header class="activation__head">
+          <img class="activation__logo" src="{{ asset('img/brand/fadekit-mark.svg') }}" alt="FADEKIT" width="56" height="56" />
+          <h2 class="activation__title">{{ a.linkTitle }}</h2>
+          <p class="muted">{{ a.linkText }}</p>
+        </header>
+        <p>{{ ui.button(a.linkConfirm, '', 'lg', 'arrow-right', 'button', 'data-link-consume') }}</p>
+      </div>
+
+      {#- 3) Success -#}
+      <div class="activation__view activation__success" data-view="success" hidden tabindex="-1">
+        <div class="success-mark" aria-hidden="true">
+          <span class="success-mark__burst">{% for i in range(0, 12) %}<i></i>{% endfor %}</span>
+          <svg viewBox="0 0 96 96" class="success-mark__svg">
+            <circle class="success-mark__circle" cx="48" cy="48" r="44" />
+            <path class="success-mark__check" d="M28 49.5 42 63l27-29" />
+          </svg>
+        </div>
+        <h2 class="activation__title" data-success-title>{{ a.successTitle }}</h2>
+        <p class="muted" data-success-text></p>
+        <p>{{ ui.btn(a.goLibrary, url('library'), '', 'lg', 'arrow-right') }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+<script type="application/json" id="activation-i18n">{{ activationI18n | safe }}</script>
+{% endblock %}

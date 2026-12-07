@@ -8,7 +8,7 @@
 <section class="section">
   <div class="container">
     {#- State is ALWAYS verified server-side: the URL alone never shows success. -#}
-    <div class="state-card" data-order-state data-expected="{{ page.data.state }}" data-library="{{ url('library') }}" data-access="{{ url('access') }}" data-checkout="{{ url('checkout') }}">
+    <div class="state-card" data-order-state data-expected="{{ page.data.state }}" data-library="{{ url('library') }}" data-activation="{{ url('activation') }}" data-checkout="{{ url('checkout') }}" data-contact="{{ url('contact') }}">
       <span class="state-icon" data-order-icon><span class="spinner" aria-hidden="true"></span></span>
       <h1 class="h2-size" data-order-title>{{ o.cancelledTitle if page.data.state == 'cancelled' else o.checking }}</h1>
       <p class="lead" data-order-text>{{ o.cancelledText if page.data.state == 'cancelled' else o.checkingText }}</p>

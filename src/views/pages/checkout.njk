@@ -58,13 +58,22 @@
           <label class="check"><input type="checkbox" name="marketing" /><span>{{ c.consentMarketing }}</span></label>
         </div>
 
+        <details class="promo-field">
+          <summary class="small">{{ c.promoToggle }}</summary>
+          <div class="field">
+            <label class="field__label" for="co-promo">{{ c.promo }}</label>
+            <input class="input input--code" id="co-promo" name="promo" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" />
+          </div>
+        </details>
+
         <input class="hp-field" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <div data-test-mode hidden>{{ ui.notice(c.testMode, 'warning', 'alert') }}</div>
         <div class="notice notice--error" role="alert" data-checkout-error hidden></div>
         <button class="btn btn--lg btn--block" type="submit" data-checkout-submit data-magnetic>
           <span class="btn__label"><span data-pay-label>{{ c.pay }}</span><span aria-hidden="true" data-pay-label>{{ c.pay }}</span></span>
           <svg class="btn__icon icon" aria-hidden="true" focusable="false"><use href="#i-lock" /></svg>
         </button>
-        <p class="tiny muted">{{ ui.icon('shield') }} {{ c.secure }}</p>
+        <p class="tiny muted">{{ ui.icon('shield') }} {{ c.secure }} <span class="mono">{{ c.methods }}</span></p>
       </form>
     </div>
 

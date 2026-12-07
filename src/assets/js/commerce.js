@@ -1,12 +1,14 @@
-// FADEKIT commerce front-end: checkout form, order status, library, access recovery.
-// Rules: the server is the only authority (prices, payment status, entitlements);
-// no personal data in URLs; no card data ever touches this site (Stripe Checkout).
-import { api, getConfig } from './lib/api.js';
+// FADEKIT commerce front-end: checkout form, order status, library.
+// Rules: the server is the only authority (prices, payment status, entitlements); no personal
+// data in URLs; no bank data ever touches this site (Mollie hosted checkout). Landing on the
+// success page never unlocks anything: the licence is created by the server when MOLLIE confirms.
+import { api, getConfig, session, isTrustedCheckoutUrl } from './lib/api.js';
 import { fmt, toast } from './lib/toast.js';
-import { validate, setFieldError, setBusy, show, readJson, EMAIL_RE } from './lib/form-ui.js';
+import { setFieldError, setBusy, show, readJson, EMAIL_RE } from './lib/form-ui.js';
 
 const $ = (s, r = document) => r.querySelector(s);
-const LOCALE = document.documentElement.lang === 'en' ? 'en' : 'fr-BE';
+const LOCALE = document.documentElement.lang === 'en' ? 'en-GB' : 'fr-BE';
+const CHECKOUT_KEY = 'fadekit:checkout'; // sessionStorage: { ref, token } of the last checkout in this tab
 const fmtDate = (iso) => {
   try {
     return new Intl.DateTimeFormat(LOCALE, { dateStyle: 'long' }).format(new Date(iso));
@@ -14,6 +16,24 @@ const fmtDate = (iso) => {
     return iso;
   }
 };
+
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
+
+function btnLink(label, href, variant = '') {
+  const a = el('a', `btn${variant ? ` btn--${variant}` : ''}`);
+  a.href = href;
+  const l = el('span', 'btn__label');
+  const s2 = el('span', null, label);
+  s2.setAttribute('aria-hidden', 'true');
+  l.append(el('span', null, label), s2);
+  a.append(l);
+  return a;
+}
 
 /* ============================================================== checkout */
 
@@ -31,7 +51,7 @@ async function initCheckout(root) {
     show($(`[data-sku-row="${sku}"]`, root));
     $('[data-total]', root).textContent = product.priceDisplay;
   }
-  if (!cfg.commerceEnabled) return; // closed notice stays visible
+  if (!cfg.commerceEnabled) return; // "sales not open yet" notice stays visible
   if (!product || !product.sellable) {
     $('[data-checkout-closed] .notice div').textContent = data.i18n.notSellable;
     return;
@@ -39,6 +59,7 @@ async function initCheckout(root) {
 
   show(closed, false);
   show(form);
+  if (cfg.mode === 'test') show($('[data-test-mode]', root));
   form.querySelectorAll('[data-pay-label]').forEach((n) => (n.textContent = fmt(data.i18n.pay, { price: product.priceDisplay })));
 
   const business = $('[data-business-fields]', form);
@@ -51,26 +72,22 @@ async function initCheckout(root) {
     show(errBox, false);
     const f = form.elements;
     const isBusiness = f.buyerType.value === 'business';
-    let ok = true;
     const email = f.email.value.trim();
-    setFieldError(f.email, EMAIL_RE.test(email) ? '' : data.i18n.errors.email);
-    if (!EMAIL_RE.test(email)) ok = false;
-    setFieldError(f.acceptTerms, f.acceptTerms.checked ? '' : data.i18n.errors.terms);
-    if (!f.acceptTerms.checked) ok = false;
-    if (isBusiness) {
-      const hasCompany = f.company.value.trim().length > 1;
-      setFieldError(f.company, hasCompany ? '' : data.i18n.errors.company);
-      if (!hasCompany) ok = false;
-    }
-    if (!ok) {
-      form.querySelector('[aria-invalid="true"]')?.focus();
-      return;
-    }
+    const checks = [
+      [f.email, EMAIL_RE.test(email), data.i18n.errors.email],
+      [f.acceptTerms, f.acceptTerms.checked, data.i18n.errors.terms],
+      ...(isBusiness ? [[f.company, f.company.value.trim().length > 1, data.i18n.errors.company]] : []),
+    ];
+    for (const [input, ok, msg] of checks) setFieldError(input, ok ? '' : msg);
+    const firstBad = checks.find(([, ok]) => !ok);
+    if (firstBad) return firstBad[0].focus();
 
     const submit = $('[data-checkout-submit]', form);
     setBusy(submit, true);
     const res = await api('checkout', {
       method: 'POST',
+      auth: false,
+      timeout: 20000,
       body: {
         sku,
         lang: data.lang,
@@ -83,17 +100,24 @@ async function initCheckout(root) {
         immediateAccess: f.immediateAccess.checked,
         marketing: f.marketing.checked,
         termsVersion: root.dataset.termsVersion,
+        promo: f.promo?.value.trim() || undefined,
         website: f.website.value, // honeypot
       },
-      timeout: 20000,
     });
-    if (res.ok && typeof res.data?.url === 'string' && /^https:\/\/checkout\.stripe\.com\//.test(res.data.url)) {
+    if (res.ok && isTrustedCheckoutUrl(res.data?.checkoutUrl)) {
+      try {
+        sessionStorage.setItem(CHECKOUT_KEY, JSON.stringify({ ref: res.data.orderRef, token: res.data.statusToken }));
+      } catch {
+        /* the success page will show the generic message */
+      }
       toast(data.i18n.redirecting);
-      location.assign(res.data.url);
+      location.assign(res.data.checkoutUrl);
       return;
     }
     setBusy(submit, false);
-    errBox.textContent = res.status === 429 ? data.i18n.errors.rate : res.data?.error === 'not_sellable' ? data.i18n.notSellable : data.i18n.errors.generic;
+    const err = res.data?.error;
+    errBox.textContent =
+      res.status === 429 ? data.i18n.errors.rate : err === 'not_sellable' ? data.i18n.notSellable : err === 'promo_invalid' ? data.i18n.errors.promo : err === 'commerce_disabled' ? data.i18n.notSellable : data.i18n.errors.generic;
     show(errBox);
   });
 }
@@ -116,189 +140,150 @@ async function initOrder(root) {
     text.textContent = body;
     actions.replaceChildren(...buttons);
   };
-  const link = (label, href, variant = '') => {
-    const a = document.createElement('a');
-    a.className = `btn${variant ? ` btn--${variant}` : ''}`;
-    a.href = href;
-    const l = document.createElement('span');
-    l.className = 'btn__label';
-    const s1 = document.createElement('span');
-    s1.textContent = label;
-    const s2 = s1.cloneNode(true);
-    s2.setAttribute('aria-hidden', 'true');
-    l.append(s1, s2);
-    a.append(l);
-    return a;
-  };
-  const reloadBtn = () => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'btn btn--secondary';
-    b.innerHTML = '<span class="btn__label"><span></span></span>';
-    b.querySelector('span span').textContent = o.reload;
-    b.addEventListener('click', () => poll(0));
-    return b;
-  };
 
-  if (expected === 'cancelled') return; // static content already correct; nothing was charged
+  if (expected === 'cancelled') {
+    try {
+      sessionStorage.removeItem(CHECKOUT_KEY);
+    } catch {
+      /* ignore */
+    }
+    return; // static content already correct; nothing was charged
+  }
 
   const cfg = await getConfig();
-  if (!cfg.online) {
-    setState('info', o.offlineTitle, o.offlineText, [link(o.requestLink, root.dataset.access, 'secondary')]);
-    return;
-  }
+  if (!cfg.online) return setState('info', o.offlineTitle, o.offlineText);
 
-  let tries = 0;
-  async function poll(delay) {
-    if (delay) await new Promise((r) => setTimeout(r, delay));
-    const res = await api('orders/current');
-    const st = res.data?.status;
-    if (res.ok && res.data?.orderId) {
-      $('[data-order-id]', root).textContent = res.data.orderId;
-      show($('[data-order-summary]', root));
+  let saved = null;
+  try {
+    saved = JSON.parse(sessionStorage.getItem(CHECKOUT_KEY) ?? 'null');
+  } catch {
+    saved = null;
+  }
+  if (!saved?.ref || !saved?.token) return setState('info', o.unknownTitle, o.unknownText, [btnLink(o.goActivate, root.dataset.activation)]);
+
+  $('[data-order-id]', root).textContent = saved.ref;
+  show($('[data-order-summary]', root));
+
+  const started = Date.now();
+  async function poll() {
+    const res = await api('orders/status', { method: 'POST', body: { orderRef: saved.ref, statusToken: saved.token }, auth: false });
+    const d = res.data ?? {};
+    const st = d.status;
+    if (st === 'paid' || st === 'partially_refunded') {
+      const deferred = d.accessFrom && new Date(d.accessFrom) > new Date(Date.now() + 60_000);
+      return deferred
+        ? setState('ok', o.deferredTitle, fmt(o.deferredText, { date: fmtDate(d.accessFrom), email: d.email }), [btnLink(o.goActivate, root.dataset.activation)])
+        : setState('ok', o.paidTitle, fmt(o.paidText, { email: d.email }), [btnLink(o.goActivate, root.dataset.activation)]);
     }
-    if (st === 'paid' && res.data.accessFrom && new Date(res.data.accessFrom) > new Date()) {
-      setState('ok', o.deferredTitle, fmt(o.deferredText, { date: fmtDate(res.data.accessFrom) }), [link(o.goLibrary, root.dataset.library)]);
-    } else if (st === 'paid') {
-      setState('ok', o.paidTitle, o.paidText, [link(o.goLibrary, root.dataset.library)]);
-    } else if (st === 'pending' || st === 'open') {
-      setState('wait', o.pendingTitle, o.pendingText, [reloadBtn()]);
-      if (tries++ < 6) poll(1500 * tries);
-    } else if (st === 'failed' || st === 'expired') {
-      setState('warn', o.failedTitle, o.failedText, [link(o.retry, root.dataset.checkout), link(o.requestLink, root.dataset.access, 'ghost')]);
-    } else {
-      setState('info', o.unknownTitle, o.unknownText, [link(o.requestLink, root.dataset.access), reloadBtn()]);
+    if (['failed', 'canceled', 'expired'].includes(st)) {
+      return setState('warn', o.failedTitle, o.failedText, [btnLink(o.retry, root.dataset.checkout), btnLink(o.contact, root.dataset.contact, 'ghost')]);
+    }
+    if (res.status === 404) return setState('info', o.unknownTitle, o.unknownText, [btnLink(o.goActivate, root.dataset.activation)]);
+    // open / pending / network hiccup: keep checking for ~3 minutes (Bancontact can take a moment)
+    if (Date.now() - started < 180_000) {
+      if (Date.now() - started > 8000) setState('wait', o.pendingTitle, o.pendingText, [btnLink(o.goActivate, root.dataset.activation, 'secondary')]);
+      setTimeout(poll, Date.now() - started < 30_000 ? 2000 : 6000);
     }
   }
-  poll(0);
+  poll();
 }
 
 /* ============================================================== library */
 
 async function initLibrary(root) {
-  const { i18n: l, names } = readJson('library-i18n');
+  const { i18n: l, names, lang } = readJson('library-i18n');
   const cfg = await getConfig();
   show($('[data-library-loading]', root), false);
   if (!cfg.online) return show($('[data-library-offline]', root));
+  if (!session.get()) return show($('[data-library-signedout]', root));
 
-  const res = await api('me');
-  if (res.status === 401 || !res.ok) return show($('[data-library-signedout]', root));
-  const purchases = Array.isArray(res.data?.purchases) ? res.data.purchases : [];
-  if (!purchases.length) {
-    show($('[data-library-empty]', root));
-  } else {
-    const list = $('[data-library-list]', root);
-    list.replaceChildren(...purchases.map((p) => libraryItem(p, l, names, root)));
-    show(list);
-  }
+  const res = await api(`me?lang=${lang}`);
+  if (!res.ok) return show($('[data-library-signedout]', root));
+
+  const account = $('[data-library-account]', root);
+  account.textContent = fmt(l.account, { email: res.data.email });
+  show(account);
+
+  const files = Array.isArray(res.data.files) ? res.data.files : [];
+  const licenses = Array.isArray(res.data.licenses) ? res.data.licenses : [];
+  const list = $('[data-library-list]', root);
+  list.replaceChildren(...licenses.map((p) => libraryItem(p, files, l, names, root)), freeItem(l, root));
+  show(list);
+
   const wrap = $('[data-library-signout-wrap]', root);
   show(wrap);
   $('[data-library-signout]', wrap).addEventListener('click', async () => {
     await api('signout', { method: 'POST', body: {} });
+    session.clear();
     toast(l.signedOutDone);
     location.reload();
   });
 }
 
-function libraryItem(p, l, names, root) {
-  const li = document.createElement('li');
-  li.className = 'library-item card';
-  const head = document.createElement('div');
-  head.className = 'library-item__head';
-  const h = document.createElement('h2');
-  h.className = 'h3-size';
-  h.textContent = names[p.sku] ?? p.sku;
-  const meta = document.createElement('p');
-  meta.className = 'tiny muted mono';
-  const opensLater = p.accessFrom && new Date(p.accessFrom) > new Date();
-  meta.textContent = p.status === 'revoked' ? l.revoked : opensLater ? fmt(l.opensOn, { date: fmtDate(p.accessFrom) }) : fmt(l.since, { date: fmtDate(p.createdAt) });
-  head.append(h, meta);
-  li.append(head);
-  if (p.status !== 'active' || opensLater) return li;
+function freeItem(l, root) {
+  const li = el('li', 'library-item card');
+  const head = el('div', 'library-item__head');
+  head.append(el('h2', 'h3-size', l.freeTitle), el('p', 'tiny muted', l.freeText));
+  li.append(head, studioLink(l, root));
+  return li;
+}
 
-  const files = Array.isArray(p.files) ? p.files : [];
-  if (files.length) {
-    const ul = document.createElement('ul');
-    ul.className = 'library-files';
-    for (const f of files) {
-      const item = document.createElement('li');
-      const a = document.createElement('a');
-      a.className = 'link';
-      a.href = `${document.body.dataset.api}files/${encodeURIComponent(f.id)}`;
-      a.rel = 'nofollow';
-      a.textContent = `${l.download} — ${f.name}`;
-      item.append(a);
+function studioLink(l, root) {
+  const a = btnLink(l.openStudio, root.dataset.studioUrl, 'secondary');
+  a.classList.add('btn--sm');
+  return a;
+}
+
+function libraryItem(p, files, l, names, root) {
+  const li = el('li', 'library-item card');
+  const head = el('div', 'library-item__head');
+  const opensLater = p.access_from && new Date(p.access_from) > new Date();
+  const meta =
+    p.status === 'revoked'
+      ? l.revoked
+      : opensLater
+        ? fmt(l.opensOn, { date: fmtDate(p.access_from) })
+        : fmt(p.order_ref ? l.since : l.gift, { date: fmtDate(p.created_at) });
+  head.append(el('h2', 'h3-size', names[p.sku] ?? p.sku), el('p', 'tiny muted mono', [meta, p.order_ref].filter(Boolean).join(' · ')));
+  li.append(head);
+  if (p.status !== 'active' || opensLater) {
+    li.classList.add('is-locked');
+    return li;
+  }
+
+  const mine = files.filter((f) => f.sku === p.sku || (p.sku === 'PRO' && f.sku === 'SOCIAL') || (p.sku === 'ELITE' && f.sku !== 'ELITE'));
+  if (mine.length) {
+    const ul = el('ul', 'library-files');
+    for (const f of mine) {
+      const item = el('li');
+      const b = el('button', 'link library-download');
+      b.type = 'button';
+      b.textContent = `${l.download} — ${f.name}`;
+      b.addEventListener('click', () => download(f.id, b, l));
+      item.append(b);
       ul.append(item);
     }
     li.append(ul);
   }
-  if (p.studio) {
-    const a = document.createElement('a');
-    a.className = 'btn btn--sm';
-    a.href = root.dataset.studioUrl;
-    a.innerHTML = '<span class="btn__label"><span></span></span>';
-    a.querySelector('span span').textContent = l.openStudio;
-    li.append(a);
-  }
+  li.append(studioLink(l, root));
   return li;
 }
 
-/* ============================================================== access (magic link) */
-
-async function initAccess(root) {
-  const cfg = await getConfig();
-  const form = $('[data-access-form]', root);
-  if (!cfg.online) {
-    show($('[data-access-offline]', root));
-    form.inert = true;
-    form.setAttribute('aria-disabled', 'true');
-    return;
+async function download(id, button, l) {
+  setBusy(button, true);
+  const lang = document.documentElement.lang === 'en' ? 'en' : 'fr';
+  const res = await api(`files/${encodeURIComponent(id)}?lang=${lang}`);
+  setBusy(button, false);
+  if (res.ok && typeof res.data?.url === 'string' && /^https?:\/\//.test(res.data.url)) {
+    location.assign(res.data.url); // short-lived signed URL (2 minutes)
+  } else {
+    toast(res.status === 429 ? l.rate : l.downloadError, { kind: 'error' });
   }
-
-  // Token lives in the fragment (#t=...) so it is never sent to servers, logs or referrers.
-  const m = location.hash.match(/^#t=([A-Za-z0-9_-]{20,200})$/);
-  if (m) {
-    const token = m[1];
-    history.replaceState(null, '', location.pathname); // remove token from the address bar
-    show($('[data-access-confirm]', root));
-    $('[data-access-consume]', root).addEventListener('click', async (e) => {
-      const btn = e.currentTarget;
-      setBusy(btn, true);
-      const res = await api('access/consume', { method: 'POST', body: { token } });
-      if (res.ok) {
-        location.assign(root.dataset.libraryUrl);
-      } else {
-        setBusy(btn, false);
-        show($('[data-access-confirm]', root), false);
-        show($('[data-access-invalid]', root));
-      }
-    });
-  }
-
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const email = form.elements.email;
-    email.dataset.error ||= document.documentElement.lang === 'en' ? 'Enter a valid email address.' : 'Saisis une adresse e-mail valide.';
-    if (!validate([email])) return;
-    const btn = form.querySelector('[type="submit"]');
-    setBusy(btn, true);
-    // Always the same answer, whether or not an order exists (no account enumeration)
-    await api('access/request', { method: 'POST', body: { email: email.value.trim(), website: form.elements.website.value, lang: document.documentElement.lang } });
-    setBusy(btn, false);
-    show($('[data-access-sent]', form));
-    email.value = '';
-  });
 }
 
 /* ============================================================== boot */
 
-const roots = {
-  checkout: $('[data-checkout]'),
-  order: $('[data-order-state]'),
-  library: $('[data-library]'),
-  access: $('[data-access]'),
-};
+const roots = { checkout: $('[data-checkout]'), order: $('[data-order-state]'), library: $('[data-library]') };
 if (roots.checkout) initCheckout(roots.checkout);
 if (roots.order) initOrder(roots.order);
 if (roots.library) initLibrary(roots.library);
-if (roots.access) initAccess(roots.access);

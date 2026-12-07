@@ -8,23 +8,23 @@
 <table>
   <thead><tr><th>Données</th><th>Finalité</th><th>Base légale</th><th>Conservation</th></tr></thead>
   <tbody>
-    <tr><td>Adresse e-mail, pack, montant, statut, identifiants Stripe, choix d’accès immédiat ou différé</td><td>Exécuter la commande, donner l’accès, envoyer la confirmation</td><td>Exécution du contrat</td><td>Durée légale de conservation comptable <span class="todo">[À CONFIRMER avec le comptable]</span></td></tr>
+    <tr><td>Adresse e-mail, pack, montant, statut, référence et moyen de paiement Mollie, choix d’accès immédiat ou différé</td><td>Exécuter la commande, donner l’accès, envoyer la confirmation</td><td>Exécution du contrat</td><td>Durée légale de conservation comptable <span class="todo">[À CONFIRMER avec le comptable]</span></td></tr>
     <tr><td>Nom de l’entreprise, n° de TVA, adresse (acheteurs professionnels)</td><td>Facturation</td><td>Obligation légale</td><td>Idem</td></tr>
     <tr><td>Version des CGV acceptée, horodatage des consentements</td><td>Preuve des consentements</td><td>Obligation légale / intérêt légitime</td><td>Durée du contrat + prescription</td></tr>
-    <tr><td>Jeton d’accès (stocké sous forme chiffrée par hachage), session</td><td>Sécuriser l’accès à la bibliothèque</td><td>Exécution du contrat</td><td>30 minutes (lien) / 30 jours (session)</td></tr>
+    <tr><td>Code d’activation et jetons d’accès : seule une empreinte cryptographique est conservée, jamais le code en clair. La copie chiffrée du code nécessaire à l’envoi de l’e-mail est effacée dès l’envoi.</td><td>Débloquer ton pack et sécuriser l’accès à la bibliothèque sur tes appareils</td><td>Exécution du contrat</td><td>Code : durée de la licence · lien d’accès : 30 minutes · session d’un appareil : 180 jours glissants (5 appareils maximum)</td></tr>
     <tr><td>Message de contact ou de rétractation</td><td>Répondre à ta demande</td><td>Exécution du contrat / mesures précontractuelles</td><td>3 ans après le dernier échange <span class="todo">[À VALIDER]</span></td></tr>
     <tr><td>E-mail pour les nouveautés (si tu as coché la case)</td><td>Envoyer les nouveautés FADEKIT</td><td>Consentement, retirable à tout moment</td><td>Jusqu’au retrait du consentement</td></tr>
-    <tr><td>Journaux techniques minimaux (sans adresse e-mail complète)</td><td>Sécurité, prévention des abus</td><td>Intérêt légitime</td><td>30 jours</td></tr>
+    <tr><td>Journaux techniques minimaux : empreinte de l’adresse IP pour limiter les tentatives (jamais l’IP en clair), journal des notifications de paiement</td><td>Sécurité, prévention des abus et de la fraude</td><td>Intérêt légitime</td><td>2 jours (limitation des tentatives) · journal de paiement : durée comptable</td></tr>
   </tbody>
 </table>
-<p>Nous ne traitons aucune donnée de carte bancaire. Nous n’utilisons aucun traceur publicitaire ni outil d’analyse tiers.</p>
+<p>Nous ne traitons aucune donnée de carte ou de compte bancaire : elles sont saisies uniquement sur la page de paiement de Mollie. Nous n’utilisons aucun traceur publicitaire ni outil d’analyse tiers.</p>
 
 <h2>Destinataires et sous-traitants</h2>
 <ul>
-  <li><strong>Stripe</strong> — paiement.</li>
-  <li><strong>Cloudflare</strong> — hébergement de l’application et de la base de données des commandes.</li>
-  <li><strong>Google</strong> — tableau de pilotage (Google Sheets) et envoi des e-mails transactionnels, si ce mode est activé.</li>
-  <li><strong>GitHub</strong> — hébergement de la version statique du site, le cas échéant.</li>
+  <li><strong>Mollie B.V.</strong> (Pays-Bas) — paiement (Bancontact, carte).</li>
+  <li><strong>Supabase, Inc.</strong> — base de données des commandes et des licences, API du site, stockage privé des fichiers des packs (projet hébergé dans l’Union européenne <span class="todo">[À CONFIRMER : région du projet]</span>).</li>
+  <li><strong>Netlify, Inc.</strong> — hébergement des pages du site (aucune donnée de commande).</li>
+  <li><strong>Google</strong> (Google Workspace / Gmail, Google Sheets) — envoi des e-mails transactionnels et tableau de pilotage du vendeur. Les codes d’activation n’y sont jamais enregistrés.</li>
 </ul>
 <p>Certains de ces prestataires peuvent traiter des données hors de l’Union européenne, sur la base de garanties appropriées (décision d’adéquation EU-US Data Privacy Framework ou clauses contractuelles types). <span class="todo">[À VÉRIFIER pour chaque prestataire avant lancement]</span></p>
 
