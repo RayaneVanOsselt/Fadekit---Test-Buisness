@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## 2026-12-07 (nuit) — E-mails du formulaire de contact (Apps Script version 3)
+- E-mail « nouveau message » plus lisible : sujet `Nouveau message de <prénom> — <sujet>`, version HTML aux couleurs
+  FADEKIT, bouton « Répondre à <prénom> » pré-rempli (dans la langue du visiteur), heure de Bruxelles, lien vers la feuille.
+- Un e-mail par nouvelle inscription « Préviens-moi », avec le total d'inscrits (désactivable : `NOTIFY_WAITLIST=false`).
+- Un échec d'envoi (Gmail, quota, `OWNER_EMAIL` absente) ne fait plus jamais perdre ni dupliquer un message : le
+  visiteur voit la confirmation, la ligne est écrite et la cause apparaît dans l'onglet *Erreurs*.
+- Menu « M'envoyer un e-mail de test » : envoie un exemple identique à un vrai message.
+- Tests Apps Script : 16.
+
 ## 2026-12-07 (nuit) — Formulaires reliés au vrai Apps Script
 - URL de l'Application Web du propriétaire inscrite dans `src/config/site.mjs` (`FORMS_URL`) : contact et liste
   d'attente actifs dès la mise en ligne, sans variable GitHub.

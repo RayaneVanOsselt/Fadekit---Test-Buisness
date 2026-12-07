@@ -11,7 +11,7 @@
 | `npm run content:validate` | ✓ 3 modèles gratuits, 17 premium valides |
 | `npm run build` | ✓ 24 pages |
 | `npm test` (unitaires) | ✓ 4/4 |
-| `npm run test:integration` (Apps Script) | ✓ 12/12 |
+| `npm run test:integration` (Apps Script) | ✓ 16/16 |
 | `npm run check:public` | ✓ aucune source premium, fichier privé, secret, source map ou adresse e-mail publiés |
 | `npm run check:links` | ✓ 24 pages, en local et avec `SITE_URL=https://<compte>.github.io/Fadekit---Test-Buisness` |
 | `npm run test:e2e` | ✓ 8/8 (4 scénarios × desktop + mobile) |
@@ -21,9 +21,13 @@
 
 **Apps Script** (le vrai `Code.js`, services Google simulés) :
 - réponse de santé (`doGet`) ;
-- contact → ligne *Messages* + e-mail au propriétaire en texte brut, « Répondre à » = visiteur ;
+- contact → ligne *Messages* + e-mail au propriétaire (texte + HTML), « Répondre à » = visiteur, bouton de réponse
+  pré-rempli, heure de Bruxelles, lien vers la feuille ; saisies du visiteur échappées dans le HTML ;
+- un e-mail qui ne part pas (Gmail en échec, `OWNER_EMAIL` absente, quota) ne fait jamais perdre le message : le
+  visiteur reçoit « ok », la ligne est écrite, la cause est notée dans *Erreurs* ;
+- menu « e-mail de test » : exemple identique à un vrai message, rien d'écrit dans la feuille ;
 - liste d'attente → une ligne par adresse et par pack, doublons ignorés (majuscules comprises), pack inconnu → `TOUS` ;
-- notification d'inscription seulement si `NOTIFY_WAITLIST=true` ;
+- un e-mail par nouvelle inscription (pas pour un doublon), désactivable avec `NOTIFY_WAITLIST=false` ;
 - refus : JSON invalide, corps trop long, type inconnu, e-mail invalide, consentement absent ou non booléen,
   message trop court, prénom vide — rien n'est écrit ni envoyé ;
 - champ piège : réponse « ok » sans effet ;
