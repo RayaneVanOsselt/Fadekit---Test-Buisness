@@ -65,14 +65,18 @@
     </div>
 
     <aside class="pack-aside">
-      <div class="card plan spotlight{% if isSocial %} beam{% endif %}">
-        {%- if isSocial %}<span class="beam__ring" aria-hidden="true"></span>{% endif %}
+      <div class="card plan spotlight plan--{{ 'entree' if isSocial else 'reco' }}{% if not isSocial %} beam{% endif %}">
+        {%- if not isSocial %}<span class="beam__ring" aria-hidden="true"></span>{% endif %}
+        <p class="plan__level">{{ pt.level }}</p>
         <div class="plan__head"><h2 class="plan__name">{{ pt.name }}</h2></div>
+        <p class="plan__ideal"><strong>{{ t.offer.idealFor }}</strong> {{ pt.idealFor }}</p>
         <div class="plan__price"><strong>{{ p.priceDisplay }}</strong><span>{{ t.common.perUnit }}</span></div>
         <p class="plan__desc">{{ pt.tagline }}</p>
+        {%- if pt.includesPrev %}<p class="plan__prev">{{ pt.includesPrev }}</p>{% endif %}
         <ul class="plan__list">
-          {%- for f in pt.features %}<li>{{ ui.icon('check') }}<span>{{ f }}</span></li>{% endfor %}
+          {%- for f in pt.features %}<li>{{ ui.icon('check') }}<span>{{ f | todo }}</span></li>{% endfor %}
         </ul>
+        {{ ui.btn(t.cta.choose, url('contact') + '?pack=' + ('social' if isSocial else 'growth') + '#demande', '' if not isSocial else 'secondary', '', 'arrow-right', 'data-choose-pack="' + ('social' if isSocial else 'growth') + '"') }}
         {%- set w = t.waitlist %}
         <form class="waitlist" id="waitlist" data-api-form="waitlist" novalidate>
           <h3 class="waitlist__title">{{ w.title }}</h3>

@@ -1,5 +1,5 @@
 // FADEKIT — English copy. Same keys as fr.mjs (the build fails if a key is missing).
-// Rule: no invented metrics, no fake reviews, no promised results.
+// Rule: no invented metrics, no fake reviews, no promised results. Prices come from shared/catalog.js.
 export default {
   lang: 'en',
   dir: 'ltr',
@@ -31,9 +31,11 @@ export default {
     salesClosed: 'Sales not open yet',
     backHome: 'Back to home',
     contact: 'Contact us',
+    choose: 'Choose this pack',
+    quote: 'Request a quote',
   },
   status: {
-    prelaunch: 'Launch in preparation: the free Studio is open. Packs are coming soon: leave your e-mail on a pack page to be notified.',
+    prelaunch: 'Launch in preparation: the free Studio is open. Packs are coming soon: choose yours and we will get back to you when they open.',
   },
   common: {
     free: 'Free',
@@ -87,25 +89,64 @@ export default {
       priceLabel: '€0',
       features: ['3 original editable templates', '3 formats: story, square, portrait', 'High-definition PNG export', 'Mini-guide: post consistently without losing your evenings'],
       cta: 'Open the Studio',
+      level: 'Free',
     },
     SOCIAL: {
       name: 'Social Pack',
       tagline: 'Post all year round with a consistent look.',
-      features: ['20 distinct editable templates (including the 3 free ones)', '30 ready-to-adapt captions', 'Step-by-step usage guide', 'PNG exports in 3 formats', 'Fixes to the version you bought'],
-      badge: 'Recommended',
+      features: [
+        '20 distinct editable templates, including the 3 free ones',
+        '30 ready-to-adapt captions, sorted by situation',
+        'Step-by-step usage guide',
+        'Unlimited PNG exports in 3 formats: story, square, portrait',
+        'Commercial use licence for your shop',
+        'Fixes to the version you bought included',
+        'Answers to your questions by e-mail',
+      ],
+      badge: 'Starter pack',
+      level: 'Starter',
+      idealFor: 'the independent barber who wants to post every week without starting from scratch.',
     },
     PRO: {
       name: 'Growth Pro',
       tagline: 'Structure your whole communication.',
-      features: ['60 distinct editable templates (includes the 20 from Social Pack)', 'Complete marketing guide', '30-day content calendar', '15 Reels / TikTok video scripts', 'Profitability calculator', '10 loyalty messages'],
+      features: [
+        '40 new templates, 60 in total',
+        'Complete marketing guide',
+        '30-day content calendar (CSV and PDF)',
+        '15 Reels / TikTok video scripts',
+        'Profitability calculator',
+        '10 loyalty messages',
+      ],
       badge: 'In preparation',
       note: 'Goes on sale only once all 60 templates and every file are ready and checked.',
+      level: 'Recommended',
+      idealFor: 'the shop that wants complete communication: content, video and loyalty.',
+      includesPrev: 'Everything in Social Pack, plus:',
     },
     ELITE: {
       name: 'Elite Custom',
       tagline: 'Growth Pro + 10 custom visuals made by hand.',
       badge: 'Phase 2',
       note: 'Not available at launch. Lead times, revisions and capacity will be confirmed before opening.',
+      level: 'Premium',
+      idealFor: 'the shop that wants visuals made for it, without spending time on them.',
+      includesPrev: 'Everything in Growth Pro, plus:',
+      features: [
+        '10 custom visuals made by hand',
+        'In your colours, with your logo',
+        'Delivered as PNG in 3 formats',
+        'Delivery time: [TO COMPLETE]',
+        'Number of revisions: [TO COMPLETE]',
+      ],
+    },
+    CUSTOM: {
+      name: 'Custom',
+      level: 'Custom',
+      priceLabel: 'On quote',
+      idealFor: 'a specific need: shop opening, new look, one-off campaign.',
+      tagline: 'Visuals designed for your request.',
+      features: ['Visuals designed from your brief', 'A first conversation to scope the need', 'Personal quote before any commitment', 'Lead time and revisions set in the quote'],
     },
   },
   home: {
@@ -133,9 +174,18 @@ export default {
       title: 'Three steps. Zero design software.',
       lead: 'The Studio runs in your browser, on desktop and on your phone.',
       steps: [
-        { title: 'Pick a template', text: 'Templates built around a shop’s daily life: a slot that opens up, new prices, holidays, a new cut.' },
-        { title: 'Customise', text: 'Shop name, prices, hours, colours, logo and photo. Text resizes itself to stay readable.' },
-        { title: 'Export and post', text: 'A PNG at the exact Instagram and TikTok size, ready to post from your phone.' },
+        {
+          title: 'Pick a template',
+          text: 'Templates built around a shop’s daily life: a slot that opens up, new prices, holidays, a new cut.',
+        },
+        {
+          title: 'Customise',
+          text: 'Shop name, prices, hours, colours, logo and photo. Text resizes itself to stay readable.',
+        },
+        {
+          title: 'Export and post',
+          text: 'A PNG at the exact Instagram and TikTok size, ready to post from your phone.',
+        },
       ],
     },
     features: {
@@ -143,12 +193,32 @@ export default {
       title: 'Made for barbers. Not for everyone.',
       lead: 'A general tool leaves you staring at a blank page. FADEKIT starts from what actually happens in your shop.',
       items: {
-        niche: { title: 'Every template answers a real situation', text: 'A 4 pm slot opening up, a price change to announce, a holiday closure, a new cut to show off: there’s a template for that.' },
-        formats: { title: '3 formats, pixel-exact', text: 'Story 1080×1920, square 1080×1080, portrait 1080×1350. Story safe zones are shown so nothing hides under Instagram’s buttons.' },
-        privacy: { title: 'Your photos stay with you', text: 'The Studio processes your images directly in your browser. They are never uploaded to any server.', visual: 'Local processing · no upload' },
-        once: { title: 'One-time payment', text: 'No hidden subscription: you pay once for the pack you need.', figure: '1×' },
-        account: { title: 'No account to start', text: 'The free Studio opens without sign-up. Your draft is kept on your device, and you can clear it any time.' },
-        legible: { title: 'Readable on a phone', text: 'Minimum sizes, automatic text fitting and checked contrast: your message reads in a second.' },
+        niche: {
+          title: 'Every template answers a real situation',
+          text: 'A 4 pm slot opening up, a price change to announce, a holiday closure, a new cut to show off: there’s a template for that.',
+        },
+        formats: {
+          title: '3 formats, pixel-exact',
+          text: 'Story 1080×1920, square 1080×1080, portrait 1080×1350. Story safe zones are shown so nothing hides under Instagram’s buttons.',
+        },
+        privacy: {
+          title: 'Your photos stay with you',
+          text: 'The Studio processes your images directly in your browser. They are never uploaded to any server.',
+          visual: 'Local processing · no upload',
+        },
+        once: {
+          title: 'One-time payment',
+          text: 'No hidden subscription: you pay once for the pack you need.',
+          figure: '1×',
+        },
+        account: {
+          title: 'No account to start',
+          text: 'The free Studio opens without sign-up. Your draft is kept on your device, and you can clear it any time.',
+        },
+        legible: {
+          title: 'Readable on a phone',
+          text: 'Minimum sizes, automatic text fitting and checked contrast: your message reads in a second.',
+        },
       },
     },
     gallery: {
@@ -174,13 +244,17 @@ export default {
       title: 'Clean cuts. An even cleaner image.',
       text: 'Open the Studio and create your first visual now. Free, no account needed.',
     },
+    testimonials: {
+      eyebrow: 'Reviews',
+      title: 'What barbers say.',
+    },
   },
   packs: {
     title: 'FADEKIT packs — Instagram templates for barbers',
-    description: 'Compare FADEKIT packs: Free Starter, Social Pack and Growth Pro. One-time payment, usage licence for your shop, PNG exports.',
+    description: 'Compare FADEKIT packs: Social Pack, Growth Pro, Elite Custom and Custom. One-time payment, usage licence for your shop, PNG exports.',
     eyebrow: 'Packs',
     h1: 'Pick the pack that fits your pace.',
-    lead: 'Start with the 3 free templates. Each paid pack includes the previous one. You pay once, there’s no subscription.',
+    lead: 'Start with the 3 free templates. Each pack includes the previous one. You pay once, no subscription.',
     compareTitle: 'What’s included',
     table: {
       feature: 'Content',
@@ -195,6 +269,7 @@ export default {
       miniGuide: 'Mini-guide',
       usageGuide: 'Usage guide',
       fullGuide: 'Complete marketing guide',
+      custom: 'Custom visuals made by hand',
     },
   },
   pack: {
@@ -202,12 +277,30 @@ export default {
     previews: 'Template previews',
     facts: 'Before you buy',
     factRows: {
-      formats: { label: 'Formats', value: 'PNG 1080×1920 (story), 1080×1080 (square), 1080×1350 (portrait).' },
-      compat: { label: 'Compatibility', value: 'A recent browser (Safari, Chrome, Edge, Firefox) on phone or desktop. Nothing to install.' },
-      access: { label: 'Access', value: 'The pack’s templates will open in the Studio and its files will be downloadable. Payment and access details will be given when sales open.' },
-      license: { label: 'Licence', value: 'Commercial use for your own shop’s communication. Reselling or redistributing the templates is not allowed.' },
-      support: { label: 'Support', value: 'Through the contact page.' },
-      availability: { label: 'Availability', value: 'Not on sale yet. Sign up to be notified at launch.' },
+      formats: {
+        label: 'Formats',
+        value: 'PNG 1080×1920 (story), 1080×1080 (square), 1080×1350 (portrait).',
+      },
+      compat: {
+        label: 'Compatibility',
+        value: 'A recent browser (Safari, Chrome, Edge, Firefox) on phone or desktop. Nothing to install.',
+      },
+      access: {
+        label: 'Access',
+        value: 'The pack’s templates will open in the Studio and its files will be downloadable. Payment and access details will be given when sales open.',
+      },
+      license: {
+        label: 'Licence',
+        value: 'Commercial use for your own shop’s communication. Reselling or redistributing the templates is not allowed.',
+      },
+      support: {
+        label: 'Support',
+        value: 'Through the contact page.',
+      },
+      availability: {
+        label: 'Availability',
+        value: 'Not on sale yet. Sign up to be notified at launch.',
+      },
     },
     whoFor: 'Who is it for?',
     socialWho: 'For independent barbers and small shops who want to post every week without starting from scratch.',
@@ -220,16 +313,46 @@ export default {
     growthDesc: 'FADEKIT Growth Pro: 60 templates, marketing guide, 30-day calendar, video scripts, calculator. In preparation.',
     preparingNotice: 'This pack is in preparation. It will only go on sale once all 60 templates and every announced file are ready and checked.',
     deliverables: {
-      templates20: { title: '20 editable templates', text: 'Availability, prices, hours, holidays, news, loyalty, before/after, reviews, booking, tips…' },
-      captions30: { title: '30 captions', text: 'Short texts to adapt to your shop, sorted by situation.' },
-      usageGuide: { title: 'Usage guide', text: 'Choosing a template, preparing photos, posting in the right format.' },
-      png: { title: 'PNG exports', text: 'Story, square and portrait at exact dimensions.' },
-      templates60: { title: '60 editable templates', text: 'The 20 from Social Pack + 40 new templates with different layouts.' },
-      ebook: { title: 'Complete marketing guide', text: 'Positioning, consistency, video, loyalty, reviews: a practical method.' },
-      calendar: { title: '30-day calendar', text: 'A month of planned posts, as CSV and PDF.' },
-      scripts: { title: '15 video scripts', text: 'Hook, shot list, on-screen text and call to action.' },
-      calculator: { title: 'Profitability calculator', text: 'Price, time, costs, indicative margin. Not tax advice.' },
-      loyalty: { title: '10 loyalty messages', text: 'To follow up respectfully, without spam.' },
+      templates20: {
+        title: '20 editable templates',
+        text: 'Availability, prices, hours, holidays, news, loyalty, before/after, reviews, booking, tips…',
+      },
+      captions30: {
+        title: '30 captions',
+        text: 'Short texts to adapt to your shop, sorted by situation.',
+      },
+      usageGuide: {
+        title: 'Usage guide',
+        text: 'Choosing a template, preparing photos, posting in the right format.',
+      },
+      png: {
+        title: 'PNG exports',
+        text: 'Story, square and portrait at exact dimensions.',
+      },
+      templates60: {
+        title: '60 editable templates',
+        text: 'The 20 from Social Pack + 40 new templates with different layouts.',
+      },
+      ebook: {
+        title: 'Complete marketing guide',
+        text: 'Positioning, consistency, video, loyalty, reviews: a practical method.',
+      },
+      calendar: {
+        title: '30-day calendar',
+        text: 'A month of planned posts, as CSV and PDF.',
+      },
+      scripts: {
+        title: '15 video scripts',
+        text: 'Hook, shot list, on-screen text and call to action.',
+      },
+      calculator: {
+        title: 'Profitability calculator',
+        text: 'Price, time, costs, indicative margin. Not tax advice.',
+      },
+      loyalty: {
+        title: '10 loyalty messages',
+        text: 'To follow up respectfully, without spam.',
+      },
     },
   },
   studio: {
@@ -237,7 +360,12 @@ export default {
     description: 'FADEKIT Studio: customise a barber template (text, colours, logo, photo) and export a PNG in Instagram formats. Free, no account.',
     h1: 'Studio',
     intro: 'Pick a template, customise it, export your PNG.',
-    tabs: { templates: 'Templates', content: 'Text', style: 'Style', images: 'Images' },
+    tabs: {
+      templates: 'Templates',
+      content: 'Text',
+      style: 'Style',
+      images: 'Images',
+    },
     templatesTitle: 'Templates',
     freeLabel: 'Free',
     lockedLabel: 'Locked',
@@ -306,35 +434,90 @@ export default {
     h1: 'Frequently asked questions',
     lead: 'Can’t find your answer? Write to us from the contact page.',
     items: [
-      { q: 'Do I need design skills?', a: 'No. Pick a template, replace the text, add your logo or photo if you like, and export. Text fits itself to the available space.' },
-      { q: 'Is the free Studio really free?', a: 'Yes. The 3 free templates work without an account or bank card, with PNG export in all 3 formats.' },
-      { q: 'Are my photos uploaded to your servers?', a: 'No. Images you import are processed in your browser and never uploaded. Only your draft’s text and colours are kept on your device, and you can clear them at any time.' },
-      { q: 'What does it run on?', a: 'Any recent browser: Safari on iPhone, Chrome on Android, and Chrome, Edge, Firefox or Safari on desktop. No app to install.' },
-      { q: 'Which formats are exported?', a: 'PNGs at exact sizes: story 1080×1920, square 1080×1080 and portrait 1080×1350 — the standard Instagram and TikTok formats.' },
-      { q: 'Is it a subscription?', a: 'No. Each pack is paid once and gives you the usage rights to that pack. There are no recurring charges.' },
-      { q: 'Can I use the visuals for my shop?', a: 'Yes, that’s what they’re for: you can use them for your own shop’s communication, including commercially. You can’t resell or redistribute the templates themselves. Details are in the licence.' },
-      { q: 'How do I get notified when packs open?', a: 'On each pack page, leave your e-mail address in “Notify me at launch”. It is only used to tell you when sales open, and you can ask us to delete it at any time through the contact page.' },
-      { q: 'When will packs be on sale?', a: 'As soon as legal, tax and payment checks are done. We’d rather open sales properly than show an offer that isn’t ready.' },
-      { q: 'Why isn’t Growth Pro available yet?', a: 'Because it promises 60 distinct templates and several guides. It will only be sold once everything is ready and checked, not before.' },
+      {
+        q: 'Do I need design skills?',
+        a: 'No. Pick a template, replace the text, add your logo or photo if you like, and export. Text fits itself to the available space.',
+      },
+      {
+        q: 'Is the free Studio really free?',
+        a: 'Yes. The 3 free templates work without an account or bank card, with PNG export in all 3 formats.',
+      },
+      {
+        q: 'Are my photos uploaded to your servers?',
+        a: 'No. Images you import are processed in your browser and never uploaded. Only your draft’s text and colours are kept on your device, and you can clear them at any time.',
+      },
+      {
+        q: 'What does it run on?',
+        a: 'Any recent browser: Safari on iPhone, Chrome on Android, and Chrome, Edge, Firefox or Safari on desktop. No app to install.',
+      },
+      {
+        q: 'Which formats are exported?',
+        a: 'PNGs at exact sizes: story 1080×1920, square 1080×1080 and portrait 1080×1350 — the standard Instagram and TikTok formats.',
+      },
+      {
+        q: 'Is it a subscription?',
+        a: 'No. Each pack is paid once and gives you the usage rights to that pack. There are no recurring charges.',
+      },
+      {
+        q: 'Can I use the visuals for my shop?',
+        a: 'Yes, that’s what they’re for: you can use them for your own shop’s communication, including commercially. You can’t resell or redistribute the templates themselves. Details are in the licence.',
+      },
+      {
+        q: 'How do I get notified when packs open?',
+        a: 'On each pack page, leave your e-mail address in “Notify me at launch”. It is only used to tell you when sales open, and you can ask us to delete it at any time through the contact page.',
+      },
+      {
+        q: 'When will packs be on sale?',
+        a: 'As soon as legal, tax and payment checks are done. We’d rather open sales properly than show an offer that isn’t ready.',
+      },
+      {
+        q: 'Why isn’t Growth Pro available yet?',
+        a: 'Because it promises 60 distinct templates and several guides. It will only be sold once everything is ready and checked, not before.',
+      },
     ],
   },
   contact: {
     title: 'Contact — FADEKIT',
-    description: 'Contact the FADEKIT team about the Studio, the packs or a request regarding your data.',
+    description: 'Contact the FADEKIT team about the Studio, a pack, a custom quote or a request about your data.',
     h1: 'Contact us',
-    lead: 'A question about the Studio, the packs or your data? Write to us.',
+    lead: 'A question, a pack you like or a custom need? Write to us: we reply personally by e-mail.',
     name: 'First name',
     email: 'E-mail address',
     topic: 'Topic',
-    topics: { question: 'Studio question', packs: 'Packs / launch', data: 'My data (GDPR)', other: 'Other' },
+    topics: {
+      question: 'Studio question',
+      packs: 'Packs / launch',
+      data: 'My data (GDPR)',
+      other: 'Other',
+    },
     message: 'Message',
     consent: 'I agree that my details are used to answer my request, as described in the privacy policy.',
-    submit: 'Send',
+    submit: 'Send my request',
     sent: 'Thanks, your message has arrived. We’ll reply by e-mail.',
     offline: 'The form isn’t connected yet. It will be active very soon.',
     asideTitle: 'Before writing',
     asideItems: ['We reply by e-mail, to the address you give.', 'Never send us a password or bank details.', 'To have your data deleted, choose the “My data (GDPR)” topic.'],
-    errors: { name: 'Enter your first name.', email: 'Enter a valid e-mail address.', message: 'Write your message (10 characters minimum).', consent: 'Your consent is needed to handle the request.' },
+    errors: {
+      name: 'Enter your first name.',
+      email: 'Enter a valid e-mail address.',
+      message: 'Write your message (10 characters minimum).',
+      consent: 'Your consent is needed to handle the request.',
+      phone: 'Invalid number: digits, spaces and "+" only.',
+    },
+    salon: 'Your shop name',
+    phone: 'Phone or WhatsApp',
+    pack: 'Pack you want',
+    packs: {
+      NONE: 'None in particular',
+      SOCIAL: 'Social Pack',
+      PRO: 'Growth Pro',
+      ELITE: 'Elite Custom',
+      CUSTOM: 'Custom (quote)',
+      ADVICE: 'Not sure yet, advise me',
+    },
+    sending: 'Sending…',
+    fallback: 'If the problem persists, write to us directly:',
+    fromAssistant: 'Summary of my chat with the assistant:',
   },
   waitlist: {
     title: 'Notify me at launch',
@@ -344,7 +527,10 @@ export default {
     submit: 'Notify me',
     sent: 'Got it: you’ll be notified at launch.',
     offline: 'Sign-up opens very soon.',
-    errors: { email: 'Enter a valid e-mail address.', consent: 'Your consent is needed to sign up.' },
+    errors: {
+      email: 'Enter a valid e-mail address.',
+      consent: 'Your consent is needed to sign up.',
+    },
   },
   notFound: {
     title: 'Page not found — FADEKIT',
@@ -369,5 +555,127 @@ export default {
     license: 'Usage licence',
     privacy: 'Privacy',
     cookies: 'Cookies',
+  },
+  offer: {
+    freeTitle: 'Start for free',
+    freeText: '3 templates, the 3 formats and PNG export, no account and no card.',
+    idealFor: 'Ideal for:',
+    detail: 'See the details',
+    options: {
+      title: 'À la carte options',
+      lead: 'Add them to any pack, on request.',
+      items: [
+        {
+          name: 'Extra custom visual',
+          text: 'A visual designed for your shop, on top of your pack.',
+        },
+        {
+          name: 'Your shop’s branding',
+          text: 'Your logo and colours applied to the templates of your pack.',
+        },
+        {
+          name: 'Custom captions',
+          text: 'Captions written for your shop, your area and your services.',
+        },
+      ],
+      price: 'Price:',
+      cta: 'Ask for an option',
+    },
+    guarantees: {
+      title: 'Our commitments',
+      items: [
+        {
+          title: 'One-time payment',
+          text: 'No subscription, no recurring charge.',
+        },
+        {
+          title: 'Your photos stay with you',
+          text: 'The Studio processes your images in your browser: they are sent nowhere.',
+        },
+        {
+          title: 'A clear licence',
+          text: 'Commercial use for your own shop’s communication.',
+        },
+        {
+          title: 'A real answer',
+          text: 'Every request gets a personal reply by e-mail.',
+        },
+      ],
+    },
+    payment: {
+      title: 'Payment terms',
+      text: 'Sales are not open yet: no payment is requested today. Accepted payment methods will be listed here when sales open.',
+    },
+    compareToggle: 'Compare what each pack includes',
+    faqTitle: 'Questions about the packs',
+    faq: [
+      {
+        q: 'What happens when I click “Choose this pack”?',
+        a: 'You send us a request, with no commitment and no payment. You receive a confirmation e-mail, then a personal reply with the next steps.',
+      },
+      {
+        q: 'When will the packs be on sale?',
+        a: 'As soon as the legal, tax and payment checks are done. We would rather open sales properly than show an offer that is not ready.',
+      },
+      {
+        q: 'How will payment work?',
+        a: 'One payment per pack, no subscription. Accepted payment methods will be announced when sales open.',
+      },
+      {
+        q: 'Can I really edit the templates?',
+        a: 'Yes. In the Studio you change the text, colours, logo and photo, then export a PNG in the 3 formats.',
+      },
+      {
+        q: 'Can I use the visuals for my shop?',
+        a: 'Yes, for your own shop’s communication, including commercial use. Reselling or redistributing the templates is not allowed. Details are in the licence.',
+      },
+      {
+        q: 'Why is Growth Pro not available yet?',
+        a: 'Because it promises 60 distinct templates and several guides. It will only be sold once everything is ready and checked.',
+      },
+      {
+        q: 'What does the Custom option include?',
+        a: 'Visuals designed for a specific request. We talk first, then you receive a quote setting the content, lead time and number of revisions.',
+      },
+    ],
+  },
+  thanks: {
+    title: 'Thank you — FADEKIT',
+    description: 'Your request has been sent to the FADEKIT team.',
+    h1: 'Thank you, your request has arrived.',
+    lead: 'A confirmation e-mail is on its way. If you cannot see it, check your spam folder.',
+    stepsTitle: 'What happens next?',
+    steps: [
+      {
+        title: 'We read your request',
+        text: 'Every message is read by a person, never by a bot.',
+      },
+      {
+        title: 'We reply by e-mail',
+        text: 'To the address you gave, with a precise answer to your question.',
+      },
+      {
+        title: 'You decide what comes next',
+        text: 'Advice, a custom quote or a launch alert: no commitment.',
+      },
+    ],
+    studio: 'Meanwhile, open the free Studio',
+  },
+  intro: {
+    skip: 'Skip',
+    tagline: 'The visual studio for barbers',
+  },
+  assistant: {
+    launcher: 'Any question?',
+    open: 'Open the FADEKIT assistant',
+    name: 'Fade',
+    role: 'FADEKIT assistant',
+    status: 'Instant answers',
+    placeholder: 'Type your question…',
+    send: 'Send',
+    reset: 'New conversation',
+    close: 'Close the assistant',
+    disclaimer: 'Automatic assistant: it answers from the information on this site and can be wrong. Do not share sensitive data.',
+    unavailable: 'The assistant cannot load right now. Please write to us via the contact page.',
   },
 };

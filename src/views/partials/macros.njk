@@ -38,36 +38,58 @@
 
 {% macro eyebrow(text) -%}<p class="eyebrow">{{ text }}</p>{%- endmacro %}
 
-{#- Pricing card -#}
-{% macro plan(p, t, url, featured=false, guideHref='') -%}
-{%- set pt = t.products[p.sku] -%}
-<article class="card plan spotlight{% if featured %} plan--featured beam{% endif %}" data-reveal>
+{#- ===== Offer: free strip + 4 pack cards (Entrée, Recommandé, Premium, Sur mesure) =====
+     Colours: --pack-entree / --pack-reco / --pack-premium / --pack-mesure in tokens.css.
+     Prices come from shared/catalog.js (also used by the assistant): never write a price in a template. -#}
+{% macro offer(products, t, url, guideHref='') -%}
+<div class="offer">
+  <div class="card offer-free" data-reveal>
+    <div class="stack stack--sm">
+      <h3 class="plan__name">{{ t.offer.freeTitle }}</h3>
+      <p class="muted small">{{ t.offer.freeText }}</p>
+    </div>
+    <div class="cluster">
+      {{ btn(t.products.FREE.cta, url('studio'), 'secondary', 'sm', 'arrow-right') }}
+      {%- if guideHref %}<a class="link small" href="{{ guideHref }}" download>{{ icon('download') }} {{ t.cta.downloadGuide }}</a>{% endif %}
+    </div>
+  </div>
+  <div class="offer-grid">
+    {{ packCard('SOCIAL', products.SOCIAL, t, url, 'entree') }}
+    {{ packCard('PRO', products.PRO, t, url, 'reco', true) }}
+    {{ packCard('ELITE', products.ELITE, t, url, 'premium') }}
+    {{ packCard('CUSTOM', null, t, url, 'mesure') }}
+  </div>
+</div>
+{%- endmacro %}
+
+{% macro packCard(sku, p, t, url, tone, featured=false) -%}
+{%- set pt = t.products[sku] -%}
+{%- set slug = {'SOCIAL': 'social', 'PRO': 'growth', 'ELITE': 'elite', 'CUSTOM': 'sur-mesure'}[sku] -%}
+<article class="card plan plan--{{ tone }}{% if featured %} plan--featured beam{% endif %}" data-reveal data-pack="{{ slug }}" aria-labelledby="plan-{{ slug }}">
   {%- if featured %}<span class="beam__ring" aria-hidden="true"></span>{% endif %}
   <div class="plan__head">
-    <h3 class="plan__name">{{ pt.name }}</h3>
-    {%- if p.status == 'preparing' %}<span class="badge badge--warning">{{ pt.badge }}</span>
-    {%- elif featured %}<span class="badge badge--accent">{{ pt.badge }}</span>{% endif %}
+    {%- if featured %}<span class="badge plan__badge">{{ pt.level }}</span>{% else %}<p class="plan__level">{{ pt.level }}</p>{% endif %}
+    {%- if p and p.status == 'preparing' %}<span class="badge badge--warning">{{ pt.badge }}</span>
+    {%- elif p and p.status == 'phase2' %}<span class="badge badge--outline">{{ pt.badge }}</span>{% endif %}
   </div>
-  <div class="plan__price"><strong>{{ p.priceDisplay }}</strong><span>{{ t.common.perUnit if p.priceCents > 0 else '' }}</span></div>
-  <p class="plan__desc">{{ pt.tagline }}</p>
+  <h3 class="plan__name" id="plan-{{ slug }}">{{ pt.name }}</h3>
+  <p class="plan__ideal"><strong>{{ t.offer.idealFor }}</strong> {{ pt.idealFor }}</p>
+  <div class="plan__price">
+    {%- if p %}<strong>{{ p.priceDisplay }}</strong><span>{{ t.common.perUnit }}</span>
+    {%- else %}<strong class="plan__quote">{{ pt.priceLabel }}</strong>{% endif %}
+  </div>
+  {%- if pt.includesPrev %}<p class="plan__prev">{{ pt.includesPrev }}</p>{% endif %}
   <ul class="plan__list">
     {%- for f in pt.features %}
-    <li>{{ icon('check') }}<span>{{ f }}</span></li>
+    <li>{{ icon('check') }}<span>{{ f | todo }}</span></li>
     {%- endfor %}
   </ul>
   <div class="plan__cta">
-    {%- if p.sku == 'FREE' %}
-    {{ btn(pt.cta, url('studio'), '', '', 'arrow-right', '', false) }}
-    {%- if guideHref %}
-    <p class="plan__note"><a class="link" href="{{ guideHref }}" download>{{ icon('download') }} {{ t.cta.downloadGuide }}</a></p>
+    {{ btn(t.cta.quote if sku == 'CUSTOM' else t.cta.choose, url('contact') + '?pack=' + slug + '#demande', '' if featured else 'secondary', '', 'arrow-right', 'data-choose-pack="' + slug + '"') }}
+    {%- if sku == 'SOCIAL' or sku == 'PRO' %}
+    <a class="plan__more link" href="{{ url('pack-social') if sku == 'SOCIAL' else url('pack-growth') }}">{{ t.offer.detail }}<span class="visually-hidden"> — {{ pt.name }}</span></a>
     {%- endif %}
-    {%- elif p.status == 'ready' %}
-    {{ btn(t.cta.seePack, url('pack-social') if p.sku == 'SOCIAL' else url('pack-growth'), 'secondary' if not featured else '', '', 'arrow-right') }}
-    <p class="plan__note">{{ t.cta.salesClosed }}</p>
-    {%- else %}
-    {{ btn(t.cta.seePack, url('pack-growth'), 'secondary', '', 'arrow-right') }}
-    <p class="plan__note">{{ pt.note }}</p>
-    {%- endif %}
+    {%- if pt.note %}<p class="plan__note">{{ pt.note }}</p>{% endif %}
   </div>
 </article>
 {%- endmacro %}

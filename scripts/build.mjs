@@ -16,8 +16,9 @@ import nunjucks from 'nunjucks';
 import site from '../src/config/site.mjs';
 import { routes, specialPages, legalOrder } from '../src/config/routes.mjs';
 import fr from '../src/i18n/fr.mjs';
+import { frenchTypoDeep } from './lib/typo.mjs';
 import en from '../src/i18n/en.mjs';
-import { PRODUCTS, formatPrice, isSellable } from '../shared/catalog.js';
+import { PRODUCTS, CURRENCY, formatPrice, isSellable } from '../shared/catalog.js';
 import freeTemplates from '../templates/free/index.mjs';
 import { premium as premiumMeta, categoryOrder } from '../templates/catalog.mjs';
 import { loadPremium } from './lib/premium.mjs';
@@ -25,7 +26,7 @@ import { loadPremium } from './lib/premium.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(root, 'src');
 const DIST = path.join(root, 'dist');
-const I18N = { fr, en };
+const I18N = { fr: frenchTypoDeep(fr), en };
 
 const CSS_BUNDLE = ['tokens.css', 'base.css', 'components.css', 'sections.css'];
 
@@ -124,6 +125,11 @@ export async function build({ quiet = false } = {}) {
     lstripBlocks: true,
   });
   env.addFilter('json', (v) => new nunjucks.runtime.SafeString(safeJson(v)));
+  // Escapes the text, then highlights the [À COMPLÉTER] / [TO COMPLETE] markers so they stay visible until filled in.
+  env.addFilter('todo', (v) => {
+    const esc = nunjucks.lib.escape(String(v ?? ''));
+    return new nunjucks.runtime.SafeString(esc.replace(/\[(À COMPLÉTER|TO COMPLETE)\]/g, '<span class="todo">[$1]</span>'));
+  });
 
   const bootScript = "document.documentElement.classList.replace('no-js','js');";
   const bootHash = sha(bootScript).toString('base64');
@@ -198,6 +204,7 @@ export async function build({ quiet = false } = {}) {
       galleryCategories: categories,
       packTemplates: route.data?.sku === 'SOCIAL' ? catalog.filter((c) => c.tier === 'social' || c.tier === 'free') : [],
       jsonLd: safeJson(jsonLd(lang, t)),
+      packsJsonLd: route.id === 'packs' ? safeJson(packsJsonLd(t, products, absUrl(route.path[lang]))) : '',
       faqJsonLd: safeJson({
         '@context': 'https://schema.org',
         '@type': 'FAQPage',
@@ -276,12 +283,35 @@ function pageMeta(route, t) {
     studio: [t.studio.title, t.studio.description],
     faq: [t.faq.title, t.faq.description],
     contact: [t.contact.title, t.contact.description],
+    thanks: [t.thanks.title, t.thanks.description],
     404: [t.notFound.title, t.notFound.text],
     500: [t.serverError.title, t.serverError.text],
   };
   if (map[id]) return { title: map[id][0], description: map[id][1] };
   if (route.legal) return { title: `${t.legalNav[id]} — FADEKIT`, description: t.lang === 'en' ? `${t.legalNav[id]} of FADEKIT, the visual studio for barbers: the document in force, its version and how to contact us.` : `${t.legalNav[id]} de FADEKIT, le studio visuel pour barbiers : document en vigueur, version et moyens de contact.` };
   return { title: 'FADEKIT', description: t.meta.description };
+}
+
+/** Packs page: one Product + Offer per priced pack (prices from the catalogue), the custom service, and the packs FAQ. */
+function packsJsonLd(t, products, pageUrl) {
+  const org = { '@id': `${site.siteUrl}/#org` };
+  const product = (sku) => ({
+    '@type': 'Product',
+    name: `FADEKIT ${t.products[sku].name}`,
+    description: t.products[sku].tagline,
+    brand: org,
+    offers: { '@type': 'Offer', price: (products[sku].priceCents / 100).toFixed(2), priceCurrency: CURRENCY, url: pageUrl },
+  });
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      product('SOCIAL'),
+      product('PRO'),
+      product('ELITE'),
+      { '@type': 'Service', name: `FADEKIT ${t.products.CUSTOM.name}`, description: t.products.CUSTOM.tagline, provider: org, areaServed: 'BE', url: pageUrl },
+      { '@type': 'FAQPage', mainEntity: t.offer.faq.map((i) => ({ '@type': 'Question', name: i.q, acceptedAnswer: { '@type': 'Answer', text: i.a } })) },
+    ],
+  };
 }
 
 function jsonLd(lang, t) {

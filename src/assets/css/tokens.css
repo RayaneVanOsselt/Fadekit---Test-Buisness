@@ -70,6 +70,13 @@
   --c-warning-bg: rgba(246, 207, 110, 0.1);
   --c-focus: #d9fa63;
 
+  /* Pack colours (palette D « Néon nocturne », lime aligned on the brand accent).
+     Change the palette here: 4 lines. Used as accents only (3 px top border, badge, ticks, price, button). */
+  --pack-entree: #5cc8f0; /* bleu glacier */
+  --pack-reco: #d9fa63; /* lime de la marque (palette D : #c6f432) */
+  --pack-premium: #ff5e5b; /* corail */
+  --pack-mesure: #1c1f24; /* graphite (fond) + liseré lime */
+
   /* Type */
   --font-display: 'Space Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-body: 'Manrope', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;

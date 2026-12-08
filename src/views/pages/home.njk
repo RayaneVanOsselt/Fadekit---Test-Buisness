@@ -182,17 +182,8 @@
       </div>
       <p class="lead" data-reveal>{{ t.home.pricing.lead }}</p>
     </div>
-    <div class="pricing">
-      {{ ui.plan(products.FREE, t, url, false, asset('downloads/fadekit-mini-guide-' + lang + '.pdf', false)) }}
-      {{ ui.plan(products.SOCIAL, t, url, true) }}
-      {{ ui.plan(products.PRO, t, url) }}
-    </div>
-    <div class="card elite-strip" data-reveal>
-      <div class="stack">
-        <div class="cluster"><h3 class="plan__name">{{ t.products.ELITE.name }}</h3><span class="badge badge--outline">{{ t.products.ELITE.badge }}</span></div>
-        <p class="muted small">{{ t.products.ELITE.tagline }} {{ t.products.ELITE.note }}</p>
-      </div>
-    </div>
+    {{ ui.offer(products, t, url, asset('downloads/fadekit-mini-guide-' + lang + '.pdf', false)) }}
+    <p class="offer-more"><a class="link" href="{{ url('packs') }}#comparer">{{ t.offer.compareToggle }} →</a></p>
     <p class="tiny muted">{{ t.common.vatNote }}</p>
   </div>
 </section>
