@@ -104,6 +104,8 @@ export function buildKnowledge({ src, lang, t, products, path }) {
       welcome: L(m.welcome, 'welcome'),
       fallback: L(m.fallback, 'fallback'),
       offTopic: L(m.offTopic, 'offTopic'),
+      notOffered: L(m.notOffered, 'notOffered'),
+      unlisted: L(m.unlisted, 'unlisted'),
       injection: L(m.injection, 'injection'),
       sensitive: L(m.sensitive, 'sensitive'),
       nl: L(m.nl, 'nl'),

@@ -41,6 +41,7 @@ export default {
     free: 'Free',
     price: 'Price',
     included: 'Included',
+    notIncluded: 'Not included',
     preview: 'Preview',
     fictionalNote: 'Names, prices and photos in previews are fictional.',
     draftLegal: 'Draft to be reviewed by a professional before any sale.',

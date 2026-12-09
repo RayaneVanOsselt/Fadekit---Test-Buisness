@@ -195,3 +195,13 @@ test('no purchase pages anymore; pack page has no horizontal scroll', async ({ p
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   expect(overflow).toBe(false);
 });
+
+test('smallest phones (320 px): menu button on screen, legal tables scroll inside their frame, never the page', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const p of ['/', '/confidentialite/', '/cookies/', '/en/privacy/', '/packs/']) {
+    await page.goto(p);
+    const r = await page.evaluate(() => ({ page: document.documentElement.scrollWidth - document.documentElement.clientWidth, toggle: document.querySelector('.menu-toggle').getBoundingClientRect().right }));
+    expect(r.page, p).toBeLessThanOrEqual(0);
+    expect(r.toggle, p).toBeLessThanOrEqual(320);
+  }
+});

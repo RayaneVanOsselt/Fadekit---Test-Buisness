@@ -1,5 +1,15 @@
 # Journal des modifications
 
+## 2026-12-09 — Lot 6 : vérification finale
+- 250 contrôles de mise en page (25 pages × 10 tailles) : corrigés le menu hors écran à 320 px et les tableaux
+  légaux qui élargissaient la page sur mobile (défilement dans leur cadre). Test de non-régression à 320 px.
+- Accessibilité : cellules « inclus / non inclus » lues par les lecteurs d'écran, contraste AA des tirets, lien
+  « → » de la licence avec un vrai libellé.
+- Assistant : « Combien pour [prestation non listée] ? » ne montre plus la grille comme si elle s'appliquait (pas de
+  tarif publié → devis sur mesure) ; « Vous faites des sites web ? » → réponse « hors offre ».
+- Mesures : LCP ≈ 1 s, CLS ≈ 0 sur téléphone simulé ; tests unitaires 11, Apps Script 24, navigateur 24.
+- docs/STATUS.md et docs/QA_REPORT.md à jour.
+
 ## 2026-12-09 — Lot 5 : finitions
 - Section témoignages prête mais **masquée** : elle n'apparaît que si `src/config/testimonials.mjs` contient de vrais
   avis avec `consent: true` (règles rappelées dans le fichier, aucun faux contenu).

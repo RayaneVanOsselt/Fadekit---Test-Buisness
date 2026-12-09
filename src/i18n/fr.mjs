@@ -44,6 +44,7 @@ export default {
     free: 'Gratuit',
     price: 'Prix',
     included: 'Inclus',
+    notIncluded: 'Non inclus',
     preview: 'Aperçu',
     fictionalNote: 'Noms, prix et photos des aperçus sont fictifs.',
     draftLegal: 'Brouillon à valider par un professionnel avant toute vente.',

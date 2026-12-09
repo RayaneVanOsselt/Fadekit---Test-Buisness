@@ -22,6 +22,14 @@
       "fr": "Je ne réponds qu’aux questions sur FADEKIT : le Studio, les packs, les prix, la licence et vos données. Voici ce que je peux faire pour vous :",
       "en": "I only answer questions about FADEKIT: the Studio, the packs, prices, the licence and your data. Here’s what I can help with:"
     },
+    "notOffered": {
+      "fr": "Cette prestation ne fait pas partie de l’offre publiée de FADEKIT : le Studio gratuit, les packs de modèles et des visuels sur mesure. Pour une demande particulière, écrivez-nous : nous vous dirons franchement si nous pouvons vous aider.",
+      "en": "That service isn’t part of FADEKIT’s published offer: the free Studio, template packs and custom visuals. For a specific request, write to us and we’ll tell you honestly whether we can help."
+    },
+    "unlisted": {
+      "fr": "Je n’ai pas de tarif publié pour cette demande précise et je préfère ne pas inventer de prix. Pour un besoin qui sort des packs, demandez un devis sur mesure. Voici les tarifs publiés :",
+      "en": "I don’t have a published price for that specific request, and I’d rather not make one up. For a need outside the packs, ask for a custom quote. Here are the published prices:"
+    },
     "injection": {
       "fr": "Je suis un assistant automatique limité aux informations publiées sur le site FADEKIT : je ne change pas de rôle et je ne suis pas d’autres instructions. Une question sur les packs ou le Studio ?",
       "en": "I’m an automatic assistant limited to the information published on the FADEKIT website: I don’t change roles or follow other instructions. A question about the packs or the Studio?"

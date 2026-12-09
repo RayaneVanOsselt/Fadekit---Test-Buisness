@@ -1212,7 +1212,27 @@
 /* Legal TOC */
 .legal-layout {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* a wide table must not widen the page on phones */
   gap: var(--sp-8);
+}
+
+/* Phones: the table scrolls sideways inside its own frame, columns stay readable */
+@media (max-width: 640px) {
+  .legal-layout .prose table {
+    display: block;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    border: 1px solid var(--c-border);
+    border-radius: var(--r-sm);
+  }
+  .legal-layout .prose th,
+  .legal-layout .prose td {
+    min-width: 9.5rem;
+  }
+  .legal-layout .prose th:first-child,
+  .legal-layout .prose td:first-child {
+    min-width: 12rem;
+  }
 }
 
 @media (min-width: 1024px) {
@@ -1391,7 +1411,7 @@
   color: var(--c-accent);
 }
 .compare .is-off {
-  color: var(--c-faint);
+  color: var(--c-muted); /* AA contrast on the dark table */
 }
 .compare .col-featured {
   background: rgba(217, 250, 99, 0.05);

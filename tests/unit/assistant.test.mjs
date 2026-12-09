@@ -114,3 +114,15 @@ test('rendering helper: paragraphs, lists and bold runs only (no HTML)', () => {
   assert.equal(blocks[1].items[1][0].text, '<img src=x onerror=alert(1)>', 'kept as plain text, rendered with textContent');
   assert.equal(welcome(KB.en).replies.length, 4);
 });
+
+test('engine: a price for something not in the offer is never implied; unknown services are said so', () => {
+  const drone = ask('Combien pour une vidéo drone de mon salon ?');
+  assert.match(textOf(drone), /^Je n’ai pas de tarif publié/);
+  assert.equal(drone.messages[0].actions[0].request, 'sur-mesure');
+  assert.match(textOf(ask('How much for a haircut?', 'en')), /^I don’t have a published price/);
+  for (const q of ['Combien ça coûte ?', 'Quel est le prix des packs ?', 'Combien pour les modèles Instagram ?']) assert.match(textOf(ask(q)), /^Les packs se paient une seule fois/, q);
+  assert.match(textOf(ask('How much does it cost?', 'en')), /^Packs are a one-off payment/);
+  assert.match(textOf(ask('Vous faites aussi des sites web ?')), /ne fait pas partie de l’offre publiée/);
+  assert.match(textOf(ask('Do you make websites?', 'en')), /isn’t part of FADEKIT’s published offer/);
+  assert.match(textOf(ask('Vous faites des visuels sur mesure ?')), /Sur mesure/); // a real offer still wins
+});

@@ -70,16 +70,18 @@
             </tr>
           </thead>
           <tbody>
-            {%- set yes = ui.icon('check') %}
+            {#- Screen readers hear "Inclus" / "Non inclus" instead of an empty cell or "tiret" -#}
+            {%- set yes = ui.icon('check') + '<span class="visually-hidden">' + t.common.included + '</span>' %}
+            {%- set no = '<span aria-hidden="true">—</span><span class="visually-hidden">' + t.common.notIncluded + '</span>' %}
             <tr><th scope="row">{{ tb.templates }}</th><td>3</td><td>20</td><td class="col-featured">60</td><td>60</td></tr>
-            <tr><th scope="row">{{ tb.export }}</th><td>{{ yes }}</td><td>{{ yes }}</td><td class="col-featured">{{ yes }}</td><td>{{ yes }}</td></tr>
+            <tr><th scope="row">{{ tb.export }}</th><td>{{ yes | safe }}</td><td>{{ yes | safe }}</td><td class="col-featured">{{ yes | safe }}</td><td>{{ yes | safe }}</td></tr>
             <tr><th scope="row">{{ tb.guide }}</th><td>{{ tb.miniGuide }}</td><td>{{ tb.usageGuide }}</td><td class="col-featured">{{ tb.fullGuide }}</td><td>{{ tb.fullGuide }}</td></tr>
-            <tr><th scope="row">{{ tb.captions }}</th><td class="is-off">—</td><td>30</td><td class="col-featured">30</td><td>30</td></tr>
-            <tr><th scope="row">{{ tb.calendar }}</th><td class="is-off">—</td><td class="is-off">—</td><td class="col-featured">{{ yes }}</td><td>{{ yes }}</td></tr>
-            <tr><th scope="row">{{ tb.scripts }}</th><td class="is-off">—</td><td class="is-off">—</td><td class="col-featured">15</td><td>15</td></tr>
-            <tr><th scope="row">{{ tb.calculator }}</th><td class="is-off">—</td><td class="is-off">—</td><td class="col-featured">{{ yes }}</td><td>{{ yes }}</td></tr>
-            <tr><th scope="row">{{ tb.loyalty }}</th><td class="is-off">—</td><td class="is-off">—</td><td class="col-featured">10</td><td>10</td></tr>
-            <tr><th scope="row">{{ tb.custom }}</th><td class="is-off">—</td><td class="is-off">—</td><td class="col-featured is-off">—</td><td>10</td></tr>
+            <tr><th scope="row">{{ tb.captions }}</th><td class="is-off">{{ no | safe }}</td><td>30</td><td class="col-featured">30</td><td>30</td></tr>
+            <tr><th scope="row">{{ tb.calendar }}</th><td class="is-off">{{ no | safe }}</td><td class="is-off">{{ no | safe }}</td><td class="col-featured">{{ yes | safe }}</td><td>{{ yes | safe }}</td></tr>
+            <tr><th scope="row">{{ tb.scripts }}</th><td class="is-off">{{ no | safe }}</td><td class="is-off">{{ no | safe }}</td><td class="col-featured">15</td><td>15</td></tr>
+            <tr><th scope="row">{{ tb.calculator }}</th><td class="is-off">{{ no | safe }}</td><td class="is-off">{{ no | safe }}</td><td class="col-featured">{{ yes | safe }}</td><td>{{ yes | safe }}</td></tr>
+            <tr><th scope="row">{{ tb.loyalty }}</th><td class="is-off">{{ no | safe }}</td><td class="is-off">{{ no | safe }}</td><td class="col-featured">10</td><td>10</td></tr>
+            <tr><th scope="row">{{ tb.custom }}</th><td class="is-off">{{ no | safe }}</td><td class="is-off">{{ no | safe }}</td><td class="col-featured is-off">—</td><td>10</td></tr>
           </tbody>
         </table>
       </div>

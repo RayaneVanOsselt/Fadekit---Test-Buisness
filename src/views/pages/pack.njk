@@ -59,7 +59,7 @@
       <h2 class="h3-size">{{ t.pack.facts }}</h2>
       <dl class="facts">
         {%- for key, row in t.pack.factRows %}
-        <div><dt>{{ row.label }}</dt><dd>{{ row.value }}{% if key == 'license' %} <a class="link" href="{{ url('license') }}">→</a>{% endif %}</dd></div>
+        <div><dt>{{ row.label }}</dt><dd>{{ row.value }}{% if key == 'license' %} <a class="link" href="{{ url('license') }}">{{ t.legalNav.license }}&nbsp;→</a>{% endif %}</dd></div>
         {%- endfor %}
       </dl>
     </div>

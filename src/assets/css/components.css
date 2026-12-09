@@ -255,6 +255,19 @@
   width: auto;
 }
 
+/* Small phones (320-400 px): smaller logo and tighter gaps so the menu button always stays on screen */
+@media (max-width: 400px) {
+  .site-header__inner {
+    gap: var(--sp-3);
+  }
+  .brand-link img {
+    height: 20px;
+  }
+  .header-actions {
+    gap: 6px;
+  }
+}
+
 .nav {
   display: none;
   margin-left: auto;

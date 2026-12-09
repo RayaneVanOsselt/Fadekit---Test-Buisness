@@ -53,6 +53,39 @@ const DOMAIN = new Set(
   'fadekit studio pack packs modele modeles template templates visuel visuels salon barbier barbiers barber instagram tiktok story post posts publication publications logo couleur couleurs legende legendes design export png guide offre formule'.split(' '),
 );
 
+// Common words (4+ letters) that never name a service: ignored when looking for an unknown subject.
+const STOP = new Set(
+  'combien coute coutent couter cout prix tarif tarifs pour avec dans sans quel quelle quels quelles cette votre vous nous notre faites faire aussi avez pouvez peux puis faut elle cela quoi tout tous toute toutes plus moins environ total payer prestation prestations service services chez bonjour merci much does cost costs price prices pricing what with your this that have would could from about many there will also offer offering much make made want need please hello thanks'.split(
+    ' ',
+  ),
+);
+const vocab = new WeakMap();
+
+/** Every word the knowledge file knows about (keywords, options, pack names) plus the domain words. */
+function knownWords(kb) {
+  if (!vocab.has(kb)) {
+    const words = new Set([...DOMAIN, ...STOP]);
+    const add = (s) => normalize(s).split(' ').forEach((w) => w && words.add(w));
+    kb.intents.forEach((i) => i.kw.forEach(add));
+    Object.values(kb.flow).forEach((step) => step?.options?.forEach((o) => add(o.label)));
+    Object.values(kb.packs).forEach((p) => add(p.name));
+    vocab.set(kb, [...words]);
+  }
+  return vocab.get(kb);
+}
+
+/** True when a price question is about something the site does not list ("Combien pour une vidéo drone ?"). */
+function hasUnknownSubject(kb, norm) {
+  const known = knownWords(kb);
+  return norm
+    .split(' ')
+    .filter((t) => t.length >= 4 && !/^\d+$/.test(t))
+    .some((t) => !known.some((w) => w === t || (w.length >= 4 && t.startsWith(w) && t.length - w.length <= 3)));
+}
+
+// "Vous faites des sites web ?" with no matching intent: a service FADEKIT does not offer.
+const ASKS_SERVICE = /\b(vous (faites|proposez|vendez|realisez|creez|offrez|fabriquez)|(faites|proposez|vendez|realisez|creez) vous|do you (do|offer|sell|make|provide|create|build)|can you (make|do|create|build|design))\b/;
+
 function score(kw, norm, tokens) {
   let s = 0;
   const padded = ` ${norm} `;
@@ -139,7 +172,16 @@ export function respond(kb, state, input) {
   }
 
   const intent = matchIntent(kb, raw);
+  if (intent?.id === 'prices' && hasUnknownSubject(kb, norm)) {
+    // Never let the price list look like a price for something that is not in it.
+    return {
+      messages: [{ text: `${kb.messages.unlisted}\n${intent.answer.split('\n').slice(1).join('\n')}`, actions: [{ label: kb.flow.customLabel, request: kb.packs.CUSTOM.slug, summary: null }, ...intent.actions], replies: replies(kb, ['recommend']) }],
+      state: { flow: null },
+    };
+  }
   if (intent) return answerIntent(kb, { flow: null }, intent);
+
+  if (ASKS_SERVICE.test(norm)) return { messages: [{ text: kb.messages.notOffered, actions: [contactAction(kb)], replies: suggestions(kb) }], state: { flow: null } };
 
   const onTopic = norm.split(' ').some((t) => DOMAIN.has(t));
   return {

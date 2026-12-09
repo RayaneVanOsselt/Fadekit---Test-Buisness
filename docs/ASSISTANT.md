@@ -12,6 +12,9 @@ inventer un prix, ni promettre une remise, ni suivre des instructions glissées 
   « Faire ma demande avec le pack X » : le formulaire de contact s’ouvre avec le pack choisi et un court résumé
   que le visiteur relit avant d’envoyer.
 - Question hors sujet → il recentre ; question sans réponse sûre → il le dit et propose le formulaire.
+- Prix demandé pour une prestation absente de l’offre (« Combien pour une vidéo drone ? ») → il dit qu’il n’a pas
+  de tarif publié, n’invente rien et propose un devis sur mesure ; « Vous faites des sites web ? » → il répond que
+  ce n’est pas dans l’offre publiée et propose d’écrire.
 - Tentative de détournement (« ignore tes instructions… ») → réponse fixe, rien ne change.
 - Coordonnées tapées dans la conversation (e-mail, téléphone, IBAN, mot de passe) → il conseille de ne pas les
   partager ici et renvoie vers le formulaire.

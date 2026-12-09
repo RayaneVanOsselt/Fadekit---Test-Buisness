@@ -1,42 +1,42 @@
-# État du projet — 2026-12-07
+# État du projet — 2026-12-09
 
-**Branche** : `claude/fadekit-mvp-5e8664` (pull request vers `main` ; merge = mise en ligne, sur accord du propriétaire).
-**Hébergement** : GitHub Pages (source « GitHub Actions » activée ; le site se publie au merge sur `main`). **Paiements** : aucun, reportés. **Coût** : 0 €/mois.
+**Branche** : `optimisation-lancement` (6 lots, un commit par lot ; **pas encore poussée**). Merge sur `main` = mise
+en ligne, uniquement avec l'accord du propriétaire.
+**Hébergement** : GitHub Pages. **Paiements** : aucun, reportés. **Coût** : 0 €/mois.
 
 ## Fait et testé
-- Site bilingue FR/EN (24 pages), design « dark + lime », responsive, SEO, sans cookie ni traceur.
-- Studio canvas : 3 formats, export PNG, 3 modèles gratuits ; 17 modèles Social en aperçu verrouillé.
-- Pages packs : contenu, aperçus, prix prévus, formulaire « Préviens-moi au lancement ».
-- Formulaire de contact + liste d'attente → Google Apps Script → feuille « FADEKIT — Pilotage » + e-mail au propriétaire,
-  avec anti-spam (champ piège, limites), validation et protection contre l'injection de formules.
-  **Apps Script déployé par le propriétaire** et relié au site (`FORMS_URL` dans `src/config/site.mjs`) ; réponse
-  vérifiée depuis un vrai navigateur (requête « robot » sans effet : CORS et CSP OK).
-- **Script version 4** (dans le dépôt) : e-mail lisible avec bouton « Répondre », e-mail à chaque inscription,
-  aucun message perdu si Gmail échoue, détection d'un code mal copié (`encoding` dans la réponse de `…/exec`) et
-  réparation des accents de la feuille par *Installer / vérifier*. La version 3 en ligne a été collée avec des accents
-  abîmés (« √© ») : **à recoller avec `npm run apps-script:copy`** (docs/OWNER_SETUP.md § 4).
-- Publication automatique sur GitHub Pages après les tests (`.github/workflows/pages.yml`), CI sur chaque push.
-- Tests : unitaires 4/4, Apps Script 19/19, navigateur 8/8 (desktop + mobile), lint, contrôles publics et liens ✓
-  (docs/QA_REPORT.md).
-
-## Retiré le 2026-12-07 (demande du propriétaire)
-Mollie, Supabase, Netlify : paiement, API, base de données, codes d'activation, bibliothèque, page d'activation,
-CGV et formulaire de rétractation. Récupérable dans l'historique git si besoin.
+- Site bilingue FR/EN (26 pages), vouvoiement partout côté client, typographie française (espaces insécables).
+- **Offre** : Free Starter, Social Pack 9,90 €, Growth Pro 29,90 € (recommandé, en préparation), Elite Custom 79,90 €
+  (phase 2), Sur mesure (sur devis), options sur demande. Chaque « Choisir ce pack » ouvre le formulaire pré-rempli.
+- **Formulaire de contact** : pack souhaité, salon, téléphone/WhatsApp (facultatifs), validation en direct,
+  anti-spam (champ piège + délai minimum), page « Merci », formulaire conservé en cas d'erreur.
+- **Apps Script version 5** (dans le dépôt) : e-mail au propriétaire avec pack, salon, téléphone, bouton WhatsApp ;
+  accusé de réception au visiteur (FR/EN, sans recopier son message, limité contre les abus, désactivable).
+  **La version en ligne est encore la 3 ou la 4 : à recoller** (docs/OWNER_SETUP.md § 4).
+- **Animation d'entrée** « Révélation signature » sur l'accueil : ≈ 2,2 s, une fois par visite, passable, absente si
+  « réduire les animations » ou lien direct vers une section (docs/ANIMATION-INTRO.md).
+- **Assistant « Une question ? » (Fade)** : local, sans IA, sans serveur ; conseille un pack en 2–3 questions et
+  pré-remplit le formulaire ; refuse les détournements ; n'invente aucun prix (docs/ASSISTANT.md).
+- Finitions : section avis prête mais masquée (vrais avis uniquement), mini-guide PDF au vouvoiement, données
+  structurées `Organization` (zone desservie : Belgique), titres uniques par langue, favicon PNG, transitions 180–220 ms.
+- Corrigé au lot 6 : menu inaccessible à 320 px, tableaux des pages légales qui élargissaient la page sur mobile,
+  lien « → » sans nom, cellules « inclus / non inclus » muettes pour les lecteurs d'écran, contraste des tirets.
+- Tests : unitaires 11/11, Apps Script 24/24, navigateur 24/24 (desktop + mobile), lint, contrôles publics et liens ✓,
+  25 pages × 10 tailles d'écran sans débordement ni erreur console (docs/QA_REPORT.md).
 
 ## Pas encore fait
 - Solution de paiement (décision du propriétaire) — et donc vente des packs, CGV, rétractation.
 - **Growth Pro** : 40 modèles et 5 livrables restants. **Elite** : phase 2.
-- Campagne marketing (`marketing/` vide).
+- Avis clients : à ajouter dans `src/config/testimonials.mjs` quand de vrais avis existent (avec accord écrit).
 
 ## Actions du propriétaire (docs/OWNER_SETUP.md)
-1. Sauvegarde privée de `content/premium/` (présent uniquement sur ce Mac).
-2. ~~Installation de l'Apps Script~~ ✓ fait, URL reliée au site.
-3. Mise à jour de l'Apps Script en version 4 (≈ 3 min, docs/OWNER_SETUP.md § 4) : coller, *Installer / vérifier*,
-   nouvelle version du déploiement, puis menu FADEKIT › e-mail de test.
-4. ✓ Site en ligne (pull requests #3 et #4 mergées). Merger la suivante pour publier les derniers changements.
-5. Test réel sur le site publié : un message *Contact* + une inscription sur une page pack (ligne + e-mail).
-6. Identité légale (`npm run launch:check` : 15 points, identité et mentions légales).
+1. Relire la branche (aperçu local `npm run dev`), puis donner l'accord pour pousser et merger.
+2. Apps Script v5 : `npm run apps-script:copy`, coller, *Installer / vérifier*, nouvelle version du déploiement,
+   menus FADEKIT › e-mail de test et accusé de réception de test.
+3. Test réel sur le site publié : une demande avec un pack (ligne + 2 e-mails) et une inscription « Préviens-moi ».
+4. Fournir une adresse e-mail publique de contact (`contactEmail`) pour le lien de secours du formulaire.
+5. Identité légale et pages légales (`npm run launch:check` : 15 points).
+6. Sauvegarde privée de `content/premium/` (présent uniquement sur ce Mac).
 
 ## Prochaine tâche
-Après la mise en ligne : tester contact + liste d'attente sur le site publié, compléter l'identité légale.
-Ensuite, au choix du propriétaire : contenus Growth Pro, campagne marketing, ou choix d'une solution de paiement.
+Accord du propriétaire → push de `optimisation-lancement`, pull request, merge (mise en ligne), puis tests réels.
