@@ -1,0 +1,26 @@
+{% extends "layouts/base.njk" %}
+{%- import "partials/macros.njk" as ui -%}
+{%- set th = t.thanks -%}
+{% block main %}
+<section class="page-hero">
+  <div class="container stack">
+    <span class="ico-box ico-box--lg" aria-hidden="true">{{ ui.icon('check') }}</span>
+    <h1 tabindex="-1" data-thanks-title>{{ th.h1 }}</h1>
+    <p class="lead">{{ th.lead }}</p>
+  </div>
+</section>
+<section class="section">
+  <div class="container container--narrow stack stack--lg">
+    <h2 class="h3-size">{{ th.stepsTitle }}</h2>
+    <ol class="next-steps">
+      {%- for s in th.steps %}
+      <li><span class="next-steps__n" aria-hidden="true">{{ loop.index }}</span><div><strong>{{ s.title }}</strong><span>{{ s.text }}</span></div></li>
+      {%- endfor %}
+    </ol>
+    <div class="cluster">
+      {{ ui.btn(th.studio, url('studio'), '', '', 'arrow-right') }}
+      {{ ui.btn(t.cta.backHome, url('home'), 'ghost', '', '') }}
+    </div>
+  </div>
+</section>
+{% endblock %}

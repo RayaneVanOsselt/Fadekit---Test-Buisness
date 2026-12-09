@@ -1,6 +1,6 @@
 {%- import "partials/macros.njk" as ui -%}
 <!doctype html>
-<html lang="{{ lang }}" class="no-js">
+<html lang="{{ lang }}" class="no-js"{% if page.id == 'home' and site.intro %} data-intro="{{ t.intro.tagline }}" data-intro-skip="{{ t.intro.skip }}"{% endif %}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -21,6 +21,7 @@
     <link rel="alternate" hreflang="{{ alt.hreflang }}" href="{{ alt.href }}" />
     {%- endfor %}
     <link rel="icon" href="{{ asset('img/brand/favicon.svg') }}" type="image/svg+xml" />
+    <link rel="icon" href="{{ asset('img/brand/icon-192.png') }}" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="{{ asset('img/brand/apple-touch-icon.png') }}" />
     <link rel="manifest" href="{{ rel }}manifest.webmanifest" />
     <link rel="preload" href="{{ asset('fonts/space-grotesk-latin-wght-normal.woff2', false) }}" as="font" type="font/woff2" crossorigin />
@@ -60,5 +61,9 @@
     {% include "partials/footer.njk" %}
     {%- endif %}
     <div class="toast-region" aria-live="polite" aria-atomic="false" data-toasts></div>
+    {%- if assistantData %}
+    <script type="application/json" id="fk-assistant">{{ assistantData | safe }}</script>
+    <script type="module" src="{{ asset('js/assistant/launcher.js') }}"></script>
+    {%- endif %}
   </body>
 </html>

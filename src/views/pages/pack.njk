@@ -59,20 +59,24 @@
       <h2 class="h3-size">{{ t.pack.facts }}</h2>
       <dl class="facts">
         {%- for key, row in t.pack.factRows %}
-        <div><dt>{{ row.label }}</dt><dd>{{ row.value }}{% if key == 'license' %} <a class="link" href="{{ url('license') }}">→</a>{% endif %}</dd></div>
+        <div><dt>{{ row.label }}</dt><dd>{{ row.value }}{% if key == 'license' %} <a class="link" href="{{ url('license') }}">{{ t.legalNav.license }}&nbsp;→</a>{% endif %}</dd></div>
         {%- endfor %}
       </dl>
     </div>
 
     <aside class="pack-aside">
-      <div class="card plan spotlight{% if isSocial %} beam{% endif %}">
-        {%- if isSocial %}<span class="beam__ring" aria-hidden="true"></span>{% endif %}
+      <div class="card plan spotlight plan--{{ 'entree' if isSocial else 'reco' }}{% if not isSocial %} beam{% endif %}">
+        {%- if not isSocial %}<span class="beam__ring" aria-hidden="true"></span>{% endif %}
+        <p class="plan__level">{{ pt.level }}</p>
         <div class="plan__head"><h2 class="plan__name">{{ pt.name }}</h2></div>
+        <p class="plan__ideal"><strong>{{ t.offer.idealFor }}</strong> {{ pt.idealFor }}</p>
         <div class="plan__price"><strong>{{ p.priceDisplay }}</strong><span>{{ t.common.perUnit }}</span></div>
         <p class="plan__desc">{{ pt.tagline }}</p>
+        {%- if pt.includesPrev %}<p class="plan__prev">{{ pt.includesPrev }}</p>{% endif %}
         <ul class="plan__list">
-          {%- for f in pt.features %}<li>{{ ui.icon('check') }}<span>{{ f }}</span></li>{% endfor %}
+          {%- for f in pt.features %}<li>{{ ui.icon('check') }}<span>{{ f | todo }}</span></li>{% endfor %}
         </ul>
+        {{ ui.btn(t.cta.choose, url('contact') + '?pack=' + ('social' if isSocial else 'growth') + '#demande', '' if not isSocial else 'secondary', '', 'arrow-right', 'data-choose-pack="' + ('social' if isSocial else 'growth') + '"') }}
         {%- set w = t.waitlist %}
         <form class="waitlist" id="waitlist" data-api-form="waitlist" novalidate>
           <h3 class="waitlist__title">{{ w.title }}</h3>
@@ -83,7 +87,7 @@
             <label class="field__label" for="wl-email">{{ w.email }}</label>
             <input class="input" id="wl-email" name="email" type="email" inputmode="email" autocomplete="email" required maxlength="254" data-error="{{ w.errors.email }}" />
           </div>
-          <label class="check"><input type="checkbox" name="consent" required data-error="{{ w.errors.consent }}" /><span class="small">{{ w.consent }} <a href="{{ url('privacy') }}">{{ t.legalNav.privacy }}</a></span></label>
+          <label class="check"><input type="checkbox" name="consent" required data-error="{{ w.errors.consent }}" /><span class="small">{{ w.consent | privacyLink(url('privacy')) }}</span></label>
           <input class="hp-field" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
           <div class="notice notice--error" role="alert" data-form-error hidden></div>
           <div data-form-sent hidden>{{ ui.notice(w.sent, 'success', 'check') }}</div>

@@ -16,8 +16,11 @@ import nunjucks from 'nunjucks';
 import site from '../src/config/site.mjs';
 import { routes, specialPages, legalOrder } from '../src/config/routes.mjs';
 import fr from '../src/i18n/fr.mjs';
+import { frenchTypoDeep } from './lib/typo.mjs';
+import { buildKnowledge } from './lib/assistant-knowledge.mjs';
+import testimonialsSrc from '../src/config/testimonials.mjs';
 import en from '../src/i18n/en.mjs';
-import { PRODUCTS, formatPrice, isSellable } from '../shared/catalog.js';
+import { PRODUCTS, CURRENCY, formatPrice, isSellable } from '../shared/catalog.js';
 import freeTemplates from '../templates/free/index.mjs';
 import { premium as premiumMeta, categoryOrder } from '../templates/catalog.mjs';
 import { loadPremium } from './lib/premium.mjs';
@@ -25,9 +28,9 @@ import { loadPremium } from './lib/premium.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(root, 'src');
 const DIST = path.join(root, 'dist');
-const I18N = { fr, en };
+const I18N = { fr: frenchTypoDeep(fr), en };
 
-const CSS_BUNDLE = ['tokens.css', 'base.css', 'components.css', 'sections.css'];
+const CSS_BUNDLE = ['tokens.css', 'base.css', 'components.css', 'sections.css', 'intro.css'];
 
 /* ------------------------------------------------------------ helpers */
 
@@ -96,7 +99,7 @@ export async function build({ quiet = false } = {}) {
   // 1) Static assets (fonts, images, js, previews). CSS is bundled separately.
   await cp(path.join(SRC, 'assets'), path.join(DIST, 'assets'), {
     recursive: true,
-    filter: (p) => !(p.includes(`${path.sep}css${path.sep}`) && !p.endsWith('studio.css')),
+    filter: (p) => !(p.includes(`${path.sep}css${path.sep}`) && !p.endsWith('studio.css') && !p.endsWith('assistant.css')),
   });
   const css = (await Promise.all(CSS_BUNDLE.map((f) => readFile(path.join(SRC, 'assets/css', f), 'utf8')))).join('\n');
   await writeFile(path.join(DIST, 'assets/css/site.css'), css);
@@ -124,8 +127,24 @@ export async function build({ quiet = false } = {}) {
     lstripBlocks: true,
   });
   env.addFilter('json', (v) => new nunjucks.runtime.SafeString(safeJson(v)));
+  // Escapes the text, then highlights the [À COMPLÉTER] / [TO COMPLETE] markers so they stay visible until filled in.
+  env.addFilter('todo', (v) => {
+    const esc = nunjucks.lib.escape(String(v ?? ''));
+    return new nunjucks.runtime.SafeString(esc.replace(/\[(À COMPLÉTER|TO COMPLETE)\]/g, '<span class="todo">[$1]</span>'));
+  });
 
-  const bootScript = "document.documentElement.classList.replace('no-js','js');";
+  // Turn the privacy-policy phrase of a consent sentence into the link (FR text after the NBSP pass).
+  env.addFilter('privacyLink', (v, href) => {
+    const esc = nunjucks.lib.escape(String(v ?? ''));
+    const link = (m) => `<a href="${nunjucks.lib.escape(href)}">${m}</a>`;
+    const out = esc.replace(/politique de confidentialité|privacy policy/, link);
+    return new nunjucks.runtime.SafeString(out === esc ? `${esc} ${link(nunjucks.lib.escape(href.includes('/en/') ? 'Privacy' : 'Confidentialité'))}` : out);
+  });
+
+  // Also decides, before the first paint, whether the home intro plays (see assets/js/intro.js).
+  const bootScript =
+    "var d=document.documentElement;d.classList.replace('no-js','js');" +
+    "try{if(d.dataset.intro&&!location.hash&&!sessionStorage.getItem('fadekit:intro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('intro-on')}catch(e){}";
   const bootHash = sha(bootScript).toString('base64');
   // Forms endpoint (Apps Script Web App). Its POST answer is redirected to script.googleusercontent.com.
   const formsUrl = formsEndpoint();
@@ -147,6 +166,23 @@ export async function build({ quiet = false } = {}) {
   const absUrl = (p) => `${site.siteUrl}/${p}`;
   const categories = categoryOrder.filter((c) => catalog.some((t) => t.category === c));
 
+  const productsFor = (lang) =>
+    Object.fromEntries(
+      Object.values(PRODUCTS).map((p) => [p.sku, { ...p, sellable: isSellable(p.sku), priceDisplay: p.priceCents ? formatPrice(p.priceCents, site.locales[lang]) : I18N[lang].products.FREE.priceLabel }]),
+    );
+
+  // Assistant knowledge, one file per language (src/assistant/connaissances.json + catalogue + i18n)
+  const assistantSrc = JSON.parse(await readFile(path.join(SRC, 'assistant/connaissances.json'), 'utf8'));
+  await mkdir(path.join(DIST, 'assets/assistant'), { recursive: true });
+  for (const lang of site.languages) {
+    const routePath = (id) => {
+      if (!routeById[id]) throw new Error(`assistant: unknown route id "${id}"`);
+      return routeById[id].path[lang];
+    };
+    const kb = buildKnowledge({ src: assistantSrc, lang, t: I18N[lang], products: productsFor(lang), path: routePath });
+    await writeFile(path.join(DIST, `assets/assistant/connaissances.${lang}.json`), JSON.stringify(lang === 'fr' ? frenchTypoDeep(kb) : kb));
+  }
+
   const pages = [];
   for (const r of routes) for (const lang of site.languages) pages.push({ route: r, lang, out: r.path[lang] });
   for (const sp of specialPages) pages.push({ route: { ...sp, path: { fr: sp.file, en: sp.file }, noindex: true }, lang: sp.lang, out: sp.file, special: true });
@@ -166,9 +202,8 @@ export async function build({ quiet = false } = {}) {
       ? []
       : [...site.languages.map((l) => ({ hreflang: l, href: absUrl(route.path[l]) })), { hreflang: 'x-default', href: absUrl(route.path[site.defaultLang]) }];
 
-    const products = Object.fromEntries(
-      Object.values(PRODUCTS).map((p) => [p.sku, { ...p, sellable: isSellable(p.sku), priceDisplay: p.priceCents ? formatPrice(p.priceCents, site.locales[lang]) : t.products.FREE.priceLabel }]),
-    );
+    const products = productsFor(lang);
+    const showAssistant = site.assistant && !special && !route.studio;
 
     const { title, description } = pageMeta(route, t);
     const data = {
@@ -194,15 +229,29 @@ export async function build({ quiet = false } = {}) {
       legalOrder,
       products,
       showStatus: true,
+      // Only real, consented testimonials are rendered (see src/config/testimonials.mjs)
+      testimonials: testimonialsSrc.filter((x) => x.consent === true && x.quote?.[lang] && x.author),
       galleryTemplates: catalog,
       galleryCategories: categories,
       packTemplates: route.data?.sku === 'SOCIAL' ? catalog.filter((c) => c.tier === 'social' || c.tier === 'free') : [],
       jsonLd: safeJson(jsonLd(lang, t)),
+      packsJsonLd: route.id === 'packs' ? safeJson(packsJsonLd(t, products, absUrl(route.path[lang]))) : '',
       faqJsonLd: safeJson({
         '@context': 'https://schema.org',
         '@type': 'FAQPage',
         mainEntity: t.faq.items.map((i) => ({ '@type': 'Question', name: i.q, acceptedAnswer: { '@type': 'Answer', text: i.a } })),
       }),
+      assistantData: showAssistant
+        ? safeJson({
+            lang,
+            root: rel,
+            knowledge: asset(`assistant/connaissances.${lang}.json`),
+            css: asset('css/assistant.css'),
+            panel: asset('js/assistant/panel.js'),
+            labels: t.assistant,
+            links: { faq: { href: url('faq'), label: t.nav.faq }, contact: { href: url('contact'), label: t.assistant.contact } },
+          })
+        : '',
       studioData: safeJson({
         lang,
         i18n: { ...t.studio, categories: t.categories, formats: t.formats, tiers: t.tiers, packs: { social: t.products.SOCIAL.name, pro: t.products.PRO.name } },
@@ -276,6 +325,7 @@ function pageMeta(route, t) {
     studio: [t.studio.title, t.studio.description],
     faq: [t.faq.title, t.faq.description],
     contact: [t.contact.title, t.contact.description],
+    thanks: [t.thanks.title, t.thanks.description],
     404: [t.notFound.title, t.notFound.text],
     500: [t.serverError.title, t.serverError.text],
   };
@@ -284,11 +334,43 @@ function pageMeta(route, t) {
   return { title: 'FADEKIT', description: t.meta.description };
 }
 
+/** Packs page: one Product + Offer per priced pack (prices from the catalogue), the custom service, and the packs FAQ. */
+function packsJsonLd(t, products, pageUrl) {
+  const org = { '@id': `${site.siteUrl}/#org` };
+  const product = (sku) => ({
+    '@type': 'Product',
+    name: `FADEKIT ${t.products[sku].name}`,
+    description: t.products[sku].tagline,
+    brand: org,
+    offers: { '@type': 'Offer', price: (products[sku].priceCents / 100).toFixed(2), priceCurrency: CURRENCY, url: pageUrl },
+  });
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      product('SOCIAL'),
+      product('PRO'),
+      product('ELITE'),
+      { '@type': 'Service', name: `FADEKIT ${t.products.CUSTOM.name}`, description: t.products.CUSTOM.tagline, provider: org, areaServed: 'BE', url: pageUrl },
+      { '@type': 'FAQPage', mainEntity: t.offer.faq.map((i) => ({ '@type': 'Question', name: i.q, acceptedAnswer: { '@type': 'Answer', text: i.a } })) },
+    ],
+  };
+}
+
 function jsonLd(lang, t) {
   return {
     '@context': 'https://schema.org',
     '@graph': [
-      { '@type': 'Organization', '@id': `${site.siteUrl}/#org`, name: 'FADEKIT', url: `${site.siteUrl}/`, logo: `${site.siteUrl}/assets/img/brand/icon-512.png` },
+      {
+        '@type': 'Organization',
+        '@id': `${site.siteUrl}/#org`,
+        name: 'FADEKIT',
+        url: `${site.siteUrl}/`,
+        logo: `${site.siteUrl}/assets/img/brand/icon-512.png`,
+        description: t.meta.description,
+        areaServed: { '@type': 'Country', name: 'BE' },
+        knowsLanguage: ['fr', 'en'],
+        ...(Object.values(site.social ?? {}).some(Boolean) ? { sameAs: Object.values(site.social).filter(Boolean) } : {}),
+      },
       { '@type': 'WebSite', '@id': `${site.siteUrl}/#site`, name: 'FADEKIT', url: `${site.siteUrl}/`, inLanguage: lang, description: t.meta.description, publisher: { '@id': `${site.siteUrl}/#org` } },
     ],
   };

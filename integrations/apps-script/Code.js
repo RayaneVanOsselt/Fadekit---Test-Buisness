@@ -6,7 +6,8 @@
  *   1. reçoit les formulaires du site — « Nous contacter » et « Préviens-moi au lancement » ;
  *   2. les écrit dans cette feuille (onglets Messages et Liste d’attente) ;
  *   3. t’envoie un e-mail pour chaque message de contact (bouton « Répondre » = l’adresse du visiteur)
- *      et pour chaque inscription (désactivable : propriété NOTIFY_WAITLIST = false).
+ *      et pour chaque inscription (désactivable : propriété NOTIFY_WAITLIST = false) ;
+ *   4. confirme au visiteur que sa demande de contact est bien reçue (désactivable : SEND_ACK = false).
  *   Si un e-mail ne peut pas partir (quota, autorisation…), le message reste enregistré et l’onglet Erreurs le signale.
  *
  * Copie : utilise `npm run apps-script:copy` (copie en UTF-8). Un copier-coller mal encodé abîme les accents
@@ -18,14 +19,17 @@
  * Accès : tout le monde). L’URL …/exec obtenue est publique par nature : ce n’est pas un secret.
  *
  * Sécurité : champ piège anti-robots, validation stricte, limites d’envoi (CacheService), protection contre
- * l’injection de formules dans la feuille, aucun e-mail envoyé aux adresses saisies (pas de relais de spam).
+ * l’injection de formules dans la feuille. L’accusé de réception a un contenu fixe (il ne recopie jamais le message)
+ * et part au plus une fois par adresse et par 6 h : le formulaire ne peut pas servir de relais de spam.
  */
 
-var VERSION = 4;
+var VERSION = 5;
 
 /** Faux si ce fichier a été collé avec un mauvais encodage : 'é' n’est alors plus le caractère U+00E9. */
 var ENCODING_OK = 'é' === '\u00e9';
 var TIME_ZONE = 'Europe/Brussels';
+/** Adresse publique du site, pour les liens et le logo des e-mails (propriété SITE_URL pour la remplacer). */
+var DEFAULT_SITE_URL = 'https://rayanevanosselt.github.io/Fadekit---Test-Buisness';
 
 var SHEETS = {
   dashboard: 'Tableau de bord',
@@ -35,12 +39,16 @@ var SHEETS = {
 };
 
 var HEADERS = {
-  messages: ['Date', 'Prénom', 'E-mail', 'Sujet', 'Message', 'Langue', 'Statut'],
+  messages: ['Date', 'Prénom', 'E-mail', 'Sujet', 'Message', 'Langue', 'Statut', 'Salon', 'Téléphone', 'Pack', 'Page d’origine'],
   waitlist: ['Date', 'E-mail', 'Pack', 'Langue', 'Consentement', 'Statut'],
   errors: ['Date', 'Origine', 'Erreur'],
 };
 
 var TOPICS = { question: 'Question sur le Studio', packs: 'Packs / lancement', data: 'Données personnelles (RGPD)', other: 'Autre' };
+var TOPICS_EN = { question: 'Question about the Studio', packs: 'Packs / launch', data: 'Personal data (GDPR)', other: 'Other' };
+/** Champ « Pack souhaité » du formulaire de contact (mêmes clés que contact.packs dans src/i18n). */
+var CONTACT_PACKS = { NONE: '', SOCIAL: 'Social Pack', PRO: 'Growth Pro', ELITE: 'Elite Custom', CUSTOM: 'Sur mesure', ADVICE: 'Conseil demandé' };
+var PACK_COLORS = { SOCIAL: '#5CC8F0', PRO: '#D9FA63', ELITE: '#FF5E5B', CUSTOM: '#E4E6DF', ADVICE: '#E4E6DF' };
 var PACKS = { SOCIAL: 'SOCIAL', PRO: 'PRO', ANY: 'TOUS' };
 var PACK_NAMES = { SOCIAL: 'Social Pack', PRO: 'Growth Pro', TOUS: 'tous les packs' };
 
@@ -52,6 +60,7 @@ var LIMITS = {
   mailReserve: 10, // e-mails gardés en réserve sur le quota du jour
 };
 
+var PHONE_RE = /^\+?[0-9 ().-]{6,24}$/;
 var EMAIL_RE = /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[A-Za-z]{2,}$/;
 
 /* ============================================================== entrées Web App */
@@ -75,6 +84,8 @@ function doPost(e) {
 
   // Champ piège invisible : un humain le laisse vide. On répond « ok » sans rien enregistrer.
   if (str_(data.website, 200)) return json_({ ok: true });
+  // Délai minimum : un formulaire rempli en moins de 2 s ne vient pas d’un humain (même réponse, rien n’est gardé).
+  if (typeof data.elapsed === 'number' && data.elapsed >= 0 && data.elapsed < 2000) return json_({ ok: true });
 
   var kind = data.kind === 'waitlist' ? 'waitlist' : data.kind === 'contact' ? 'contact' : '';
   if (!kind) return json_({ ok: false, error: 'bad_request' });
@@ -109,14 +120,21 @@ function doPost(e) {
 function saveContact_(ss, data, email, lang) {
   var name = str_(data.name, 80).replace(/\s+/g, ' ');
   var message = str_(data.message, 3000);
+  var salon = str_(data.salon, 80).replace(/\s+/g, ' ');
+  var phone = str_(data.phone, 24);
   if (!name) return { ok: false, error: 'name' };
   if (message.length < 10) return { ok: false, error: 'message' };
+  if (phone && !PHONE_RE.test(phone)) return { ok: false, error: 'phone' };
   var topicKey = Object.prototype.hasOwnProperty.call(TOPICS, data.topic) ? data.topic : 'other';
+  var pack = Object.prototype.hasOwnProperty.call(CONTACT_PACKS, data.pack) ? data.pack : 'NONE';
+  var origin = /^\/[A-Za-z0-9\-._~/]{0,119}$/.test(String(data.origin || '')) ? data.origin : '';
   var now = new Date();
 
-  sheet_(ss, 'messages').appendRow([now, cell_(name), cell_(email), TOPICS[topicKey], cell_(message), lang, 'nouveau']);
+  sheet_(ss, 'messages').appendRow([now, cell_(name), cell_(email), TOPICS[topicKey], cell_(message), lang, 'nouveau', cell_(salon), cell_(phone), CONTACT_PACKS[pack], origin]);
 
-  notifyOwner_('contact', contactMail_({ name: name, email: email, topic: TOPICS[topicKey], message: message, lang: lang, date: now, sheetUrl: sheetUrl_(ss) }));
+  var m = { name: name, email: email, salon: salon, phone: phone, pack: pack, origin: origin, topic: TOPICS[topicKey], topicEn: TOPICS_EN[topicKey], message: message, lang: lang, date: now, sheetUrl: sheetUrl_(ss) };
+  notifyOwner_('contact', contactMail_(m));
+  sendAck_(m);
   return { ok: true };
 }
 
@@ -132,14 +150,13 @@ function saveWaitlist_(ss, data, email, lang) {
   }
   var now = new Date();
   sh.appendRow([now, cell_(email), pack, lang, 'oui — formulaire du site', 'inscrit']);
-  var off = String(PropertiesService.getScriptProperties().getProperty('NOTIFY_WAITLIST') || '').trim().toLowerCase();
-  if (['false', 'non', 'no', '0', 'off'].indexOf(off) === -1) {
+  if (!isOff_('NOTIFY_WAITLIST')) {
     notifyOwner_('waitlist', waitlistMail_({ email: email, pack: pack, lang: lang, date: now, total: sh.getLastRow() - 1, sheetUrl: sheetUrl_(ss) }));
   }
   return { ok: true };
 }
 
-/* ============================================================== e-mails au propriétaire */
+/* ============================================================== e-mails */
 
 /** Envoie l’e-mail au propriétaire. Un échec n’annule jamais l’enregistrement : il est noté dans l’onglet Erreurs. */
 function notifyOwner_(origin, mail) {
@@ -161,107 +178,298 @@ function notifyOwner_(origin, mail) {
   }
 }
 
+/**
+ * Accusé de réception au visiteur (formulaire de contact uniquement). Contenu fixe : il ne recopie jamais le message
+ * du visiteur, pour que le formulaire ne puisse pas servir à envoyer du spam à des inconnus. Une fois par adresse et
+ * par 6 h au plus, jamais sur la réserve du quota, désactivable avec la propriété SEND_ACK = false.
+ */
+function sendAck_(m) {
+  var owner = ownerEmail_();
+  if (!owner || isOff_('SEND_ACK')) return false;
+  if (MailApp.getRemainingDailyQuota() <= LIMITS.mailReserve + 5) return false;
+  var cache = CacheService.getScriptCache();
+  var key = 'ack:' + hash_(m.email);
+  if (cache.get(key)) return false;
+  try {
+    var mail = ackMail_(m);
+    MailApp.sendEmail({ to: m.email, replyTo: owner, name: 'FADEKIT', subject: mail.subject, body: mail.body, htmlBody: mail.html });
+    cache.put(key, '1', 21600);
+    return true;
+  } catch (err) {
+    logError_('accusé', 'Accusé de réception non envoyé : ' + ((err && err.message) || err));
+    return false;
+  }
+}
+
 function sendMail_(to, mail) {
   MailApp.sendEmail({ to: to, replyTo: mail.replyTo, name: 'FADEKIT — site', subject: mail.subject, body: mail.body, htmlBody: mail.html });
 }
 
-/** E-mail « nouveau message » : texte brut + version HTML (toutes les saisies du visiteur sont échappées). */
+/** E-mail « nouvelle demande » pour le propriétaire (tutoiement : c’est un e-mail interne). */
 function contactMail_(m) {
   var en = m.lang === 'en';
+  var packName = CONTACT_PACKS[m.pack] || '';
   var langLabel = en ? 'anglais (EN) — réponds en anglais' : 'français (FR)';
   var date = dateFr_(m.date);
-  var reply = mailto_(m.email, en ? 'Re: your message to FADEKIT' : 'Re: ton message à FADEKIT', (en ? 'Hi ' : 'Salut ') + m.name + ',\n\n');
-  var body = [
-    'Nouveau message depuis le formulaire de contact du site.',
-    '',
-    'Prénom : ' + m.name,
-    'E-mail : ' + m.email,
-    'Sujet : ' + m.topic,
-    'Langue : ' + langLabel,
-    'Reçu le : ' + date,
-    '',
-    m.message,
-    '',
-    '—',
-    'Pour répondre : clique sur « Répondre » dans ta messagerie ; ta réponse part directement à ' + m.email + '.',
-    'Enregistré dans la feuille « FADEKIT — Pilotage », onglet Messages' + (m.sheetUrl ? ' : ' + m.sheetUrl : '.'),
-    'Après ta réponse, passe son statut à « traité ».',
-  ].join('\n');
-  var html =
-    mailOpen_('Formulaire de contact', m.topic) +
-    table_([
-      ['Prénom', m.name],
-      ['E-mail', m.email],
-      ['Langue', langLabel],
-      ['Reçu le', date],
-    ]) +
-    '<div style="background:#f4f4f1;border-left:4px solid #D9FA63;padding:14px 16px;margin:0 0 20px">' + esc_(m.message).replace(/\r?\n/g, '<br>') + '</div>' +
-    button_(reply, 'Répondre à ' + m.name) +
-    mailClose_('Tu peux aussi cliquer sur « Répondre » dans ta messagerie : la réponse part directement à ' + m.email + '. Après ta réponse, passe son statut à « traité » dans l’onglet Messages.', m.sheetUrl);
-  return { subject: '[FADEKIT] Nouveau message de ' + m.name + ' — ' + m.topic, body: body, html: html, replyTo: m.email };
+  var reply = mailto_(m.email, en ? 'Re: your message to FADEKIT' : 'Re: votre message à FADEKIT', (en ? 'Hello ' : 'Bonjour ') + m.name + ',\n\n');
+  var digits = phoneDigits_(m.phone);
+  var rows = [
+    ['Prénom', m.name],
+    ['E-mail', m.email],
+  ];
+  if (m.phone) rows.push(['Téléphone', m.phone]);
+  if (m.salon) rows.push(['Salon', m.salon]);
+  if (packName) rows.push(['Pack', packName]);
+  rows.push(['Sujet', m.topic], ['Langue', langLabel]);
+  if (m.origin) rows.push(['Page d’origine', m.origin]);
+  rows.push(['Reçu le', date]);
+
+  var body = ['Nouvelle demande depuis le formulaire de contact du site.', ''].concat(
+    rows.map(function (r) {
+      return r[0] + ' : ' + r[1];
+    }),
+    ['', m.message, '', '—', 'Pour répondre : clique sur « Répondre » ; ta réponse part directement à ' + m.email + '.', 'Enregistré dans la feuille « FADEKIT — Pilotage », onglet Messages' + (m.sheetUrl ? ' : ' + m.sheetUrl : '.'), 'Après ta réponse, passe son statut à « traité ».'],
+  );
+  var buttons = [button_(reply, 'Répondre à ' + m.name, 'dark')];
+  if (digits) {
+    buttons.push(button_('tel:+' + digits, 'Appeler', 'light'));
+    buttons.push(button_('https://wa.me/' + digits, 'WhatsApp', 'light'));
+  }
+  var content =
+    kicker_('Nouvelle demande') +
+    (packName ? badge_(packName, PACK_COLORS[m.pack] || '#D9FA63') : '') +
+    h1_(m.topic) +
+    table_(rows) +
+    quote_(m.message) +
+    buttonRow_(buttons) +
+    note_('Tu peux aussi cliquer sur « Répondre » dans ta messagerie : la réponse part directement à ' + m.email + '. Après ta réponse, passe son statut à « traité » dans l’onglet Messages.', m.sheetUrl ? ['Ouvrir la feuille FADEKIT — Pilotage', m.sheetUrl] : null);
+  var subject = packName ? '[FADEKIT] Nouvelle demande · ' + packName + ' · ' + m.name : '[FADEKIT] Nouveau message de ' + m.name + ' — ' + m.topic;
+  return { subject: subject, body: nb_(body.join('\n')), html: layout_({ lang: 'fr', preheader: (packName ? packName + ' · ' : '') + m.name + ' : ' + m.message.slice(0, 90), content: content }), replyTo: m.email };
 }
 
-/** E-mail « nouvelle inscription » à la liste « Préviens-moi au lancement ». */
+/** Accusé de réception pour le visiteur, dans sa langue (vouvoiement). */
+function ackMail_(m) {
+  var en = m.lang === 'en';
+  var site = siteUrl_();
+  var packName = CONTACT_PACKS[m.pack] || '';
+  var delay = prop_('REPLY_DELAY'); // ex. « sous 48 h ouvrables » ; vide = aucun délai promis
+  var T = en
+    ? {
+        subject: 'We have received your request · FADEKIT',
+        pre: 'Thank you for your message. Here is what happens next.',
+        hello: 'Hello ' + m.name + ',',
+        intro: 'Thank you for contacting FADEKIT. Your request has arrived and will be read personally.',
+        recap: [['Subject', m.topicEn], ['Pack', packName], ['Sent on', dateEn_(m.date)]],
+        next: 'What happens next?',
+        steps: [
+          ['We read your request', 'Every message is read by a person, never by a bot.'],
+          ['We reply by e-mail', delay ? 'A personal reply ' + delay + ', to this address.' : 'A personal reply, to this address.'],
+          ['You decide what comes next', 'Advice, a custom quote or a launch alert: no commitment.'],
+        ],
+        studio: 'Open the free Studio',
+        packs: 'See the packs',
+        sign: 'The FADEKIT team',
+        why: 'You are receiving this e-mail because you sent a request through the contact form on the FADEKIT website. If it was not you, simply ignore it.',
+        privacy: 'Privacy policy',
+        privacyUrl: site + '/en/privacy/',
+        studioUrl: site + '/en/studio/',
+        packsUrl: site + '/en/packs/',
+      }
+    : {
+        subject: 'Votre demande a bien été reçue · FADEKIT',
+        pre: 'Merci pour votre message. Voici la suite.',
+        hello: 'Bonjour ' + m.name + ',',
+        intro: 'Merci d’avoir contacté FADEKIT. Votre demande est bien arrivée et sera lue personnellement.',
+        recap: [['Sujet', m.topic], ['Pack', packName], ['Envoyée le', dateFr_(m.date)]],
+        next: 'Et maintenant ?',
+        steps: [
+          ['Nous lisons votre demande', 'Chaque message est lu personnellement, jamais par un robot.'],
+          ['Nous vous répondons par e-mail', delay ? 'Une réponse personnelle ' + delay + ', à cette adresse.' : 'Une réponse personnelle, à cette adresse.'],
+          ['Vous décidez de la suite', 'Conseil, devis sur mesure ou alerte au lancement : sans engagement.'],
+        ],
+        studio: 'Ouvrir le Studio gratuit',
+        packs: 'Voir les packs',
+        sign: 'L’équipe FADEKIT',
+        why: 'Vous recevez cet e-mail parce que vous avez envoyé une demande via le formulaire de contact du site FADEKIT. Si ce n’est pas vous, ignorez-le simplement.',
+        privacy: 'Politique de confidentialité',
+        privacyUrl: site + '/confidentialite/',
+        studioUrl: site + '/studio/',
+        packsUrl: site + '/packs/',
+      };
+  var recap = T.recap.filter(function (r) {
+    return r[1];
+  });
+  var signature = [prop_('SIGNATURE_NAME') || T.sign, prop_('SIGNATURE_PHONE'), site.replace(/^https?:\/\//, ''), prop_('INSTAGRAM_URL')].filter(Boolean);
+  var content =
+    h1_(T.hello) +
+    p_(T.intro) +
+    table_(recap) +
+    h2_(T.next) +
+    steps_(T.steps) +
+    buttonRow_([button_(T.studioUrl, T.studio, 'dark'), button_(T.packsUrl, T.packs, 'light')]) +
+    signature_(signature) +
+    note_(T.why, [T.privacy, T.privacyUrl]);
+  var body = [T.hello, '', T.intro, ''].concat(
+    recap.map(function (r) {
+      return r[0] + ' : ' + r[1];
+    }),
+    ['', T.next],
+    T.steps.map(function (s, i) {
+      return i + 1 + '. ' + s[0] + ' — ' + s[1];
+    }),
+    ['', T.studio + ' : ' + T.studioUrl, T.packs + ' : ' + T.packsUrl, '', signature.join('\n'), '', '—', T.why, T.privacy + ' : ' + T.privacyUrl],
+  );
+  return { subject: T.subject, body: en ? body.join('\n') : nb_(body.join('\n')), html: layout_({ lang: en ? 'en' : 'fr', preheader: T.pre, content: content }) };
+}
+
+/** E-mail « nouvelle inscription » à la liste « Préviens-moi au lancement » (propriétaire). */
 function waitlistMail_(m) {
   var packName = PACK_NAMES[m.pack] || m.pack;
   var langLabel = m.lang === 'en' ? 'anglais (EN)' : 'français (FR)';
   var date = dateFr_(m.date);
-  var body = [
-    m.email + ' veut être prévenu(e) du lancement.',
-    '',
-    'Pack : ' + packName,
-    'Langue : ' + langLabel,
-    'Inscrit le : ' + date,
-    'Inscrits au total : ' + m.total,
-    '',
-    '—',
-    'Liste complète : feuille « FADEKIT — Pilotage », onglet Liste d’attente' + (m.sheetUrl ? ' : ' + m.sheetUrl : '.'),
-    'Pour ne plus recevoir ces e-mails : propriété du script NOTIFY_WAITLIST = false.',
-  ].join('\n');
-  var html =
-    mailOpen_('Liste « Préviens-moi au lancement »', 'Nouvelle inscription — ' + packName) +
-    table_([
-      ['E-mail', m.email],
-      ['Pack', packName],
-      ['Langue', langLabel],
-      ['Inscrit le', date],
-      ['Inscrits au total', String(m.total)],
-    ]) +
-    mailClose_('Pour ne plus recevoir ces e-mails : propriété du script NOTIFY_WAITLIST = false.', m.sheetUrl);
-  return { subject: '[FADEKIT] Nouvelle inscription — ' + packName + ' (' + m.total + ' au total)', body: body, html: html, replyTo: m.email };
+  var rows = [
+    ['E-mail', m.email],
+    ['Pack', packName],
+    ['Langue', langLabel],
+    ['Inscrit le', date],
+    ['Inscrits au total', String(m.total)],
+  ];
+  var body = [m.email + ' veut être prévenu(e) du lancement.', ''].concat(
+    rows.slice(1).map(function (r) {
+      return r[0] + ' : ' + r[1];
+    }),
+    ['', '—', 'Liste complète : feuille « FADEKIT — Pilotage », onglet Liste d’attente' + (m.sheetUrl ? ' : ' + m.sheetUrl : '.'), 'Pour ne plus recevoir ces e-mails : propriété du script NOTIFY_WAITLIST = false.'],
+  );
+  var content = kicker_('Liste « Préviens-moi au lancement »') + h1_('Nouvelle inscription — ' + packName) + table_(rows) + note_('Pour ne plus recevoir ces e-mails : propriété du script NOTIFY_WAITLIST = false.', m.sheetUrl ? ['Ouvrir la feuille FADEKIT — Pilotage', m.sheetUrl] : null);
+  return { subject: '[FADEKIT] Nouvelle inscription — ' + packName + ' (' + m.total + ' au total)', body: nb_(body.join('\n')), html: layout_({ lang: 'fr', preheader: m.email + ' · ' + packName, content: content }), replyTo: m.email };
 }
 
-function mailOpen_(kicker, title) {
+/* ----- mise en page des e-mails : tableaux, styles en ligne, 600 px max, aucun script ni CSS externe ----- */
+
+var FONT = 'font-family:Arial,Helvetica,sans-serif;';
+/** Mode sombre (Apple Mail, Outlook, certaines applis) : les styles en ligne restent la base, ceci ne fait qu’ajuster. */
+var DARK_CSS =
+  ':root{color-scheme:light dark;supported-color-schemes:light dark}' +
+  '@media (prefers-color-scheme: dark){' +
+  '.fk-page{background:#0b0c0b!important}.fk-card{background:#171917!important}' +
+  '.fk-text,.fk-text h1,.fk-text h2,.fk-text strong,.fk-text td{color:#f2f2ee!important}' +
+  '.fk-text .fk-muted{color:#a9aba3!important}.fk-quote{background:#222522!important}' +
+  '.fk-note{border-top-color:#2c2f2c!important}.fk-note a{color:#D9FA63!important}' +
+  'a.fk-btn-light{background:#171917!important;color:#f2f2ee!important;border-color:#f2f2ee!important}' +
+  'a.fk-btn-dark,.fk-step{background:#D9FA63!important;color:#101110!important;border-color:#D9FA63!important}}';
+
+function layout_(o) {
+  var site = siteUrl_();
   return (
-    '<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#101110;max-width:560px">' +
-    '<p style="margin:0 0 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#6b6b6b">FADEKIT · ' + esc_(kicker) + '</p>' +
-    '<h1 style="margin:0 0 16px;font-size:20px;line-height:1.3">' + esc_(title) + '</h1>'
+    '<!DOCTYPE html><html lang="' + o.lang + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><title>FADEKIT</title>' +
+    '<style>' + DARK_CSS + '</style></head>' +
+    '<body class="fk-page" style="margin:0;padding:0;background:#f2f2ee;">' +
+    '<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">' + esc_(o.preheader) + '&#8199;&#847;&#8199;&#847;&#8199;&#847;</div>' +
+    '<table class="fk-page" role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#f2f2ee;"><tr><td align="center" style="padding:24px 12px;">' +
+    '<table class="fk-card" role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;background:#ffffff;border-radius:16px;overflow:hidden;">' +
+    // En-tête sombre : le logo reste lisible en mode clair comme en mode sombre.
+    '<tr><td style="background:#101110;padding:18px 28px;">' +
+    '<a href="' + esc_(site + '/') + '" style="text-decoration:none;"><img src="' + esc_(site + '/assets/img/brand/icon-192.png') + '" width="36" height="36" alt="FADEKIT" style="display:inline-block;vertical-align:middle;border:0;border-radius:8px;">' +
+    '<span style="' + FONT + 'display:inline-block;vertical-align:middle;margin-left:10px;color:#f5f4ee;font-size:16px;font-weight:bold;letter-spacing:.12em;">FADEKIT</span></a></td></tr>' +
+    '<tr><td class="fk-text" style="padding:28px 28px 8px;' + FONT + 'font-size:15px;line-height:1.55;color:#101110;">' + o.content + '</td></tr>' +
+    '</table></td></tr></table></body></html>'
   );
+}
+
+/** Typographie française : espace insécable avant : ; ! ? » et après « (textes de l’e-mail, pas les saisies). */
+function nb_(s) {
+  return String(s).replace(/ ([:;!?»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
+}
+
+function kicker_(text) {
+  return '<p class="fk-muted" style="margin:0 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#6b6b6b;">' + esc_(nb_(text)) + '</p>';
+}
+
+function badge_(text, color) {
+  return '<p style="margin:0 0 10px;"><span style="display:inline-block;padding:4px 12px;border-radius:999px;background:' + color + ';color:#101110;font-size:12px;font-weight:bold;">' + esc_(text) + '</span></p>';
+}
+
+function h1_(text) {
+  return '<h1 style="margin:0 0 16px;font-size:22px;line-height:1.3;color:#101110;">' + esc_(nb_(text)) + '</h1>';
+}
+
+function h2_(text) {
+  return '<h2 style="margin:24px 0 12px;font-size:17px;line-height:1.3;color:#101110;">' + esc_(nb_(text)) + '</h2>';
+}
+
+function p_(text) {
+  return '<p style="margin:0 0 16px;">' + esc_(nb_(text)) + '</p>';
 }
 
 function table_(rows) {
   return (
-    '<table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 0 16px">' +
+    '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;margin:0 0 18px;width:100%;">' +
     rows
       .map(function (r) {
-        return '<tr><td style="padding:3px 14px 3px 0;color:#6b6b6b;white-space:nowrap;vertical-align:top">' + esc_(r[0]) + '</td><td style="padding:3px 0;word-break:break-word;overflow-wrap:anywhere">' + esc_(r[1]) + '</td></tr>';
+        return '<tr><td class="fk-muted" style="padding:5px 14px 5px 0;color:#6b6b6b;white-space:nowrap;vertical-align:top;width:1%;">' + esc_(r[0]) + '</td><td style="padding:5px 0;word-break:break-word;overflow-wrap:anywhere;">' + esc_(r[1]) + '</td></tr>';
       })
       .join('') +
     '</table>'
   );
 }
 
-function button_(href, label) {
-  return '<p style="margin:0 0 20px"><a href="' + esc_(href) + '" style="display:inline-block;background:#101110;color:#D9FA63;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px">' + esc_(label) + '</a></p>';
+function quote_(text) {
+  return '<div class="fk-quote" style="background:#f4f4f1;border-left:4px solid #D9FA63;padding:14px 16px;margin:0 0 22px;">' + esc_(text).replace(/\r?\n/g, '<br>') + '</div>';
 }
 
-function mailClose_(note, sheetUrl) {
-  var link = /^https:\/\/docs\.google\.com\//.test(sheetUrl || '') ? ' <a href="' + esc_(sheetUrl) + '" style="color:#101110">Ouvrir la feuille FADEKIT — Pilotage</a>' : '';
-  return '<p style="margin:0;font-size:13px;color:#6b6b6b">' + esc_(note) + link + '</p></div>';
+function steps_(steps) {
+  return (
+    '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 22px;width:100%;">' +
+    steps
+      .map(function (s, i) {
+        return '<tr><td style="vertical-align:top;padding:0 12px 12px 0;width:32px;"><span class="fk-step" style="display:inline-block;width:28px;height:28px;line-height:28px;text-align:center;border-radius:50%;background:#101110;color:#D9FA63;font-weight:bold;font-size:13px;">' + (i + 1) + '</span></td><td style="vertical-align:top;padding:2px 0 12px;"><strong>' + esc_(nb_(s[0])) + '</strong><br><span class="fk-muted" style="color:#55574f;">' + esc_(nb_(s[1])) + '</span></td></tr>';
+      })
+      .join('') +
+    '</table>'
+  );
+}
+
+/** Bouton « à l’épreuve des balles » : VML pour Outlook, lien stylé ailleurs (passe à la ligne sur mobile). */
+function button_(href, label, kind) {
+  var dark = kind !== 'light';
+  var bg = dark ? '#101110' : '#ffffff';
+  var fg = dark ? '#D9FA63' : '#101110';
+  var width = Math.max(140, label.length * 9 + 48);
+  var h = esc_(href);
+  var l = esc_(label);
+  return (
+    '<!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="' + h + '" style="height:44px;v-text-anchor:middle;width:' + width + 'px;" arcsize="50%" strokecolor="#101110" fillcolor="' + bg + '"><w:anchorlock/><center style="color:' + fg + ';font-family:Arial,sans-serif;font-size:15px;font-weight:bold;">' + l + '</center></v:roundrect>&nbsp;<![endif]-->' +
+    '<!--[if !mso]><!--><span style="display:inline-block;margin:0 8px 10px 0;"><a class="' + (dark ? 'fk-btn-dark' : 'fk-btn-light') + '" href="' + h + '" style="display:inline-block;padding:12px 22px;' + FONT + 'font-size:15px;font-weight:bold;line-height:20px;white-space:nowrap;color:' + fg + ';background:' + bg + ';border:1px solid #101110;border-radius:999px;text-decoration:none;">' + l + '</a></span><!--<![endif]-->'
+  );
+}
+
+function buttonRow_(buttons) {
+  return '<div style="margin:0 0 18px;">' + buttons.join('') + '</div>';
+}
+
+function signature_(lines) {
+  return '<p style="margin:8px 0 20px;">' + lines.map(esc_).join('<br>') + '</p>';
+}
+
+function note_(text, link) {
+  var a = link && /^https:\/\//.test(link[1] || '') ? ' <a href="' + esc_(link[1]) + '" style="color:#101110;">' + esc_(link[0]) + '</a>' : '';
+  return '<p class="fk-note fk-muted" style="margin:0 0 24px;padding-top:14px;border-top:1px solid #e6e6e0;font-size:12px;line-height:1.5;color:#6b6b6b;">' + esc_(nb_(text)) + a + '</p>';
 }
 
 function mailto_(email, subject, body) {
   return 'mailto:' + encodeURIComponent(email).replace(/%40/g, '@') + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+}
+
+/** Chiffres du numéro au format international, pour tel: et WhatsApp (0470… belge -> 32470…). */
+function phoneDigits_(phone) {
+  var raw = String(phone || '').trim();
+  if (!raw) return '';
+  var d = raw.replace(/[^\d]/g, '');
+  if (raw.charAt(0) === '+') return d;
+  if (d.indexOf('00') === 0) return d.slice(2);
+  if (d.charAt(0) === '0') return '32' + d.slice(1);
+  return d;
 }
 
 function esc_(s) {
@@ -272,12 +480,30 @@ function dateFr_(d) {
   return Utilities.formatDate(d, TIME_ZONE, "dd/MM/yyyy 'à' HH:mm");
 }
 
+function dateEn_(d) {
+  return Utilities.formatDate(d, TIME_ZONE, "dd/MM/yyyy 'at' HH:mm");
+}
+
 function sheetUrl_(ss) {
   try {
     return ss.getUrl() || '';
   } catch (_e) {
     return '';
   }
+}
+
+function prop_(name) {
+  return String(PropertiesService.getScriptProperties().getProperty(name) || '').trim();
+}
+
+function isOff_(name) {
+  return ['false', 'non', 'no', '0', 'off'].indexOf(prop_(name).toLowerCase()) >= 0;
+}
+
+/** Adresse du site (liens et logo des e-mails). Propriété SITE_URL pour un nom de domaine. */
+function siteUrl_() {
+  var v = prop_('SITE_URL') || DEFAULT_SITE_URL;
+  return /^https:\/\/[^\s"'<>]+$/.test(v) ? v.replace(/\/+$/, '') : DEFAULT_SITE_URL;
 }
 
 /* ============================================================== outils */
@@ -478,6 +704,7 @@ function onOpen() {
     .createMenu('FADEKIT')
     .addItem('Installer / vérifier', 'setup')
     .addItem('M’envoyer un e-mail de test', 'menuTestEmail')
+    .addItem('M’envoyer un exemple d’accusé de réception', 'menuTestAck')
     .addItem('Quota d’e-mails restant aujourd’hui', 'menuQuota')
     .addSeparator()
     .addItem('Effacer les données d’une adresse (RGPD)…', 'menuForget')
@@ -495,7 +722,11 @@ function menuTestEmail() {
   var mail = contactMail_({
     name: 'Test',
     email: owner,
-    topic: TOPICS.question,
+    salon: 'Salon de test',
+    phone: '+32 470 00 00 00',
+    pack: 'PRO',
+    origin: '/packs/',
+    topic: TOPICS.packs,
     message: 'Ceci est un exemple : voici exactement l’e-mail que tu recevras quand un visiteur t’écrira depuis le site.\nRien n’a été ajouté dans la feuille.',
     lang: 'fr',
     date: new Date(),
@@ -504,6 +735,15 @@ function menuTestEmail() {
   mail.subject = '[FADEKIT] TEST — ' + mail.subject.replace('[FADEKIT] ', '');
   sendMail_(owner, mail);
   say_('E-mail de test envoyé à ' + owner + '.\n\nRegarde ta boîte de réception (et le dossier Spam la première fois).');
+}
+
+/** Envoie au propriétaire l’accusé de réception tel qu’un visiteur le reçoit (FR), sans rien écrire dans la feuille. */
+function menuTestAck() {
+  var owner = ownerEmail_();
+  if (!owner) return say_('Propriété OWNER_EMAIL manquante : Paramètres du projet › Propriétés du script.');
+  var mail = ackMail_({ name: 'Test', email: owner, pack: 'PRO', topic: TOPICS.packs, topicEn: TOPICS_EN.packs, lang: 'fr', date: new Date() });
+  MailApp.sendEmail({ to: owner, name: 'FADEKIT', subject: '[TEST] ' + mail.subject, body: mail.body, htmlBody: mail.html });
+  say_('Exemple d’accusé de réception envoyé à ' + owner + '.');
 }
 
 function menuQuota() {

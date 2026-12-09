@@ -39,6 +39,8 @@ Il tourne chez Google, ordinateur éteint, gratuitement.
 4. **Ton adresse** : ⚙️ *Paramètres du projet* › *Propriétés du script* › *Ajouter* :
    `OWNER_EMAIL` = l'adresse qui doit recevoir les messages du site.
    Tu reçois aussi un e-mail à chaque inscription « Préviens-moi ». Pour l'éviter : `NOTIFY_WAITLIST` = `false`.
+   Chaque visiteur qui écrit via *Contact* reçoit un accusé de réception (sans copie de son message). Pour le couper :
+   `SEND_ACK` = `false`. Autres réglages facultatifs (signature, délai de réponse annoncé…) : `emails/README.md`.
 5. **Installation** : dans l'éditeur, choisis la fonction `setup` dans la liste en haut, clique **Exécuter**.
    Google demande l'autorisation : *Examiner les autorisations* › ton compte › *Paramètres avancés* ›
    *Accéder à FADEKIT (non sécurisé)* › *Autoriser*. C'est normal pour un script que tu as créé toi-même.
@@ -49,9 +51,10 @@ Il tourne chez Google, ordinateur éteint, gratuitement.
    - Exécuter en tant que : **Moi**
    - Qui a accès : **Tout le monde**
    - *Déployer*, puis copie l'**URL de l'application Web** (elle finit par `/exec`).
-7. **Vérification** : ouvre cette URL dans ton navigateur. Tu dois voir `{"ok":true,"service":"fadekit-forms","version":2}`.
+7. **Vérification** : ouvre cette URL dans ton navigateur. Tu dois voir `{"ok":true,"service":"fadekit-forms","version":5,"encoding":"ok"}`.
    Dans la feuille, menu **FADEKIT** › *M'envoyer un e-mail de test* : tu reçois un exemple exact de l'e-mail
-   « nouveau message » (rien n'est écrit dans la feuille). Regarde aussi le dossier Spam la première fois.
+   « nouvelle demande » ; *M'envoyer un exemple d'accusé de réception* : celui que reçoit le visiteur
+   (rien n'est écrit dans la feuille). Regarde aussi le dossier Spam la première fois.
 
 > Cette URL n'est pas un secret : elle sera visible dans le code du site (c'est le principe d'un formulaire).
 > Les protections sont dans le script : champ piège anti-robots, limites d'envoi, validation, aucune formule exécutée.
@@ -73,10 +76,11 @@ l'URL écrite dans `site.mjs`, par exemple pour passer à un autre déploiement 
 Après chaque changement du code dans l'éditeur Apps Script : *Déployer* › *Gérer les déploiements* › ✏️ ›
 Version : **Nouvelle version** › *Déployer*. L'URL ne change pas. Sans cette étape, le site continue d'utiliser l'ancienne version.
 
-**Mettre à jour vers une nouvelle version de `Code.js`** (par exemple la version 4 du 2026-12-07) :
+**Mettre à jour vers une nouvelle version de `Code.js`** (par exemple la version 5 du 2026-12-09) :
 1. Dans le terminal du projet : `npm run apps-script:copy` (doit afficher ✓ … accents intact).
 2. Éditeur Apps Script › `Code.gs` › tout sélectionner (Cmd+A) › coller (Cmd+V) › enregistrer.
-3. Recharge la feuille › menu **FADEKIT** › *Installer / vérifier* (répare aussi les accents abîmés par une ancienne copie).
+3. Recharge la feuille › menu **FADEKIT** › *Installer / vérifier* (ajoute les nouvelles colonnes, répare aussi les
+   accents abîmés par une ancienne copie).
 4. *Déployer* › *Gérer les déploiements* › ✏️ › Version : **Nouvelle version** › *Déployer*.
 5. Ouvre l'URL `…/exec` : `version` doit être le nouveau numéro et `encoding` doit valoir `"ok"`.
    `"broken"` = le code a été collé avec des accents abîmés : recommence à l'étape 1.
@@ -90,7 +94,9 @@ Ce qui se règle facilement dans `Code.js` :
 | ne plus être prévenu à chaque inscription | propriété `NOTIFY_WAITLIST` = `false` (sans toucher au code) |
 | changer les limites anti-spam | `LIMITS` (`perEmail`, `global`, `windowSeconds`) |
 | ajouter une colonne | `HEADERS` + la ligne `appendRow([...])` correspondante dans `saveContact_` ou `saveWaitlist_` |
-| changer l'e-mail reçu | `contactMail_` (message de contact) et `waitlistMail_` (inscription) |
+| couper l'accusé de réception aux visiteurs | propriété `SEND_ACK` = `false` |
+| annoncer un délai de réponse, changer la signature | propriétés `REPLY_DELAY`, `SIGNATURE_NAME`, `SIGNATURE_PHONE`, `INSTAGRAM_URL` (voir `emails/README.md`) |
+| changer l'e-mail reçu | `contactMail_` (demande de contact), `ackMail_` (accusé au visiteur) et `waitlistMail_` (inscription) ; puis `npm run emails:preview` pour revoir le rendu dans `emails/apercu.html` |
 
 Après une modification, lance aussi `npm run test:integration` (le test exécute le vrai `Code.js`).
 

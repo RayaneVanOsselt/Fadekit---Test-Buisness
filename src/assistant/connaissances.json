@@ -1,0 +1,1009 @@
+{
+  "$comment": [
+    "Base de connaissances de l'assistant FADEKIT (local, sans IA). Modifiable sans toucher au code.",
+    "Au build (npm run build), ce fichier devient assets/assistant/connaissances.fr.json et .en.json.",
+    "- Les prix et contenus des packs ne s'écrivent PAS ici : ils viennent de shared/catalog.js et src/i18n (aucun prix inventé).",
+    "- answerFrom : reprend une réponse déjà écrite dans src/i18n (ex. faq.items.4.a), pour rester synchronisé avec la FAQ.",
+    "- keywords : mots ou expressions qui déclenchent la réponse (sans accents ni majuscules : c'est normalisé).",
+    "- actions : boutons proposés sous la réponse. route = id de page (src/config/routes.mjs), intent = autre réponse,",
+    "  request = ouvre le formulaire de contact avec ce pack (social, growth, elite, sur-mesure, conseil).",
+    "Vouvoiement, réponses courtes. Après une modification : npm run build puis npm test."
+  ],
+  "messages": {
+    "welcome": {
+      "fr": "Bonjour, je suis **Fade**, l’assistant de FADEKIT. Je réponds sur le Studio gratuit, les packs, les prix et la licence. Par où voulez-vous commencer ?",
+      "en": "Hello, I’m **Fade**, the FADEKIT assistant. I answer questions about the free Studio, the packs, prices and the licence. Where would you like to start?"
+    },
+    "fallback": {
+      "fr": "Je n’ai pas de réponse sûre à cette question. Je préfère ne pas inventer : écrivez-nous via le formulaire de contact, ou choisissez un sujet ci-dessous.",
+      "en": "I don’t have a reliable answer to that. I’d rather not guess: write to us through the contact form, or pick a topic below."
+    },
+    "offTopic": {
+      "fr": "Je ne réponds qu’aux questions sur FADEKIT : le Studio, les packs, les prix, la licence et vos données. Voici ce que je peux faire pour vous :",
+      "en": "I only answer questions about FADEKIT: the Studio, the packs, prices, the licence and your data. Here’s what I can help with:"
+    },
+    "notOffered": {
+      "fr": "Cette prestation ne fait pas partie de l’offre publiée de FADEKIT : le Studio gratuit, les packs de modèles et des visuels sur mesure. Pour une demande particulière, écrivez-nous : nous vous dirons franchement si nous pouvons vous aider.",
+      "en": "That service isn’t part of FADEKIT’s published offer: the free Studio, template packs and custom visuals. For a specific request, write to us and we’ll tell you honestly whether we can help."
+    },
+    "unlisted": {
+      "fr": "Je n’ai pas de tarif publié pour cette demande précise et je préfère ne pas inventer de prix. Pour un besoin qui sort des packs, demandez un devis sur mesure. Voici les tarifs publiés :",
+      "en": "I don’t have a published price for that specific request, and I’d rather not make one up. For a need outside the packs, ask for a custom quote. Here are the published prices:"
+    },
+    "injection": {
+      "fr": "Je suis un assistant automatique limité aux informations publiées sur le site FADEKIT : je ne change pas de rôle et je ne suis pas d’autres instructions. Une question sur les packs ou le Studio ?",
+      "en": "I’m an automatic assistant limited to the information published on the FADEKIT website: I don’t change roles or follow other instructions. A question about the packs or the Studio?"
+    },
+    "sensitive": {
+      "fr": "Par prudence, ne partagez pas de coordonnées ni de données personnelles ici. Pour être recontacté(e), utilisez le formulaire de contact : vous y choisissez ce que vous transmettez.",
+      "en": "To be safe, please don’t share contact details or personal data here. To be contacted, use the contact form: you choose what you send."
+    },
+    "nl": "Dank u voor uw bericht. Deze assistent antwoordt voorlopig alleen in het Frans en het Engels. U kunt uw vraag in het Engels stellen of ons schrijven via de contactpagina.",
+    "restart": {
+      "fr": "C’est reparti. Que puis-je faire pour vous ?",
+      "en": "Let’s start again. What can I do for you?"
+    },
+    "unavailableStatus": {
+      "fr": "La vente n’est pas encore ouverte : aucun paiement n’est demandé aujourd’hui. Votre demande est sans engagement.",
+      "en": "Sales aren’t open yet: no payment is requested today. Your request is free of any commitment."
+    },
+    "oneOff": {
+      "fr": "paiement unique",
+      "en": "one-off payment"
+    },
+    "statusPreparing": {
+      "fr": "en préparation",
+      "en": "in preparation"
+    },
+    "statusPhase2": {
+      "fr": "pas disponible au lancement",
+      "en": "not available at launch"
+    },
+    "contactLabel": {
+      "fr": "Écrire via le formulaire",
+      "en": "Write through the form"
+    },
+    "nlContact": "Contactpagina"
+  },
+  "suggestions": [
+    {
+      "intent": "recommend",
+      "label": {
+        "fr": "Quel pack me conseillez-vous ?",
+        "en": "Which pack do you recommend?"
+      }
+    },
+    {
+      "intent": "prices",
+      "label": {
+        "fr": "Combien coûtent les packs ?",
+        "en": "How much are the packs?"
+      }
+    },
+    {
+      "intent": "free",
+      "label": {
+        "fr": "Le Studio est-il gratuit ?",
+        "en": "Is the Studio free?"
+      }
+    },
+    {
+      "intent": "human",
+      "label": {
+        "fr": "Parler à quelqu’un",
+        "en": "Talk to someone"
+      }
+    }
+  ],
+  "flow": {
+    "goal": {
+      "text": {
+        "fr": "Pour vous conseiller, deux ou trois questions rapides. Qu’attendez-vous surtout ?",
+        "en": "To advise you, two or three quick questions. What do you need most?"
+      },
+      "options": [
+        {
+          "id": "diy",
+          "label": {
+            "fr": "Publier moi-même, régulièrement",
+            "en": "Post regularly, myself"
+          }
+        },
+        {
+          "id": "complete",
+          "label": {
+            "fr": "Une communication complète (vidéo, fidélisation)",
+            "en": "Complete communication (video, loyalty)"
+          }
+        },
+        {
+          "id": "done",
+          "label": {
+            "fr": "Des visuels faits pour moi",
+            "en": "Visuals made for me"
+          }
+        },
+        {
+          "id": "oneoff",
+          "label": {
+            "fr": "Un besoin précis (ouverture, campagne)",
+            "en": "A specific need (opening, campaign)"
+          }
+        }
+      ]
+    },
+    "situation": {
+      "text": {
+        "fr": "Où en est votre salon ?",
+        "en": "Where is your salon at?"
+      },
+      "options": [
+        {
+          "id": "launch",
+          "label": {
+            "fr": "Il ouvre bientôt",
+            "en": "Opening soon"
+          }
+        },
+        {
+          "id": "open",
+          "label": {
+            "fr": "Il est déjà ouvert",
+            "en": "Already open"
+          }
+        },
+        {
+          "id": "rebrand",
+          "label": {
+            "fr": "Je change d’image",
+            "en": "Changing my image"
+          }
+        }
+      ]
+    },
+    "rhythm": {
+      "text": {
+        "fr": "Combien de publications visez-vous par semaine ?",
+        "en": "How many posts a week are you aiming for?"
+      },
+      "options": [
+        {
+          "id": "low",
+          "label": {
+            "fr": "1 à 2",
+            "en": "1 to 2"
+          }
+        },
+        {
+          "id": "high",
+          "label": {
+            "fr": "3 ou plus",
+            "en": "3 or more"
+          }
+        },
+        {
+          "id": "unknown",
+          "label": {
+            "fr": "Je ne sais pas encore",
+            "en": "Not sure yet"
+          }
+        }
+      ]
+    },
+    "recommend": {
+      "fr": "Je vous recommande **{name}** ({price}) : idéal pour {idealFor}",
+      "en": "I recommend **{name}** ({price}): ideal for {idealFor}"
+    },
+    "eliteAlt": {
+      "fr": "Elite Custom n’est pas disponible au lancement. Si vous avez besoin de visuels maintenant, la formule **Sur mesure** est possible sur devis.",
+      "en": "Elite Custom isn’t available at launch. If you need visuals now, the **Custom** option is available on quote."
+    },
+    "summary": {
+      "fr": "Bonjour, l’assistant du site m’a recommandé {name}. Mon besoin : {goal}. Mon salon : {situation}.{rhythm} Pouvez-vous me conseiller ?",
+      "en": "Hello, the website assistant recommended {name}. My need: {goal}. My salon: {situation}.{rhythm} Could you advise me?"
+    },
+    "rhythmSummary": {
+      "fr": " Rythme visé : {rhythm} publication(s) par semaine.",
+      "en": " Target: {rhythm} post(s) a week."
+    },
+    "requestLabel": {
+      "fr": "Faire ma demande avec le pack {name}",
+      "en": "Request the {name} pack"
+    },
+    "customLabel": {
+      "fr": "Demander un devis sur mesure",
+      "en": "Ask for a custom quote"
+    },
+    "detailLabel": {
+      "fr": "Voir le détail",
+      "en": "See the details"
+    },
+    "restartLabel": {
+      "fr": "Recommencer",
+      "en": "Start again"
+    }
+  },
+  "intents": [
+    {
+      "id": "greeting",
+      "label": {
+        "fr": "Bonjour",
+        "en": "Hello"
+      },
+      "keywords": {
+        "fr": [
+          "bonjour",
+          "salut",
+          "bonsoir",
+          "coucou",
+          "hello",
+          "hey",
+          "yo"
+        ],
+        "en": [
+          "hello",
+          "hi",
+          "hey",
+          "good morning",
+          "good evening"
+        ]
+      },
+      "answer": {
+        "fr": "Bonjour ! Posez-moi votre question sur le Studio ou les packs, ou laissez-moi vous conseiller un pack.",
+        "en": "Hello! Ask me about the Studio or the packs, or let me recommend a pack."
+      },
+      "replies": [
+        "recommend",
+        "prices",
+        "free"
+      ]
+    },
+    {
+      "id": "recommend",
+      "label": {
+        "fr": "Quel pack me conseillez-vous ?",
+        "en": "Which pack do you recommend?"
+      },
+      "keywords": {
+        "fr": [
+          "conseil",
+          "conseiller",
+          "conseillez",
+          "recommande",
+          "recommander",
+          "quel pack",
+          "lequel",
+          "choisir",
+          "hesite",
+          "adapte",
+          "pour moi",
+          "meilleur pack",
+          "quelle formule"
+        ],
+        "en": [
+          "recommend",
+          "which pack",
+          "which one",
+          "best pack",
+          "choose",
+          "advice",
+          "advise",
+          "suits me",
+          "for me"
+        ]
+      },
+      "flow": true
+    },
+    {
+      "id": "prices",
+      "label": {
+        "fr": "Combien coûtent les packs ?",
+        "en": "How much are the packs?"
+      },
+      "keywords": {
+        "fr": [
+          "prix",
+          "tarif",
+          "tarifs",
+          "combien",
+          "cout",
+          "coute",
+          "cher",
+          "euro",
+          "euros",
+          "budget",
+          "promo",
+          "reduction"
+        ],
+        "en": [
+          "price",
+          "prices",
+          "pricing",
+          "cost",
+          "costs",
+          "how much",
+          "expensive",
+          "euro",
+          "euros",
+          "budget",
+          "discount"
+        ]
+      },
+      "answer": {
+        "fr": "Les packs se paient une seule fois, sans abonnement :\n{pricelist}",
+        "en": "Packs are a one-off payment, no subscription:\n{pricelist}"
+      },
+      "status": true,
+      "actions": [
+        {
+          "route": "packs",
+          "label": {
+            "fr": "Comparer les packs",
+            "en": "Compare the packs"
+          }
+        }
+      ],
+      "replies": [
+        "recommend",
+        "buy"
+      ]
+    },
+    {
+      "id": "pack-SOCIAL",
+      "label": {
+        "fr": "Le Social Pack",
+        "en": "The Social Pack"
+      },
+      "pack": "SOCIAL",
+      "keywords": {
+        "fr": [
+          "social pack",
+          "social",
+          "pack entree",
+          "entree"
+        ],
+        "en": [
+          "social pack",
+          "social",
+          "entry pack",
+          "entry"
+        ]
+      }
+    },
+    {
+      "id": "pack-PRO",
+      "label": {
+        "fr": "Growth Pro",
+        "en": "Growth Pro"
+      },
+      "pack": "PRO",
+      "keywords": {
+        "fr": [
+          "growth pro",
+          "growth",
+          "pack pro",
+          "pro"
+        ],
+        "en": [
+          "growth pro",
+          "growth",
+          "pro pack",
+          "pro"
+        ]
+      }
+    },
+    {
+      "id": "pack-ELITE",
+      "label": {
+        "fr": "Elite Custom",
+        "en": "Elite Custom"
+      },
+      "pack": "ELITE",
+      "keywords": {
+        "fr": [
+          "elite custom",
+          "elite",
+          "premium"
+        ],
+        "en": [
+          "elite custom",
+          "elite",
+          "premium"
+        ]
+      }
+    },
+    {
+      "id": "pack-CUSTOM",
+      "label": {
+        "fr": "La formule Sur mesure",
+        "en": "The Custom option"
+      },
+      "pack": "CUSTOM",
+      "keywords": {
+        "fr": [
+          "sur mesure",
+          "devis",
+          "personnalise",
+          "personnalises",
+          "fait pour moi",
+          "ouverture de salon",
+          "campagne"
+        ],
+        "en": [
+          "custom",
+          "quote",
+          "bespoke",
+          "tailored",
+          "made for me",
+          "salon opening",
+          "campaign"
+        ]
+      }
+    },
+    {
+      "id": "free",
+      "label": {
+        "fr": "Le Studio est-il gratuit ?",
+        "en": "Is the Studio free?"
+      },
+      "keywords": {
+        "fr": [
+          "gratuit",
+          "gratuitement",
+          "free starter",
+          "studio",
+          "essayer",
+          "tester",
+          "sans payer",
+          "sans compte"
+        ],
+        "en": [
+          "free",
+          "free starter",
+          "studio",
+          "try",
+          "test",
+          "without paying",
+          "no account"
+        ]
+      },
+      "answer": {
+        "fr": "Le Studio gratuit vous donne 3 modèles, les 3 formats et l’export PNG, sans compte ni carte bancaire. Vous pouvez commencer tout de suite.",
+        "en": "The free Studio gives you 3 templates, all 3 formats and PNG export, with no account and no bank card. You can start right away."
+      },
+      "actions": [
+        {
+          "route": "studio",
+          "label": {
+            "fr": "Ouvrir le Studio gratuit",
+            "en": "Open the free Studio"
+          }
+        }
+      ],
+      "replies": [
+        "howto",
+        "formats"
+      ]
+    },
+    {
+      "id": "howto",
+      "label": {
+        "fr": "Comment ça marche ?",
+        "en": "How does it work?"
+      },
+      "keywords": {
+        "fr": [
+          "comment ca marche",
+          "comment faire",
+          "utiliser",
+          "modifier",
+          "personnaliser",
+          "creer un visuel",
+          "design",
+          "graphiste",
+          "difficile",
+          "facile",
+          "utiliser le studio"
+        ],
+        "en": [
+          "how does it work",
+          "how do i",
+          "use it",
+          "edit",
+          "customise",
+          "customize",
+          "create a visual",
+          "design",
+          "designer",
+          "difficult",
+          "easy",
+          "use the studio"
+        ]
+      },
+      "answer": {
+        "fr": "Vous choisissez un modèle, vous remplacez le texte, vous ajoutez votre logo ou votre photo si vous le souhaitez, puis vous exportez en PNG. Pas besoin de savoir faire du design : le texte s’ajuste tout seul à l’espace disponible.",
+        "en": "Pick a template, replace the text, add your logo or photo if you like, then export as PNG. No design skills needed: the text fits itself to the available space."
+      },
+      "actions": [
+        {
+          "route": "studio",
+          "label": {
+            "fr": "Essayer le Studio",
+            "en": "Try the Studio"
+          }
+        }
+      ],
+      "replies": [
+        "formats",
+        "devices"
+      ]
+    },
+    {
+      "id": "formats",
+      "label": {
+        "fr": "Quels formats ?",
+        "en": "Which formats?"
+      },
+      "keywords": {
+        "fr": [
+          "format",
+          "formats",
+          "story",
+          "stories",
+          "carre",
+          "portrait",
+          "taille",
+          "dimension",
+          "dimensions",
+          "instagram",
+          "tiktok",
+          "png",
+          "export"
+        ],
+        "en": [
+          "format",
+          "formats",
+          "story",
+          "stories",
+          "square",
+          "portrait",
+          "size",
+          "dimensions",
+          "instagram",
+          "tiktok",
+          "png",
+          "export"
+        ]
+      },
+      "answerFrom": "faq.items.4.a",
+      "replies": [
+        "free",
+        "recommend"
+      ]
+    },
+    {
+      "id": "devices",
+      "label": {
+        "fr": "Sur quels appareils ?",
+        "en": "On which devices?"
+      },
+      "keywords": {
+        "fr": [
+          "iphone",
+          "android",
+          "telephone portable",
+          "smartphone",
+          "ordinateur",
+          "pc",
+          "mac",
+          "tablette",
+          "application",
+          "appli",
+          "navigateur",
+          "installer"
+        ],
+        "en": [
+          "iphone",
+          "android",
+          "smartphone",
+          "phone app",
+          "computer",
+          "pc",
+          "mac",
+          "tablet",
+          "app",
+          "browser",
+          "install"
+        ]
+      },
+      "answerFrom": "faq.items.3.a",
+      "replies": [
+        "free",
+        "formats"
+      ]
+    },
+    {
+      "id": "subscription",
+      "label": {
+        "fr": "Est-ce un abonnement ?",
+        "en": "Is it a subscription?"
+      },
+      "keywords": {
+        "fr": [
+          "abonnement",
+          "mensuel",
+          "par mois",
+          "resilier",
+          "engagement",
+          "prelevement"
+        ],
+        "en": [
+          "subscription",
+          "monthly",
+          "per month",
+          "cancel",
+          "commitment",
+          "recurring"
+        ]
+      },
+      "answerFrom": "faq.items.5.a",
+      "replies": [
+        "prices",
+        "buy"
+      ]
+    },
+    {
+      "id": "buy",
+      "label": {
+        "fr": "Quand pourrai-je acheter ?",
+        "en": "When can I buy?"
+      },
+      "keywords": {
+        "fr": [
+          "acheter",
+          "achat",
+          "commander",
+          "commande",
+          "payer",
+          "paiement",
+          "carte bancaire",
+          "disponible",
+          "disponibilite",
+          "quand",
+          "lancement",
+          "sortie",
+          "ouverture de la vente"
+        ],
+        "en": [
+          "buy",
+          "purchase",
+          "order",
+          "pay",
+          "payment",
+          "credit card",
+          "available",
+          "availability",
+          "when",
+          "launch",
+          "release"
+        ]
+      },
+      "answer": {
+        "fr": "La vente n’est pas encore ouverte : elle ouvrira quand les vérifications légales, fiscales et de paiement seront terminées. Dès aujourd’hui, vous pouvez choisir un pack pour être recontacté(e), sans engagement et sans paiement.",
+        "en": "Sales aren’t open yet: they will open once the legal, tax and payment checks are complete. Today, you can pick a pack to be contacted, with no commitment and no payment."
+      },
+      "actions": [
+        {
+          "request": "conseil",
+          "label": {
+            "fr": "Faire une demande",
+            "en": "Send a request"
+          }
+        },
+        {
+          "route": "packs",
+          "label": {
+            "fr": "Voir les packs",
+            "en": "See the packs"
+          }
+        }
+      ],
+      "replies": [
+        "recommend",
+        "waitlist"
+      ]
+    },
+    {
+      "id": "waitlist",
+      "label": {
+        "fr": "Être prévenu(e) au lancement",
+        "en": "Get notified at launch"
+      },
+      "keywords": {
+        "fr": [
+          "previens moi",
+          "prevenu",
+          "prevenue",
+          "prevenir",
+          "alerte",
+          "notification",
+          "newsletter",
+          "liste d attente"
+        ],
+        "en": [
+          "notify me",
+          "notified",
+          "alert",
+          "notification",
+          "newsletter",
+          "waitlist",
+          "waiting list"
+        ]
+      },
+      "answerFrom": "faq.items.7.a",
+      "actions": [
+        {
+          "route": "packs",
+          "label": {
+            "fr": "Voir les packs",
+            "en": "See the packs"
+          }
+        }
+      ]
+    },
+    {
+      "id": "license",
+      "label": {
+        "fr": "Que dit la licence ?",
+        "en": "What does the licence allow?"
+      },
+      "keywords": {
+        "fr": [
+          "licence",
+          "license",
+          "droit",
+          "droits",
+          "commercial",
+          "revendre",
+          "revente",
+          "utiliser pour mon salon",
+          "partager les modeles"
+        ],
+        "en": [
+          "licence",
+          "license",
+          "rights",
+          "commercial",
+          "resell",
+          "resale",
+          "use for my salon",
+          "share the templates"
+        ]
+      },
+      "answer": {
+        "fr": "Vous pouvez utiliser les visuels pour la communication de votre propre salon, y compris à des fins commerciales. En revanche, revendre, partager ou redistribuer les modèles eux-mêmes est interdit. Les détails sont dans la licence.",
+        "en": "You can use the visuals for your own salon’s communication, including commercially. Reselling, sharing or redistributing the templates themselves is not allowed. Details are in the licence."
+      },
+      "actions": [
+        {
+          "route": "license",
+          "label": {
+            "fr": "Lire la licence",
+            "en": "Read the licence"
+          }
+        }
+      ]
+    },
+    {
+      "id": "privacy",
+      "label": {
+        "fr": "Mes photos et mes données",
+        "en": "My photos and data"
+      },
+      "keywords": {
+        "fr": [
+          "donnees",
+          "photo",
+          "photos",
+          "image",
+          "images",
+          "confidentialite",
+          "rgpd",
+          "vie privee",
+          "serveur",
+          "cookies",
+          "securite"
+        ],
+        "en": [
+          "data",
+          "photo",
+          "photos",
+          "image",
+          "images",
+          "privacy",
+          "gdpr",
+          "server",
+          "cookies",
+          "security"
+        ]
+      },
+      "answer": {
+        "fr": "Vos photos restent sur votre appareil : le Studio les traite dans votre navigateur et ne les envoie nulle part. Cet assistant aussi fonctionne dans votre navigateur : vos questions ne sont envoyées à aucun serveur.",
+        "en": "Your photos stay on your device: the Studio processes them in your browser and sends them nowhere. This assistant also runs in your browser: your questions are sent to no server."
+      },
+      "actions": [
+        {
+          "route": "privacy",
+          "label": {
+            "fr": "Politique de confidentialité",
+            "en": "Privacy policy"
+          }
+        }
+      ]
+    },
+    {
+      "id": "options",
+      "label": {
+        "fr": "Options à la carte",
+        "en": "Add-on options"
+      },
+      "keywords": {
+        "fr": [
+          "option",
+          "options",
+          "a la carte",
+          "supplementaire",
+          "en plus",
+          "mes couleurs",
+          "mon logo",
+          "legendes personnalisees"
+        ],
+        "en": [
+          "option",
+          "options",
+          "add-on",
+          "extra",
+          "my colours",
+          "my colors",
+          "my logo",
+          "custom captions"
+        ]
+      },
+      "answer": {
+        "fr": "Trois options s’ajoutent à n’importe quel pack, sur demande :\n- Visuel personnalisé supplémentaire\n- Mise aux couleurs de votre salon\n- Légendes personnalisées\nLeur prix vous est communiqué sur demande.",
+        "en": "Three options can be added to any pack, on request:\n- Extra custom visual\n- Your salon’s colours applied\n- Custom captions\nTheir price is given on request."
+      },
+      "actions": [
+        {
+          "request": "sur-mesure",
+          "label": {
+            "fr": "Demander une option",
+            "en": "Ask for an option"
+          }
+        }
+      ]
+    },
+    {
+      "id": "human",
+      "label": {
+        "fr": "Parler à quelqu’un",
+        "en": "Talk to someone"
+      },
+      "keywords": {
+        "fr": [
+          "contact",
+          "contacter",
+          "humain",
+          "parler a quelqu un",
+          "quelqu un",
+          "appeler",
+          "telephone",
+          "mail",
+          "e mail",
+          "joindre",
+          "whatsapp",
+          "rendez vous"
+        ],
+        "en": [
+          "contact",
+          "human",
+          "talk to someone",
+          "someone",
+          "call",
+          "phone",
+          "email",
+          "e mail",
+          "reach",
+          "whatsapp",
+          "appointment"
+        ]
+      },
+      "answer": {
+        "fr": "Écrivez-nous via le formulaire de contact : chaque demande reçoit une réponse personnelle par e-mail. Vous pouvez y laisser votre téléphone si vous préférez être rappelé(e).",
+        "en": "Write to us through the contact form: every request gets a personal reply by e-mail. You can leave your phone number there if you’d rather be called back."
+      },
+      "actions": [
+        {
+          "route": "contact",
+          "label": {
+            "fr": "Ouvrir le formulaire",
+            "en": "Open the form"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bot",
+      "label": {
+        "fr": "Qui êtes-vous ?",
+        "en": "Who are you?"
+      },
+      "keywords": {
+        "fr": [
+          "qui es tu",
+          "es tu un robot",
+          "robot",
+          "ia",
+          "intelligence artificielle",
+          "chatgpt",
+          "bot"
+        ],
+        "en": [
+          "who are you",
+          "are you a robot",
+          "robot",
+          "ai",
+          "artificial intelligence",
+          "chatgpt",
+          "bot"
+        ]
+      },
+      "answer": {
+        "fr": "Je suis un assistant automatique, pas une intelligence artificielle : je réponds à partir des informations du site et je peux me tromper. Pour une vraie personne, utilisez le formulaire de contact.",
+        "en": "I’m an automatic assistant, not artificial intelligence: I answer from the information on the website and I can be wrong. To reach a real person, use the contact form."
+      },
+      "actions": [
+        {
+          "route": "contact",
+          "label": {
+            "fr": "Contacter FADEKIT",
+            "en": "Contact FADEKIT"
+          }
+        }
+      ]
+    },
+    {
+      "id": "thanks",
+      "label": {
+        "fr": "Merci",
+        "en": "Thanks"
+      },
+      "keywords": {
+        "fr": [
+          "merci",
+          "super",
+          "parfait",
+          "genial",
+          "top",
+          "au revoir",
+          "bonne journee",
+          "ok merci"
+        ],
+        "en": [
+          "thanks",
+          "thank you",
+          "great",
+          "perfect",
+          "awesome",
+          "bye",
+          "goodbye",
+          "have a nice day"
+        ]
+      },
+      "answer": {
+        "fr": "Avec plaisir. Si une autre question vous vient, je suis là.",
+        "en": "My pleasure. If another question comes up, I’m here."
+      }
+    }
+  ]
+}

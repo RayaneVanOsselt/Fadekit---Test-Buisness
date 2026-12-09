@@ -3,34 +3,34 @@
 
 export default {
   fr: {
-    title: 'Publier régulièrement sans y passer tes soirées',
+    title: 'Publier régulièrement sans y passer vos soirées',
     subtitle: 'Mini-guide FADEKIT pour barbiers · 5 visuels essentiels et une routine simple',
-    intro: 'Tu n’as pas besoin de publier tous les jours. Tu as besoin de publier les bonnes informations, au bon moment, avec une image propre et reconnaissable. Ce mini-guide te donne cinq visuels utiles et une routine de 20 minutes par semaine.',
+    intro: 'Vous n’avez pas besoin de publier tous les jours. Vous avez besoin de publier les bonnes informations, au bon moment, avec une image propre et reconnaissable. Ce mini-guide vous donne cinq visuels utiles et une routine de 20 minutes par semaine.',
     sections: [
       {
         h: '1. Les créneaux libres',
-        p: 'Le visuel le plus utile pour ton agenda. Publie-le en story le matin d’une journée qui a des trous, avec des heures précises plutôt que « des places dispo ».',
-        list: ['Indique le jour et 3 à 6 heures maximum.', 'Termine par une seule action : « Réserve en DM » ou « Lien en bio ».', 'Retire la story ou publie une mise à jour quand c’est complet.'],
+        p: 'Le visuel le plus utile pour votre agenda. Publiez-le en story le matin d’une journée qui a des trous, avec des heures précises plutôt que « des places dispo ».',
+        list: ['Indiquez le jour et 3 à 6 heures maximum.', 'Terminez par une seule action : « Réserve en DM » ou « Lien en bio ».', 'Retirez la story ou publiez une mise à jour quand c’est complet.'],
       },
       {
         h: '2. La carte des tarifs',
-        p: 'Les clients veulent connaître le prix avant d’écrire. Une carte claire évite les messages inutiles et montre ton sérieux.',
-        list: ['Garde les mêmes libellés qu’en salon.', 'Épingle-la en publication ou dans tes stories à la une.', 'Mets-la à jour dès qu’un prix change, avec la date d’application.'],
+        p: 'Les clients veulent connaître le prix avant d’écrire. Une carte claire évite les messages inutiles et montre votre sérieux.',
+        list: ['Gardez les mêmes libellés qu’en salon.', 'Épinglez-la en publication ou dans vos stories à la une.', 'Mettez-la à jour dès qu’un prix change, avec la date d’application.'],
       },
       {
         h: '3. La nouvelle coupe',
-        p: 'Montre ton travail. Une seule belle photo vaut mieux que dix photos moyennes.',
-        list: ['Lumière naturelle de face, fond simple, cadrage serré.', 'Demande toujours l’accord du client avant de publier sa photo.', 'Ajoute le nom de la coupe : les gens l’utilisent pour réserver.'],
+        p: 'Montrez votre travail. Une seule belle photo vaut mieux que dix photos moyennes.',
+        list: ['Lumière naturelle de face, fond simple, cadrage serré.', 'Demandez toujours l’accord du client avant de publier sa photo.', 'Ajoutez le nom de la coupe : les gens l’utilisent pour réserver.'],
       },
       {
         h: '4. La dernière minute',
         p: 'Une annulation ? Une place qui se libère ? Une story rapide peut la remplir.',
-        list: ['Publie dès que la place se libère, avec l’heure exacte.', 'Précise ce qui est possible sur ce créneau (coupe, barbe…).', 'Réponds vite : le premier message est souvent le bon.'],
+        list: ['Publiez dès que la place se libère, avec l’heure exacte.', 'Précisez ce qui est possible sur ce créneau (coupe, barbe…).', 'Répondez vite : le premier message est souvent le bon.'],
       },
       {
         h: '5. Horaires et fermetures',
-        p: 'Jours fériés, congés, horaires d’été : préviens à l’avance pour éviter les déplacements inutiles.',
-        list: ['Annonce une fermeture une à deux semaines avant.', 'Indique toujours la date et l’heure de réouverture.', 'Rappelle l’information la veille en story.'],
+        p: 'Jours fériés, congés, horaires d’été : prévenez à l’avance pour éviter les déplacements inutiles.',
+        list: ['Annoncez une fermeture une à deux semaines avant.', 'Indiquez toujours la date et l’heure de réouverture.', 'Rappelez l’information la veille en story.'],
       },
     ],
     routineTitle: 'Une routine de 20 minutes par semaine',
@@ -38,13 +38,13 @@ export default {
       ['Lundi', 'Story « Dispos de la semaine » ou « Créneaux libres ».'],
       ['Mercredi', 'Publication : une coupe réalisée (avec accord du client).'],
       ['Vendredi', 'Story « Dernière minute » si un créneau se libère.'],
-      ['Chaque mois', 'Vérifie ta carte des tarifs et tes horaires épinglés.'],
+      ['Chaque mois', 'Vérifiez votre carte des tarifs et vos horaires épinglés.'],
     ],
     checklistTitle: 'Avant de publier',
-    checklist: ['Le texte se lit en deux secondes sur un téléphone.', 'Il n’y a qu’une seule action demandée.', 'Les infos (prix, heures, dates) sont exactes et à jour.', 'Tu as l’accord des personnes visibles sur la photo.', 'En story, rien d’important n’est caché en haut ou en bas de l’écran.'],
+    checklist: ['Le texte se lit en deux secondes sur un téléphone.', 'Il n’y a qu’une seule action demandée.', 'Les infos (prix, heures, dates) sont exactes et à jour.', 'Vous avez l’accord des personnes visibles sur la photo.', 'En story, rien d’important n’est caché en haut ou en bas de l’écran.'],
     legalTitle: 'Bon à savoir',
-    legal: ['Avis clients : publie uniquement de vrais avis, recopiés tels quels, avec l’accord de leur auteur.', 'Concours : rédige un règlement et précise que le concours n’est pas organisé par Instagram ou Meta.', 'Promotions : un prix barré doit correspondre à un prix réellement pratiqué auparavant.'],
-    outro: 'Crée ces visuels gratuitement dans le Studio FADEKIT : tu choisis un modèle, tu changes le texte et les couleurs, tu exportes en PNG.',
+    legal: ['Avis clients : publiez uniquement de vrais avis, recopiés tels quels, avec l’accord de leur auteur.', 'Concours : rédigez un règlement et précisez que le concours n’est pas organisé par Instagram ou Meta.', 'Promotions : un prix barré doit correspondre à un prix réellement pratiqué auparavant.'],
+    outro: 'Créez ces visuels gratuitement dans le Studio FADEKIT : vous choisissez un modèle, vous changez le texte et les couleurs, vous exportez en PNG.',
     footer: 'FADEKIT · Mini-guide gratuit · Les noms et exemples utilisés sont fictifs.',
   },
   en: {

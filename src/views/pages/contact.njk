@@ -11,17 +11,37 @@
     <p class="lead">{{ c.lead }}</p>
   </div>
 </section>
-<section class="section">
+<section class="section" id="demande">
   <div class="container contact-grid">
-    <form class="form-grid card" data-api-form="contact" novalidate>
+    <form class="form-grid card" data-api-form="contact" data-thanks="{{ url('thanks') }}" novalidate>
       <div data-form-offline hidden>{{ ui.notice(c.offline, 'info', 'info') }}</div>
       <div class="field">
-        <label class="field__label" for="ct-name">{{ c.name }}</label>
-        <input class="input" id="ct-name" name="name" type="text" autocomplete="given-name" required maxlength="80" data-error="{{ c.errors.name }}" />
+        <label class="field__label" for="ct-pack">{{ c.pack }}</label>
+        <select class="select" id="ct-pack" name="pack">
+          {%- for k, v in c.packs %}
+          <option value="{{ k }}">{{ v }}{% if products[k] %} — {{ products[k].priceDisplay }}{% endif %}</option>
+          {%- endfor %}
+        </select>
       </div>
-      <div class="field">
-        <label class="field__label" for="ct-email">{{ c.email }}</label>
-        <input class="input" id="ct-email" name="email" type="email" inputmode="email" autocomplete="email" required maxlength="254" data-error="{{ c.errors.email }}" />
+      <div class="form-row">
+        <div class="field">
+          <label class="field__label" for="ct-name">{{ c.name }}</label>
+          <input class="input" id="ct-name" name="name" type="text" autocomplete="given-name" required maxlength="80" data-error="{{ c.errors.name }}" />
+        </div>
+        <div class="field">
+          <label class="field__label" for="ct-email">{{ c.email }}</label>
+          <input class="input" id="ct-email" name="email" type="email" inputmode="email" autocomplete="email" required maxlength="254" data-error="{{ c.errors.email }}" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label class="field__label" for="ct-salon">{{ c.salon }} <span class="field__opt">({{ t.common.optional }})</span></label>
+          <input class="input" id="ct-salon" name="salon" type="text" autocomplete="organization" maxlength="80" />
+        </div>
+        <div class="field">
+          <label class="field__label" for="ct-phone">{{ c.phone }} <span class="field__opt">({{ t.common.optional }})</span></label>
+          <input class="input" id="ct-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" pattern="[+]?[0-9 ().\-]{6,24}" data-error="{{ c.errors.phone }}" />
+        </div>
       </div>
       <div class="field">
         <label class="field__label" for="ct-topic">{{ c.topic }}</label>
@@ -33,11 +53,14 @@
         <label class="field__label" for="ct-msg">{{ c.message }}</label>
         <textarea class="textarea" id="ct-msg" name="message" required minlength="10" maxlength="3000" data-error="{{ c.errors.message }}"></textarea>
       </div>
-      <label class="check"><input type="checkbox" name="consent" required data-error="{{ c.errors.consent }}" /><span>{{ c.consent }} <a href="{{ url('privacy') }}">{{ t.legalNav.privacy }}</a></span></label>
+      <label class="check"><input type="checkbox" name="consent" required data-error="{{ c.errors.consent }}" /><span>{{ c.consent | privacyLink(url('privacy')) }}</span></label>
       <input class="hp-field" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
       <div class="notice notice--error" role="alert" data-form-error hidden></div>
+      {%- if site.contactEmail %}
+      <p class="small muted" data-form-fallback hidden>{{ c.fallback }} <a class="link" href="mailto:{{ site.contactEmail }}">{{ site.contactEmail }}</a></p>
+      {%- endif %}
       <div data-form-sent hidden>{{ ui.notice(c.sent, 'success', 'check') }}</div>
-      <p>{{ ui.button(c.submit, '', '', 'arrow-right', 'submit') }}</p>
+      <p>{{ ui.button(c.submit, '', '', 'arrow-right', 'submit', 'data-sending="' + c.sending + '"') }}</p>
     </form>
     <aside class="stack">
       <h2 class="h3-size">{{ c.asideTitle }}</h2>

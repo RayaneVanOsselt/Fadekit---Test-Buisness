@@ -2,6 +2,9 @@
 {%- import "partials/macros.njk" as ui -%}
 
 {% block scripts %}
+    {%- if site.intro %}
+    <script type="module" src="{{ asset('js/intro.js') }}"></script>
+    {%- endif %}
     <script type="module" src="{{ asset('js/hero-demo.js') }}"></script>
 {% endblock %}
 
@@ -182,20 +185,31 @@
       </div>
       <p class="lead" data-reveal>{{ t.home.pricing.lead }}</p>
     </div>
-    <div class="pricing">
-      {{ ui.plan(products.FREE, t, url, false, asset('downloads/fadekit-mini-guide-' + lang + '.pdf', false)) }}
-      {{ ui.plan(products.SOCIAL, t, url, true) }}
-      {{ ui.plan(products.PRO, t, url) }}
-    </div>
-    <div class="card elite-strip" data-reveal>
-      <div class="stack">
-        <div class="cluster"><h3 class="plan__name">{{ t.products.ELITE.name }}</h3><span class="badge badge--outline">{{ t.products.ELITE.badge }}</span></div>
-        <p class="muted small">{{ t.products.ELITE.tagline }} {{ t.products.ELITE.note }}</p>
-      </div>
-    </div>
+    {{ ui.offer(products, t, url, asset('downloads/fadekit-mini-guide-' + lang + '.pdf', false)) }}
+    <p class="offer-more"><a class="link" href="{{ url('packs') }}#comparer">{{ t.offer.compareToggle }} →</a></p>
     <p class="tiny muted">{{ t.common.vatNote }}</p>
   </div>
 </section>
+
+{#- ===== Testimonials: rendered only when real, consented ones exist (src/config/testimonials.mjs) ===== -#}
+{%- if testimonials.length %}
+<section class="section section--line" aria-labelledby="testimonials-title">
+  <div class="container">
+    <div class="section-head stack">
+      {{ ui.eyebrow(t.home.testimonials.eyebrow) }}
+      <h2 id="testimonials-title" data-reveal>{{ t.home.testimonials.title }}</h2>
+    </div>
+    <div class="testimonials">
+      {%- for x in testimonials %}
+      <figure class="testimonial card" data-reveal>
+        <blockquote><p>{{ x.quote[lang] }}</p></blockquote>
+        <figcaption><strong>{{ x.author }}</strong>{% if x.salon %} · {{ x.salon }}{% endif %}{% if x.city %}, {{ x.city }}{% endif %}</figcaption>
+      </figure>
+      {%- endfor %}
+    </div>
+  </div>
+</section>
+{%- endif %}
 
 {#- ===== FAQ ===== -#}
 <section class="section section--line" aria-labelledby="faq-title">

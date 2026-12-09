@@ -1,0 +1,429 @@
+/* FADEKIT assistant panel — loaded on the first opening only (launcher.js). Desktop: floating panel;
+   phones: bottom sheet. Dark translucent surface, lime accents, same tokens as the site. */
+
+.fk-assistant-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 84;
+  background: rgb(0 0 0 / 0.5);
+  opacity: 0;
+  transition: opacity 240ms;
+}
+
+.fk-assistant-backdrop.is-open {
+  opacity: 1;
+}
+
+.fk-assistant {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 85;
+  display: flex;
+  flex-direction: column;
+  width: min(400px, calc(100vw - 32px));
+  height: min(620px, calc(100dvh - 32px));
+  border: 1px solid rgb(255 255 255 / 0.09);
+  border-radius: 22px;
+  background: rgb(18 19 18 / 0.94);
+  color: var(--c-text);
+  box-shadow: 0 30px 90px -20px rgb(0 0 0 / 0.95), 0 0 0 1px rgb(217 250 99 / 0.06);
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(14px) scale(0.98);
+  transform-origin: bottom right;
+  transition:
+    opacity 220ms var(--ease-out),
+    transform 260ms var(--ease-out);
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  .fk-assistant {
+    background: rgb(18 19 18 / 0.8);
+    backdrop-filter: blur(22px) saturate(1.2);
+  }
+}
+
+.fk-assistant.is-open {
+  opacity: 1;
+  transform: none;
+}
+
+.fk-assistant:focus {
+  outline: none;
+}
+
+/* Desktop: no dimmed page behind the panel */
+@media (min-width: 640px) {
+  .fk-assistant-backdrop {
+    display: none;
+  }
+}
+
+/* Phones: bottom sheet */
+@media (max-width: 639.98px) {
+  .fk-assistant {
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: min(86dvh, 680px);
+    border-radius: 22px 22px 0 0;
+    border-bottom: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    transform: translateY(100%);
+  }
+
+  .fk-assistant.is-open {
+    transform: none;
+  }
+
+  .fk-assistant::before {
+    content: '';
+    display: block;
+    width: 40px;
+    height: 4px;
+    margin: 8px auto 0;
+    border-radius: 4px;
+    background: rgb(255 255 255 / 0.18);
+  }
+
+  .fk-assistant-open,
+  .fk-assistant-open body {
+    overflow: hidden;
+  }
+}
+
+/* ---- header ---- */
+.fk-assistant__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 12px 14px 18px;
+  border-bottom: 1px solid rgb(255 255 255 / 0.07);
+}
+
+.fk-assistant__avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--c-accent);
+  color: var(--c-accent-ink);
+  font: 700 18px / 1 var(--font-display);
+}
+
+.fk-assistant__who {
+  flex: 1;
+  min-width: 0;
+}
+
+.fk-assistant__name {
+  margin: 0;
+  font: 700 var(--fs-base) / 1.2 var(--font-display);
+}
+
+.fk-assistant__tag {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: var(--r-pill);
+  color: var(--c-muted);
+  font: 500 var(--fs-2xs) / 1.4 var(--font-body);
+  vertical-align: 2px;
+  white-space: nowrap;
+}
+
+.fk-assistant__role {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0 0;
+  color: var(--c-muted);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fk-assistant__dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--c-accent);
+}
+
+.fk-assistant__icon-btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--c-muted);
+  cursor: pointer;
+}
+
+.fk-assistant__icon-btn:hover {
+  background: rgb(255 255 255 / 0.06);
+  color: var(--c-text);
+}
+
+.fk-ico {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---- conversation ---- */
+.fk-assistant__body {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 18px 16px 8px;
+  scroll-behavior: smooth;
+}
+
+.fk-assistant__log {
+  display: grid;
+  gap: 14px;
+}
+
+.fk-msg {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+.fk-msg--me {
+  justify-items: end;
+}
+
+.fk-msg__bubble {
+  max-width: 88%;
+  padding: 11px 14px;
+  border-radius: 16px 16px 16px 4px;
+  background: rgb(255 255 255 / 0.06);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  animation: fk-in 260ms var(--ease-out);
+}
+
+.fk-msg--me .fk-msg__bubble {
+  border-radius: 16px 16px 4px 16px;
+  background: var(--c-accent);
+  color: var(--c-accent-ink);
+}
+
+.fk-msg__bubble p {
+  margin: 0;
+}
+
+.fk-msg__bubble p + p,
+.fk-msg__bubble p + ul,
+.fk-msg__bubble ul + p {
+  margin-top: 8px;
+}
+
+.fk-msg__bubble ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.fk-msg__bubble li + li {
+  margin-top: 2px;
+}
+
+.fk-msg__bubble strong {
+  color: var(--c-accent);
+  font-weight: 700;
+}
+
+.fk-msg--me .fk-msg__bubble strong {
+  color: inherit;
+}
+
+.fk-msg__actions,
+.fk-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: 100%;
+}
+
+.fk-action,
+.fk-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--c-text);
+  font: 600 var(--fs-xs) / 1.2 var(--font-body);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    border-color 160ms,
+    background 160ms;
+}
+
+.fk-action:hover,
+.fk-chip:hover {
+  border-color: var(--c-accent);
+}
+
+.fk-action--primary {
+  border-color: var(--c-accent);
+  background: var(--c-accent);
+  color: var(--c-accent-ink);
+}
+
+.fk-action--primary:hover {
+  background: var(--c-accent-hover);
+}
+
+.fk-chip {
+  border-color: rgb(217 250 99 / 0.35);
+  color: var(--c-accent);
+}
+
+.fk-chips {
+  animation: fk-in 300ms var(--ease-out) 60ms both;
+}
+
+/* typing indicator */
+.fk-assistant__typing {
+  padding: 10px 0 6px;
+}
+
+.fk-assistant__dots {
+  display: inline-flex;
+  gap: 5px;
+  padding: 12px 14px;
+  border-radius: 16px 16px 16px 4px;
+  background: rgb(255 255 255 / 0.06);
+}
+
+.fk-assistant__dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--c-muted);
+  animation: fk-dot 1s ease-in-out infinite;
+}
+
+.fk-assistant__dots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.fk-assistant__dots i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes fk-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+    transform: none;
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes fk-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* ---- input + disclaimer ---- */
+.fk-assistant__form {
+  display: flex;
+  gap: 8px;
+  margin: 8px 12px 0;
+  padding: 6px 6px 6px 16px;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: var(--r-pill);
+  background: rgb(0 0 0 / 0.25);
+}
+
+.fk-assistant__form:focus-within {
+  border-color: var(--c-accent);
+}
+
+.fk-assistant__input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--c-text);
+  font: 16px / 1.4 var(--font-body); /* 16 px: no zoom on iPhone */
+}
+
+.fk-assistant__input:focus {
+  outline: none;
+}
+
+.fk-assistant__input::placeholder {
+  color: var(--c-faint);
+}
+
+.fk-assistant__send {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--c-accent);
+  color: var(--c-accent-ink);
+  cursor: pointer;
+}
+
+.fk-assistant__send:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.fk-assistant__note {
+  margin: 0;
+  padding: 8px 18px 12px;
+  color: var(--c-faint);
+  font-size: var(--fs-2xs);
+  line-height: 1.45;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fk-assistant,
+  .fk-assistant-backdrop {
+    transition: none;
+  }
+
+  .fk-msg__bubble,
+  .fk-chips,
+  .fk-assistant__dots i {
+    animation: none;
+  }
+
+  .fk-assistant__body {
+    scroll-behavior: auto;
+  }
+}

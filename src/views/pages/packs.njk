@@ -1,5 +1,8 @@
 {% extends "layouts/base.njk" %}
 {%- import "partials/macros.njk" as ui -%}
+{% block head %}
+    <script type="application/ld+json">{{ packsJsonLd | safe }}</script>
+{% endblock %}
 {% block main %}
 <section class="page-hero">
   <div class="container">
@@ -9,48 +12,93 @@
   </div>
 </section>
 
-<section class="section--tight section">
-  <div class="container stack">
-    <div class="pricing">
-      {{ ui.plan(products.FREE, t, url, false, asset('downloads/fadekit-mini-guide-' + lang + '.pdf', false)) }}
-      {{ ui.plan(products.SOCIAL, t, url, true) }}
-      {{ ui.plan(products.PRO, t, url) }}
-    </div>
-    <div class="card elite-strip">
-      <div class="stack">
-        <div class="cluster"><h2 class="plan__name">{{ t.products.ELITE.name }}</h2><span class="badge badge--outline">{{ t.products.ELITE.badge }}</span></div>
-        <p class="muted small">{{ t.products.ELITE.tagline }} {{ t.products.ELITE.note }}</p>
+{#- PACKS — the prices shown here AND those given by the assistant come from shared/catalog.js.
+    Change a price or a pack content there and in src/i18n (fr.mjs / en.mjs): the assistant's knowledge
+    (assets/assistant/connaissances.<lang>.json) is regenerated from the same sources at every build. -#}
+<section class="section--tight section" aria-label="{{ t.packs.eyebrow }}">
+  <div class="container stack stack--lg">
+    {{ ui.offer(products, t, url, asset('downloads/fadekit-mini-guide-' + lang + '.pdf', false)) }}
+
+    {%- set o = t.offer.options %}
+    <div class="options" data-reveal>
+      <div class="options__head">
+        <h2 class="h3-size">{{ o.title }}</h2>
+        <p class="muted small">{{ o.lead }}</p>
       </div>
+      <ul class="options__list">
+        {%- for it in o.items %}
+        <li class="options__item">
+          <strong>{{ it.name }}</strong>
+          <span class="muted small">{{ it.text }}</span>
+          <span class="options__price">{{ o.price }} {{ ui.todo(t) }}</span>
+        </li>
+        {%- endfor %}
+      </ul>
+      {{ ui.btn(o.cta, url('contact') + '?pack=sur-mesure#demande', 'ghost', 'sm', 'arrow-right') }}
     </div>
     <p class="tiny muted">{{ t.common.vatNote }}</p>
   </div>
 </section>
 
-<section class="section section--line" aria-labelledby="compare-title">
-  <div class="container">
-    <h2 id="compare-title" class="section-head">{{ t.packs.compareTitle }}</h2>
+<section class="section section--line" aria-labelledby="trust-title">
+  <div class="container stack stack--lg">
+    <h2 id="trust-title" class="visually-hidden">{{ t.offer.guarantees.title }}</h2>
+    <ul class="guarantees">
+      {%- set gIcons = ['clock', 'shield', 'file', 'mail'] %}
+      {%- for g in t.offer.guarantees.items %}
+      <li data-reveal><span class="ico-box">{{ ui.icon(gIcons[loop.index0]) }}</span><div><strong>{{ g.title }}</strong><span>{{ g.text }}</span></div></li>
+      {%- endfor %}
+    </ul>
+    <div class="card payment-terms" data-reveal>
+      <h3 class="plan__name">{{ t.offer.payment.title }}</h3>
+      <p class="muted small">{{ t.offer.payment.text }} {{ ui.todo(t) }}</p>
+    </div>
+
     {%- set tb = t.packs.table %}
-    <div class="compare-wrap" tabindex="0" role="region" aria-labelledby="compare-title">
-      <table class="compare">
-        <thead>
-          <tr>
-            <th scope="col">{{ tb.feature }}</th>
-            <th scope="col">{{ t.products.FREE.name }}<br /><span class="muted small">{{ products.FREE.priceDisplay }}</span></th>
-            <th scope="col" class="col-featured">{{ t.products.SOCIAL.name }}<br /><span class="muted small">{{ products.SOCIAL.priceDisplay }}</span></th>
-            <th scope="col">{{ t.products.PRO.name }}<br /><span class="muted small">{{ products.PRO.priceDisplay }} · {{ t.products.PRO.badge }}</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><th scope="row">{{ tb.templates }}</th><td>3</td><td class="col-featured">20</td><td>60</td></tr>
-          <tr><th scope="row">{{ tb.export }}</th><td>{{ ui.icon('check') }}</td><td class="col-featured">{{ ui.icon('check') }}</td><td>{{ ui.icon('check') }}</td></tr>
-          <tr><th scope="row">{{ tb.guide }}</th><td>{{ tb.miniGuide }}</td><td class="col-featured">{{ tb.usageGuide }}</td><td>{{ tb.fullGuide }}</td></tr>
-          <tr><th scope="row">{{ tb.captions }}</th><td class="is-off">—</td><td class="col-featured">30</td><td>30</td></tr>
-          <tr><th scope="row">{{ tb.calendar }}</th><td class="is-off">—</td><td class="col-featured is-off">—</td><td>{{ ui.icon('check') }}</td></tr>
-          <tr><th scope="row">{{ tb.scripts }}</th><td class="is-off">—</td><td class="col-featured is-off">—</td><td>15</td></tr>
-          <tr><th scope="row">{{ tb.calculator }}</th><td class="is-off">—</td><td class="col-featured is-off">—</td><td>{{ ui.icon('check') }}</td></tr>
-          <tr><th scope="row">{{ tb.loyalty }}</th><td class="is-off">—</td><td class="col-featured is-off">—</td><td>10</td></tr>
-        </tbody>
-      </table>
+    <details class="compare-details" id="comparer">
+      <summary>{{ t.offer.compareToggle }}</summary>
+      <div class="compare-wrap" tabindex="0" role="region" aria-label="{{ t.packs.compareTitle }}">
+        <table class="compare">
+          <caption class="visually-hidden">{{ t.packs.compareTitle }}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{{ tb.feature }}</th>
+              <th scope="col">{{ t.products.FREE.name }}<br /><span class="muted small">{{ products.FREE.priceDisplay }}</span></th>
+              <th scope="col">{{ t.products.SOCIAL.name }}<br /><span class="muted small">{{ products.SOCIAL.priceDisplay }}</span></th>
+              <th scope="col" class="col-featured">{{ t.products.PRO.name }}<br /><span class="muted small">{{ products.PRO.priceDisplay }} · {{ t.products.PRO.badge }}</span></th>
+              <th scope="col">{{ t.products.ELITE.name }}<br /><span class="muted small">{{ products.ELITE.priceDisplay }} · {{ t.products.ELITE.badge }}</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {#- Screen readers hear "Inclus" / "Non inclus" instead of an empty cell or "tiret" -#}
+            {%- set yes = ui.icon('check') + '<span class="visually-hidden">' + t.common.included + '</span>' %}
+            {%- set no = '<span aria-hidden="true">—</span><span class="visually-hidden">' + t.common.notIncluded + '</span>' %}
+            <tr><th scope="row">{{ tb.templates }}</th><td>3</td><td>20</td><td class="col-featured">60</td><td>60</td></tr>
+            <tr><th scope="row">{{ tb.export }}</th><td>{{ yes | safe }}</td><td>{{ yes | safe }}</td><td class="col-featured">{{ yes | safe }}</td><td>{{ yes | safe }}</td></tr>
+            <tr><th scope="row">{{ tb.guide }}</th><td>{{ tb.miniGuide }}</td><td>{{ tb.usageGuide }}</td><td class="col-featured">{{ tb.fullGuide }}</td><td>{{ tb.fullGuide }}</td></tr>
+            <tr><th scope="row">{{ tb.captions }}</th><td class="is-off">{{ no | safe }}</td><td>30</td><td class="col-featured">30</td><td>30</td></tr>
+            <tr><th scope="row">{{ tb.calendar }}</th><td class="is-off">{{ no | safe }}</td><td class="is-off">{{ no | safe }}</td><td class="col-featured">{{ yes | safe }}</td><td>{{ yes | safe }}</td></tr>
+            <tr><th scope="row">{{ tb.scripts }}</th><td class="is-off">{{ no | safe }}</td><td class="is-off">{{ no | safe }}</td><td class="col-featured">15</td><td>15</td></tr>
+            <tr><th scope="row">{{ tb.calculator }}</th><td class="is-off">{{ no | safe }}</td><td class="is-off">{{ no | safe }}</td><td class="col-featured">{{ yes | safe }}</td><td>{{ yes | safe }}</td></tr>
+            <tr><th scope="row">{{ tb.loyalty }}</th><td class="is-off">{{ no | safe }}</td><td class="is-off">{{ no | safe }}</td><td class="col-featured">10</td><td>10</td></tr>
+            <tr><th scope="row">{{ tb.custom }}</th><td class="is-off">{{ no | safe }}</td><td class="is-off">{{ no | safe }}</td><td class="col-featured is-off">—</td><td>10</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section class="section section--line" aria-labelledby="packs-faq-title">
+  <div class="container container--narrow stack">
+    <h2 id="packs-faq-title">{{ t.offer.faqTitle }}</h2>
+    <div class="accordion">
+      {%- for it in t.offer.faq %}
+      <details>
+        <summary>{{ it.q }}<span class="accordion__icon" aria-hidden="true"></span></summary>
+        <div class="accordion__body"><p>{{ it.a }}</p></div>
+      </details>
+      {%- endfor %}
     </div>
   </div>
 </section>

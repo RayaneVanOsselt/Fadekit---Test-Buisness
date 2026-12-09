@@ -1,6 +1,6 @@
 // Runs the REAL Apps Script (integrations/apps-script/Code.js) in a sandbox where Google's services
 // (SpreadsheetApp, MailApp, CacheService, LockService, ContentService…) are simulated.
-// Checks what the site's forms rely on: validation, sheet rows, owner e-mail, anti-spam, RGPD erase.
+// Checks what the site's forms rely on: validation, sheet rows, owner e-mail, visitor acknowledgment, anti-spam, RGPD erase.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -115,7 +115,7 @@ const waitlist = (o = {}) => ({ kind: 'waitlist', email: 'barber@example.com', p
 
 test('doGet answers a health check', () => {
   const s = sandbox();
-  assert.deepEqual(JSON.parse(s.ctx.doGet().text), { ok: true, service: 'fadekit-forms', version: 4, encoding: 'ok' });
+  assert.deepEqual(JSON.parse(s.ctx.doGet().text), { ok: true, service: 'fadekit-forms', version: 5, encoding: 'ok' });
 });
 
 test('badly pasted code (accents read as Mac Roman) is detected and setup() refuses to run', () => {
@@ -140,7 +140,7 @@ test('setup() repairs a sheet filled by badly pasted code, without touching what
   assert.deepEqual(wl[0], ['Date', 'E-mail', 'Pack', 'Langue', 'Consentement', 'Statut']);
   assert.equal(wl[1][4], 'oui — formulaire du site');
   const msg = good.rows('Messages');
-  assert.deepEqual(msg[0], ['Date', 'Prénom', 'E-mail', 'Sujet', 'Message', 'Langue', 'Statut']);
+  assert.deepEqual(msg[0], ['Date', 'Prénom', 'E-mail', 'Sujet', 'Message', 'Langue', 'Statut', 'Salon', 'Téléphone', 'Pack', 'Page d’origine']);
   assert.deepEqual(msg[1].slice(1, 5), ['Zoé', 'sami@example.com', 'Données personnelles (RGPD)', 'Café crème — l’été ? 100 % ok']);
   assert.equal(good.rows('Erreurs')[1][2], 'E-mail non envoyé : test');
   assert.match(good.alerts.at(-1), /Accents réparés : \d+/);
@@ -170,8 +170,8 @@ test('contact: row in "Messages" + e-mail to the owner with the visitor as reply
   assert.deepEqual(s.post(contact()), { ok: true });
   const rows = s.rows('Messages');
   assert.equal(rows[0][0], 'Date');
-  assert.deepEqual(rows[1].slice(1), ['Sami', 'sami@example.com', 'Question sur le Studio', 'Bonjour, une question sur le Studio.', 'fr', 'nouveau']);
-  assert.equal(s.sent.length, 1);
+  assert.deepEqual(rows[1].slice(1), ['Sami', 'sami@example.com', 'Question sur le Studio', 'Bonjour, une question sur le Studio.', 'fr', 'nouveau', '', '', '', '']);
+  assert.equal(s.sent.length, 2, 'owner notification + visitor acknowledgment');
   const mail = s.sent[0];
   assert.equal(mail.to, 'owner@example.com');
   assert.equal(mail.replyTo, 'sami@example.com');
@@ -179,7 +179,11 @@ test('contact: row in "Messages" + e-mail to the owner with the visitor as reply
   assert.match(mail.body, /une question sur le Studio/);
   assert.match(mail.body, /Europe\/Brussels/, 'date shown in Belgian time');
   assert.match(mail.body, /docs\.google\.com\/spreadsheets/, 'link to the sheet');
-  assert.match(mail.htmlBody, /href="mailto:sami@example\.com\?subject=Re%3A%20ton%20message%20%C3%A0%20FADEKIT&amp;body=Salut%20Sami%2C/);
+  assert.match(mail.htmlBody, /href="mailto:sami@example\.com\?subject=Re%3A%20votre%20message%20%C3%A0%20FADEKIT&amp;body=Bonjour%20Sami%2C/);
+  assert.match(mail.htmlBody, /<meta name="color-scheme" content="light dark">/);
+  assert.match(mail.htmlBody, /<img src="https:\/\/rayanevanosselt\.github\.io\/Fadekit---Test-Buisness\/assets\/img\/brand\/icon-192\.png"/, 'logo: absolute https URL');
+  assert.match(mail.htmlBody, /<!--\[if mso\]><v:roundrect/, 'bulletproof button for Outlook');
+  assert.doesNotMatch(mail.htmlBody, /tel:|wa\.me/, 'no call buttons without a phone number');
   assert.match(mail.htmlBody, />Répondre à Sami</);
   assert.equal(s.rows('Erreurs').length, 0);
 });
@@ -188,7 +192,7 @@ test('owner e-mail: visitor input is escaped in HTML, English visitors flagged',
   const s = sandbox();
   s.post(contact({ name: '<img src=x onerror=alert(1)>', message: 'Hello\n<script>alert("x")</script> & co', lang: 'en', email: "o'brien+test@example.com" }));
   const html = s.sent[0].htmlBody;
-  assert.ok(!/<script|<img/i.test(html), 'no raw tag from the visitor');
+  assert.ok(!/<script|<img src=x/i.test(html), 'no raw tag from the visitor');
   assert.match(html, /&lt;script&gt;alert\(&quot;x&quot;\)&lt;\/script&gt; &amp; co/);
   assert.match(html, /Hello<br>/);
   assert.match(html, /href="mailto:o&#39;brien%2Btest@example\.com\?subject=Re%3A%20your%20message/);
@@ -248,6 +252,80 @@ test('validation: bad JSON, unknown kind, bad e-mail, no consent, short message'
   assert.equal(s.sent.length, 0);
 });
 
+test('contact with pack, salon, phone and origin page: subject, badge, call and WhatsApp buttons', () => {
+  const s = sandbox();
+  assert.deepEqual(s.post(contact({ pack: 'PRO', salon: 'Barber  Sami', phone: '0470 12 34 56', origin: '/packs/', topic: 'packs' })), { ok: true });
+  assert.deepEqual(s.rows('Messages')[1].slice(7), ['Barber Sami', '0470 12 34 56', 'Growth Pro', '/packs/']);
+  const mail = s.sent[0];
+  assert.equal(mail.subject, '[FADEKIT] Nouvelle demande · Growth Pro · Sami');
+  assert.match(mail.htmlBody, /background:#D9FA63;[^>]*>Growth Pro</, 'pack badge in the pack colour');
+  assert.match(mail.htmlBody, /href="tel:\+32470123456"/);
+  assert.match(mail.htmlBody, /href="https:\/\/wa\.me\/32470123456"/);
+  assert.match(mail.body, /Page d’origine\u00a0: \/packs\//);
+  assert.match(mail.body, /Téléphone\u00a0: 0470 12 34 56/);
+});
+
+test('contact: unknown pack and unsafe origin are dropped, bad phone refused', () => {
+  const s = sandbox();
+  s.post(contact({ pack: 'FREE_ALL', origin: 'https://evil.example.com/?email=a@b.c' }));
+  assert.deepEqual(s.rows('Messages')[1].slice(9), ['', '']);
+  assert.equal(s.post(contact({ email: 'p@example.com', phone: 'call me <b>' })).error, 'phone');
+  assert.equal(s.ctx.phoneDigits_('+32 470 12 34 56'), '32470123456');
+  assert.equal(s.ctx.phoneDigits_('0032 470 12 34 56'), '32470123456');
+  assert.equal(s.ctx.phoneDigits_('0470/12.34.56'), '32470123456');
+});
+
+test('acknowledgment: sent to the visitor in their language, fixed content, never echoes the message', () => {
+  const s = sandbox();
+  s.post(contact({ pack: 'ELITE', message: 'Visit http://spam.example.com cheap pills now!!!' }));
+  const ack = s.sent[1];
+  assert.equal(ack.to, 'sami@example.com');
+  assert.equal(ack.replyTo, 'owner@example.com', 'a reply reaches the owner');
+  assert.equal(ack.subject, 'Votre demande a bien été reçue · FADEKIT');
+  assert.ok(!ack.htmlBody.includes('spam.example.com') && !ack.body.includes('spam.example.com'), 'no echo of the visitor text');
+  assert.match(ack.htmlBody, /Bonjour Sami,/);
+  assert.match(ack.htmlBody, /Et maintenant\u00a0\?/, 'French typography: non-breaking space before ?');
+  assert.match(ack.body, /Sujet\u00a0: Question sur le Studio/);
+  assert.match(ack.htmlBody, /Elite Custom/);
+  assert.match(ack.htmlBody, /href="https:\/\/rayanevanosselt\.github\.io\/Fadekit---Test-Buisness\/confidentialite\/"/);
+  assert.match(ack.body, /L’équipe FADEKIT/);
+  assert.doesNotMatch(ack.body, /\btu\b|\bton\b|\btes\b/, 'vouvoiement');
+
+  const en = sandbox();
+  en.post(contact({ lang: 'en', email: 'john@example.com', name: 'John' }));
+  assert.equal(en.sent[1].subject, 'We have received your request · FADEKIT');
+  assert.match(en.sent[1].htmlBody, /<html lang="en">/);
+  assert.match(en.sent[1].htmlBody, /\/en\/privacy\//);
+});
+
+test('acknowledgment: once per address per 6 h, switchable off, owner keeps quota priority', () => {
+  const s = sandbox();
+  s.post(contact());
+  s.post(contact({ message: 'Un deuxième message, juste après.' }));
+  assert.deepEqual(s.sent.map((m) => m.to), ['owner@example.com', 'sami@example.com', 'owner@example.com']);
+
+  const off = sandbox({ props: { OWNER_EMAIL: 'owner@example.com', SEND_ACK: 'false' } });
+  off.post(contact());
+  assert.deepEqual(off.sent.map((m) => m.to), ['owner@example.com']);
+
+  const low = sandbox({ quota: 13 });
+  low.post(contact());
+  assert.deepEqual(low.sent.map((m) => m.to), ['owner@example.com'], 'the owner e-mail goes first, the acknowledgment waits for a fuller quota');
+
+  const site = sandbox({ props: { OWNER_EMAIL: 'owner@example.com', SITE_URL: 'https://www.fadekit.be/' } });
+  site.post(contact());
+  assert.match(site.sent[1].htmlBody, /href="https:\/\/www\.fadekit\.be\/studio\/"/);
+});
+
+test('minimum delay: a form sent less than 2 s after display gets "ok" but nothing is kept', () => {
+  const s = sandbox();
+  assert.deepEqual(s.post(contact({ elapsed: 400 })), { ok: true });
+  assert.equal(s.rows('Messages').length, 0);
+  assert.equal(s.sent.length, 0);
+  assert.deepEqual(s.post(contact({ elapsed: 2600 })), { ok: true });
+  assert.equal(s.rows('Messages').length, 2);
+});
+
 test('honeypot: bots get "ok" but nothing is stored or sent', () => {
   const s = sandbox();
   assert.deepEqual(s.post(contact({ website: 'http://spam.example.com' })), { ok: true });
@@ -283,7 +361,8 @@ test('menu "test e-mail" sends a real-looking sample and writes nothing', () => 
   const s = sandbox();
   s.ctx.menuTestEmail();
   assert.equal(s.sent.length, 1);
-  assert.match(s.sent[0].subject, /^\[FADEKIT\] TEST — Nouveau message de Test/);
+  assert.equal(s.sent[0].subject, '[FADEKIT] TEST — Nouvelle demande · Growth Pro · Test');
+  assert.match(s.sent[0].htmlBody, /href="tel:\+32470000000"/);
   assert.ok(s.sent[0].htmlBody.includes('Répondre à Test'));
   assert.equal(s.rows('Messages').length, 0);
   assert.match(s.alerts[0], /owner@example\.com/);

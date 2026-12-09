@@ -148,7 +148,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform var(--dur-3) var(--ease-out);
+  transition: transform var(--dur-2) var(--ease-out);
 }
 
 .tpl-btn:hover .tpl-btn__img img,
@@ -621,7 +621,7 @@
   .sheet.is-open {
     transform: none;
     visibility: visible;
-    transition: transform var(--dur-3) var(--ease-out);
+    transition: transform var(--dur-2) var(--ease-out);
   }
 
   .sheet::before {

@@ -9,6 +9,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { launchBrowser } from './lib/browser.mjs';
 import miniGuide from '../content/public/mini-guide.mjs';
+import { frenchTypoDeep } from './lib/typo.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FONTS = path.join(root, 'src/assets/fonts');
@@ -99,9 +100,12 @@ async function pdf(html, out) {
 }
 
 await mkdir(PUBLIC_OUT, { recursive: true });
-for (const lang of ['fr', 'en']) await pdf(miniGuideHtml(miniGuide[lang], lang), path.join(PUBLIC_OUT, `fadekit-mini-guide-${lang}.pdf`));
+// French copy gets non-breaking spaces before : ; ! ? and inside « » (same rule as the website).
+for (const lang of ['fr', 'en']) await pdf(miniGuideHtml(lang === 'fr' ? frenchTypoDeep(miniGuide.fr) : miniGuide.en, lang), path.join(PUBLIC_OUT, `fadekit-mini-guide-${lang}.pdf`));
 
-if (existsSync(path.join(PRIVATE_DIR, 'index.mjs'))) {
+// --public-only: regenerate the free mini-guide without touching the private (premium) PDFs.
+if (process.argv.includes('--public-only')) console.log('· --public-only: private PDFs left untouched');
+else if (existsSync(path.join(PRIVATE_DIR, 'index.mjs'))) {
   const { files } = await import(pathToFileURL(path.join(PRIVATE_DIR, 'index.mjs')).href);
   const guide = (await import(pathToFileURL(path.join(PRIVATE_DIR, 'guide.mjs')).href)).default;
   const captions = (await import(pathToFileURL(path.join(PRIVATE_DIR, 'captions.mjs')).href)).default;

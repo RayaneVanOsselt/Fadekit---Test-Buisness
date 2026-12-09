@@ -666,17 +666,48 @@
   z-index: 2;
 }
 
-/* ----- Pricing -------------------------------------------------------- */
-.pricing {
+/* ----- Offer & pack cards ------------------------------------------- */
+.offer {
+  display: grid;
+  gap: var(--gap);
+}
+
+.offer-free {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+}
+
+.offer-grid {
   display: grid;
   gap: var(--gap);
   align-items: stretch;
 }
 
-@media (min-width: 900px) {
-  .pricing {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+@media (min-width: 700px) {
+  .offer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+@media (min-width: 1200px) {
+  .offer-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding-top: 10px; /* room for the lifted card */
+  }
+}
+
+/* Mobile and tablet: the recommended pack comes first. */
+@media (max-width: 1199px) {
+  .offer-grid > .plan--featured {
+    order: -1;
+  }
+}
+
+.offer-more {
+  text-align: center;
 }
 
 .plan {
@@ -761,17 +792,219 @@
   text-align: center;
 }
 
-.plan--featured {
-  background: linear-gradient(180deg, rgba(217, 250, 99, 0.06), transparent 40%), var(--c-surface);
+.plan {
+  --tone: var(--c-border-strong);
+  border-top: 3px solid var(--tone);
+  transition:
+    translate 200ms var(--ease-out),
+    box-shadow 200ms var(--ease-out),
+    border-color 200ms var(--ease-out);
 }
 
-.elite-strip {
-  margin-top: var(--gap);
+.plan--entree {
+  --tone: var(--pack-entree);
+}
+
+.plan--reco {
+  --tone: var(--pack-reco);
+}
+
+.plan--premium {
+  --tone: var(--pack-premium);
+}
+
+.plan--mesure {
+  --tone: var(--c-accent);
+  background: var(--pack-mesure);
+  border: 1px solid color-mix(in srgb, var(--c-accent) 45%, transparent);
+  border-top: 3px solid var(--tone);
+}
+
+.plan .plan__list .icon,
+.plan .plan__price strong {
+  color: var(--tone);
+}
+
+.plan__level {
+  font-family: var(--font-display);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tone);
+}
+
+.plan__badge {
+  background: var(--tone);
+  color: var(--c-accent-ink);
+  border-color: transparent;
+}
+
+.plan__ideal {
+  font-size: var(--fs-sm);
+  color: var(--c-muted);
+}
+
+.plan__ideal strong {
+  color: var(--c-text);
+  font-weight: 600;
+}
+
+.plan__quote {
+  font-size: clamp(2rem, 1.6rem + 1.6vw, 2.75rem) !important;
+}
+
+.plan__prev {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--c-text);
+  margin-bottom: calc(var(--sp-5) * -0.5);
+}
+
+.plan__more {
+  justify-self: center;
+  font-size: var(--fs-sm);
+}
+
+.plan:hover,
+.plan:focus-within {
+  border-top-color: var(--tone);
+  box-shadow: 0 18px 50px -24px color-mix(in srgb, var(--tone) 55%, transparent);
+}
+
+.plan--featured {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--pack-reco) 7%, transparent), transparent 45%), var(--c-surface);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--pack-reco) 30%, transparent),
+    0 24px 70px -28px color-mix(in srgb, var(--pack-reco) 45%, transparent);
+}
+
+@media (min-width: 1200px) {
+  .plan--featured {
+    translate: 0 -10px;
+  }
+}
+
+/* Options à la carte */
+.options {
+  display: grid;
+  gap: var(--sp-4);
+  padding: var(--sp-6);
+  border: 1px dashed var(--c-border-strong);
+  border-radius: var(--r-lg);
+}
+
+.options__head {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  gap: var(--sp-4);
+  gap: var(--sp-2) var(--sp-4);
+}
+
+.options__list {
+  list-style: none;
+  display: grid;
+  gap: var(--gap);
+}
+
+@media (min-width: 800px) {
+  .options__list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.options__item {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+
+.options__price {
+  font-size: var(--fs-xs);
+  color: var(--c-muted);
+}
+
+/* Engagements, paiement, comparatif */
+.guarantees {
+  list-style: none;
+  display: grid;
+  gap: var(--gap);
+}
+
+@media (min-width: 700px) {
+  .guarantees {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .guarantees {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.guarantees li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--sp-3);
+  align-items: start;
+}
+
+.guarantees li div {
+  display: grid;
+  gap: 4px;
+}
+
+.guarantees span:not(.ico-box) {
+  color: var(--c-muted);
+  font-size: var(--fs-sm);
+}
+
+.payment-terms {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.compare-details > summary {
+  cursor: pointer;
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+
+.compare-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.compare-details > summary::after {
+  content: '+';
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--c-border-strong);
+  border-radius: 50%;
+  transition: rotate 200ms var(--ease-out);
+}
+
+.compare-details[open] > summary::after {
+  rotate: 45deg;
+}
+
+.compare-details[open] > .compare-wrap {
+  margin-top: var(--sp-4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plan,
+  .compare-details > summary::after {
+    transition: none;
+  }
 }
 
 /* ----- Page hero (inner pages) --------------------------------------- */
@@ -847,7 +1080,8 @@
   box-shadow: inset 0 0 0 1px var(--c-border);
 }
 
-.deliverables .ico-box {
+.deliverables .ico-box,
+.guarantees .ico-box {
   display: grid;
   place-items: center;
   width: 44px;
@@ -978,7 +1212,27 @@
 /* Legal TOC */
 .legal-layout {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* a wide table must not widen the page on phones */
   gap: var(--sp-8);
+}
+
+/* Phones: the table scrolls sideways inside its own frame, columns stay readable */
+@media (max-width: 640px) {
+  .legal-layout .prose table {
+    display: block;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    border: 1px solid var(--c-border);
+    border-radius: var(--r-sm);
+  }
+  .legal-layout .prose th,
+  .legal-layout .prose td {
+    min-width: 9.5rem;
+  }
+  .legal-layout .prose th:first-child,
+  .legal-layout .prose td:first-child {
+    min-width: 12rem;
+  }
 }
 
 @media (min-width: 1024px) {
@@ -1157,7 +1411,7 @@
   color: var(--c-accent);
 }
 .compare .is-off {
-  color: var(--c-faint);
+  color: var(--c-muted); /* AA contrast on the dark table */
 }
 .compare .col-featured {
   background: rgba(217, 250, 99, 0.05);
@@ -1193,4 +1447,101 @@
 
 .waitlist p {
   margin: 0;
+}
+
+/* ----- Thank-you page ------------------------------------------------ */
+.ico-box--lg {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: var(--c-accent-soft);
+  color: var(--c-accent);
+}
+
+.ico-box--lg .icon {
+  width: 26px;
+  height: 26px;
+}
+
+.next-steps {
+  list-style: none;
+  display: grid;
+  gap: var(--sp-5);
+  counter-reset: step;
+}
+
+.next-steps li {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  gap: var(--sp-4);
+  align-items: start;
+}
+
+.next-steps li div {
+  display: grid;
+  gap: 4px;
+}
+
+.next-steps li span:not(.next-steps__n) {
+  color: var(--c-muted);
+}
+
+.next-steps__n {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--c-accent);
+  color: var(--c-accent);
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+/* Pack cards: unit under the price, so 4 columns never squeeze it */
+.offer-grid .plan__price {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+/* Testimonials (only rendered with real, consented reviews) */
+.testimonials {
+  display: grid;
+  gap: var(--gap);
+}
+
+@media (min-width: 800px) {
+  .testimonials {
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  }
+}
+
+.testimonial {
+  display: grid;
+  gap: var(--sp-4);
+  margin: 0;
+}
+
+.testimonial blockquote {
+  margin: 0;
+  font-size: var(--fs-md);
+  line-height: var(--lh-snug);
+}
+
+.testimonial blockquote p::before {
+  content: '“';
+  color: var(--c-accent);
+}
+
+.testimonial blockquote p::after {
+  content: '”';
+  color: var(--c-accent);
+}
+
+.testimonial figcaption {
+  color: var(--c-muted);
+  font-size: var(--fs-sm);
 }

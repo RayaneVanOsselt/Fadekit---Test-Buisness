@@ -1,25 +1,25 @@
 {%- set L = site.legal -%}
 <h2>Éditeur du site</h2>
-<p>Le site FADEKIT est édité par :</p>
+<p>Le site FADEKIT est édité par :</p>
 <ul>
-  <li><strong>Nom ou dénomination :</strong> {{ L.legalName or '' }}{% if not L.legalName %}<span class="todo">[À COMPLÉTER : nom légal de l’exploitant]</span>{% endif %}</li>
-  <li><strong>Nom commercial :</strong> {{ L.tradeName }}</li>
-  <li><strong>Statut / forme juridique :</strong> {{ L.status or '' }}{% if not L.status %}<span class="todo">[À COMPLÉTER : indépendant personne physique, SRL…]</span>{% endif %}</li>
-  <li><strong>Adresse géographique :</strong> {{ L.address or '' }}{% if not L.address %}<span class="todo">[À COMPLÉTER : adresse professionnelle]</span>{% endif %}</li>
-  <li><strong>Numéro d’entreprise (BCE) :</strong> {{ L.bce or '' }}{% if not L.bce %}<span class="todo">[À COMPLÉTER]</span>{% endif %}</li>
-  <li><strong>Numéro de TVA :</strong> {{ L.vat or '' }}{% if not L.vat %}<span class="todo">[À COMPLÉTER — ou mention du régime de franchise si applicable]</span>{% endif %}</li>
-  <li><strong>Contact :</strong> {{ site.contactEmail or '' }}{% if not site.contactEmail %}<span class="todo">[À COMPLÉTER : adresse e-mail validée]</span>{% endif %} — ou via la <a href="{{ url('contact') }}">page contact</a>.</li>
+  <li><strong>Nom ou dénomination :</strong> {{ L.legalName or '' }}{% if not L.legalName %}<span class="todo">[À COMPLÉTER : nom légal de l’exploitant]</span>{% endif %}</li>
+  <li><strong>Nom commercial :</strong> {{ L.tradeName }}</li>
+  <li><strong>Statut / forme juridique :</strong> {{ L.status or '' }}{% if not L.status %}<span class="todo">[À COMPLÉTER : indépendant personne physique, SRL…]</span>{% endif %}</li>
+  <li><strong>Adresse géographique :</strong> {{ L.address or '' }}{% if not L.address %}<span class="todo">[À COMPLÉTER : adresse professionnelle]</span>{% endif %}</li>
+  <li><strong>Numéro d’entreprise (BCE) :</strong> {{ L.bce or '' }}{% if not L.bce %}<span class="todo">[À COMPLÉTER]</span>{% endif %}</li>
+  <li><strong>Numéro de TVA :</strong> {{ L.vat or '' }}{% if not L.vat %}<span class="todo">[À COMPLÉTER — ou mention du régime de franchise si applicable]</span>{% endif %}</li>
+  <li><strong>Contact :</strong> {{ site.contactEmail or '' }}{% if not site.contactEmail %}<span class="todo">[À COMPLÉTER : adresse e-mail validée]</span>{% endif %} — ou via la <a href="{{ url('contact') }}">page contact</a>.</li>
 </ul>
 
 <h2>Hébergement</h2>
-<p>Site : {{ L.host.name }}{% if L.host.address %} — {{ L.host.address }}{% else %} <span class="todo">[À COMPLÉTER : adresse de l’hébergeur]</span>{% endif %}. Hébergement des pages : GitHub Pages. Les formulaires du site (contact, liste d’attente) sont reçus par un script Google Apps Script et enregistrés dans une feuille Google Sheets de l’éditeur.</p>
+<p>Site : {{ L.host.name }}{% if L.host.address %} — {{ L.host.address }}{% else %} <span class="todo">[À COMPLÉTER : adresse de l’hébergeur]</span>{% endif %}. Hébergement des pages : GitHub Pages. Les formulaires du site (contact, liste d’attente) sont reçus par un script Google Apps Script et enregistrés dans une feuille Google Sheets de l’éditeur.</p>
 
 <h2>Propriété intellectuelle</h2>
 <p>La marque FADEKIT, le logo, les textes, les modèles graphiques et le code du site sont protégés. Toute reproduction ou réutilisation en dehors de la <a href="{{ url('license') }}">licence d’utilisation</a> est interdite sans autorisation écrite.</p>
 <p>Les polices utilisées (Space Grotesk, Manrope, Anton, Bebas Neue, Playfair Display) sont distribuées sous licence SIL Open Font License 1.1.</p>
 
 <h2>Responsabilité</h2>
-<p>Nous faisons notre possible pour que les informations du site soient exactes et à jour. Les contenus marketing fournis (guides, légendes, conseils) sont des recommandations générales : ils ne garantissent aucun résultat commercial et ne constituent pas un conseil juridique, fiscal ou comptable.</p>
+<p>Nous faisons notre possible pour que les informations du site soient exactes et à jour. Les contenus marketing fournis (guides, légendes, conseils) sont des recommandations générales : ils ne garantissent aucun résultat commercial et ne constituent pas un conseil juridique, fiscal ou comptable.</p>
 
 <h2>Droit applicable</h2>
 <p>Le site est soumis au droit belge. Les consommateurs conservent la protection des dispositions impératives de leur pays de résidence.</p>
