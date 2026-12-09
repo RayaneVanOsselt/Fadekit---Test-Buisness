@@ -1,0 +1,233 @@
+/* ==========================================================================
+   Intro « Révélation signature » — home page only, once per visit (sessionStorage), ≤ 2.2 s.
+   The boot script adds .intro-on to <html> before the first paint (never with prefers-reduced-motion).
+   The page is rendered normally underneath (no impact on SEO or LCP): the cover is only painted on top.
+   Only transform, opacity, clip-path and stroke-dashoffset are animated.
+   ========================================================================== */
+
+/* Instant cover until intro.js mounts the real overlay. If the script never runs, it disappears after 4 s. */
+.intro-on body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: var(--c-bg);
+  animation: intro-failsafe 1ms linear 4s forwards;
+}
+
+@keyframes intro-failsafe {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* Hero headline waits for the reveal, then rises word by word as usual */
+.intro-on .split .w > span,
+.intro-hold .split .w > span {
+  animation-play-state: paused;
+}
+
+.intro-lock,
+.intro-lock body {
+  overflow: hidden;
+}
+
+.intro {
+  --ix: 50%;
+  --iy: 50%;
+  position: fixed;
+  inset: 0;
+  z-index: 1001;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(60% 50% at 50% 45%, rgb(217 250 99 / 0.07), transparent 70%),
+    var(--c-bg);
+  color: var(--c-text);
+  clip-path: circle(150vmax at var(--ix) var(--iy));
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.intro__stage {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  transition:
+    opacity 380ms var(--ease-out),
+    transform 650ms var(--ease-in-out);
+}
+
+/* --- 1. the mark draws itself (0 → 0.75 s), then fills (0.55 → 0.9 s) --- */
+.intro__mark {
+  width: clamp(72px, 14vw, 104px);
+  height: auto;
+  overflow: visible;
+}
+
+.intro__stroke {
+  fill: var(--c-text);
+  fill-opacity: 0;
+  stroke: var(--c-accent);
+  stroke-width: 0.55;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation:
+    intro-draw 760ms var(--ease-in-out) forwards,
+    intro-fill 360ms var(--ease-out) 560ms forwards;
+}
+
+.intro__bar {
+  fill: var(--c-text);
+  transform-box: fill-box;
+  transform-origin: left center;
+  transform: scaleX(0);
+  animation: intro-bar 420ms var(--ease-out) forwards;
+}
+
+.intro__bar:nth-of-type(2) {
+  animation-delay: 620ms;
+}
+
+.intro__bar:nth-of-type(3) {
+  animation-delay: 700ms;
+}
+
+.intro__bar:nth-of-type(4) {
+  animation-delay: 780ms;
+}
+
+.intro__dot {
+  fill: var(--c-accent);
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0);
+  animation: intro-pop 460ms var(--ease-spring) 860ms forwards;
+}
+
+@keyframes intro-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes intro-fill {
+  to {
+    fill-opacity: 1;
+    stroke-opacity: 0;
+  }
+}
+
+@keyframes intro-bar {
+  to {
+    transform: none;
+  }
+}
+
+@keyframes intro-pop {
+  to {
+    transform: none;
+  }
+}
+
+/* --- 2. the name, letter by letter (0.35 → 1 s) --- */
+.intro__name {
+  display: flex;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(30px, 6.4vw, 58px);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  line-height: 1;
+  /* compensates the trailing letter-spacing so the word stays centred */
+  margin-right: -0.16em;
+}
+
+.intro__name > span {
+  display: inline-block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+}
+
+.intro__name > span > span {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(105%);
+  animation: intro-letter 620ms var(--ease-out) forwards;
+  animation-delay: calc(350ms + var(--i) * 48ms);
+}
+
+@keyframes intro-letter {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* --- 3. the tagline (0.9 s) --- */
+.intro__tag {
+  margin: 0;
+  color: var(--c-muted);
+  font-size: var(--fs-sm);
+  letter-spacing: 0.04em;
+  opacity: 0;
+  transform: translateY(8px);
+  animation: intro-letter 560ms var(--ease-out) 900ms forwards;
+}
+
+.intro__tag::before {
+  content: '';
+  display: block;
+  width: 56px;
+  height: 2px;
+  margin: 0 auto 14px;
+  background: var(--c-accent);
+  transform: scaleX(0);
+  animation: intro-bar 520ms var(--ease-out) 820ms forwards;
+}
+
+/* --- 4. exit: the cover closes onto the header logo (1.5 → 2.15 s) --- */
+.intro--out {
+  clip-path: circle(0 at var(--ix) var(--iy));
+  transition: clip-path 650ms var(--ease-in-out);
+  pointer-events: none;
+}
+
+.intro--out .intro__stage {
+  opacity: 0;
+  transform: scale(0.92);
+}
+
+/* Skipped: a short fade instead */
+.intro--skip {
+  opacity: 0;
+  transition: opacity 200ms linear;
+  pointer-events: none;
+}
+
+.intro__skip {
+  position: absolute;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--c-muted);
+  font: inherit;
+  font-size: var(--fs-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  opacity: 0;
+  animation: intro-letter 400ms var(--ease-out) 300ms forwards;
+}
+
+.intro__skip:hover {
+  color: var(--c-text);
+  border-color: var(--c-text);
+}

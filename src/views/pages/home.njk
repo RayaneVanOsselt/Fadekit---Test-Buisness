@@ -2,6 +2,9 @@
 {%- import "partials/macros.njk" as ui -%}
 
 {% block scripts %}
+    {%- if site.intro %}
+    <script type="module" src="{{ asset('js/intro.js') }}"></script>
+    {%- endif %}
     <script type="module" src="{{ asset('js/hero-demo.js') }}"></script>
 {% endblock %}
 

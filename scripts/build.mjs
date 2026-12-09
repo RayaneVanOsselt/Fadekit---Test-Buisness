@@ -28,7 +28,7 @@ const SRC = path.join(root, 'src');
 const DIST = path.join(root, 'dist');
 const I18N = { fr: frenchTypoDeep(fr), en };
 
-const CSS_BUNDLE = ['tokens.css', 'base.css', 'components.css', 'sections.css'];
+const CSS_BUNDLE = ['tokens.css', 'base.css', 'components.css', 'sections.css', 'intro.css'];
 
 /* ------------------------------------------------------------ helpers */
 
@@ -139,7 +139,10 @@ export async function build({ quiet = false } = {}) {
     return new nunjucks.runtime.SafeString(out === esc ? `${esc} ${link(nunjucks.lib.escape(href.includes('/en/') ? 'Privacy' : 'Confidentialité'))}` : out);
   });
 
-  const bootScript = "document.documentElement.classList.replace('no-js','js');";
+  // Also decides, before the first paint, whether the home intro plays (see assets/js/intro.js).
+  const bootScript =
+    "var d=document.documentElement;d.classList.replace('no-js','js');" +
+    "try{if(d.dataset.intro&&!location.hash&&!sessionStorage.getItem('fadekit:intro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('intro-on')}catch(e){}";
   const bootHash = sha(bootScript).toString('base64');
   // Forms endpoint (Apps Script Web App). Its POST answer is redirected to script.googleusercontent.com.
   const formsUrl = formsEndpoint();

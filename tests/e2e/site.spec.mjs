@@ -15,6 +15,40 @@ async function fakeAppsScript(page, answer = { ok: true }) {
   return calls;
 }
 
+test('home intro: plays once per visit, skippable with Escape, gives focus back to the page', async ({ page }) => {
+  await page.goto('/');
+  const intro = page.locator('.intro');
+  await expect(intro).toBeVisible();
+  await expect(intro).toHaveAttribute('aria-hidden', 'true');
+  await page.keyboard.press('Escape');
+  await expect(intro).toHaveCount(0);
+  await expect(page.locator('#main')).toBeFocused();
+  expect(await page.evaluate(() => document.documentElement.className)).toBe('js'); // scroll unlocked
+  await page.reload();
+  await expect(page.locator('.intro')).toHaveCount(0); // already seen in this visit
+  await expect(page.locator('h1')).toBeVisible();
+});
+
+test('home intro: removed by itself, never shown with reduced motion or a #link', async ({ page, browser }) => {
+  await page.goto('/en/');
+  await expect(page.locator('.intro')).toBeVisible();
+  await expect(page.locator('.intro')).toHaveCount(0, { timeout: 4000 });
+
+  const calm = await browser.newContext({ reducedMotion: 'reduce' });
+  const p2 = await calm.newPage();
+  await p2.goto(page.url().replace(/\/en\/$/, '/'));
+  await expect(p2.locator('h1')).toBeVisible();
+  expect(await p2.evaluate(() => document.documentElement.className)).toBe('js');
+  await expect(p2.locator('.intro')).toHaveCount(0);
+  await calm.close();
+
+  const fresh = await browser.newContext();
+  const p3 = await fresh.newPage();
+  await p3.goto(page.url().replace(/\/en\/$/, '/#packs'));
+  await expect(p3.locator('.intro')).toHaveCount(0);
+  await fresh.close();
+});
+
 test('free templates work without any code; premium is locked and points to the waitlist', async ({ page }) => {
   await page.goto('/studio/');
   await expect(page.locator('canvas').first()).toBeVisible();

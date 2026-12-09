@@ -1,6 +1,6 @@
 {%- import "partials/macros.njk" as ui -%}
 <!doctype html>
-<html lang="{{ lang }}" class="no-js">
+<html lang="{{ lang }}" class="no-js"{% if page.id == 'home' and site.intro %} data-intro="{{ t.intro.tagline }}" data-intro-skip="{{ t.intro.skip }}"{% endif %}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />

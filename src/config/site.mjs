@@ -49,6 +49,8 @@ export default {
     instagram: null,
     tiktok: null,
   },
+  /** Home page intro animation (once per visit, ≤ 2.2 s, never with "reduce motion"). false = off. See docs/ANIMATION-INTRO.md. */
+  intro: true,
   /** Version of the legal documents (shown on pages and stored with consents). */
   legalVersion: '2026-12-09-draft',
 };

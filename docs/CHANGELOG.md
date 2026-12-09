@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## 2026-12-09 — Lot 3 : animation d'entrée « Révélation signature »
+- Accueil FR/EN, une fois par visite, 2,2 s maximum (retrait forcé à 4 s) : logo dessiné au trait, nom lettre par
+  lettre, fermeture circulaire sur le logo de l'en-tête pendant que le titre monte mot à mot.
+- Passable (bouton, clic, toucher, toute touche, molette, glissement) ; aucune animation en « mouvement réduit »
+  ni sur un lien avec ancre ; ignorée des lecteurs d'écran ; page rendue normalement dessous (SEO/LCP intacts).
+- Désactivable : `intro: false` dans `src/config/site.mjs`. Détails et 2 variantes : `docs/ANIMATION-INTRO.md`.
+- Tests navigateur : 16.
+
 ## 2026-12-09 — Lot 2 : formulaire de contact et e-mails (Apps Script version 5)
 - Formulaire : champ « Pack souhaité » (dont « Je ne sais pas encore, conseillez-moi »), pré-rempli par
   `?pack=` (boutons « Choisir ce pack ») ou par l'assistant ; nom du salon et téléphone/WhatsApp facultatifs.
