@@ -65,7 +65,7 @@
 
 .btn__label > span {
   grid-area: 1 / 1;
-  transition: transform var(--dur-3) var(--ease-out);
+  transition: transform var(--dur-2) var(--ease-out);
 }
 
 .btn__label > span + span {
@@ -76,7 +76,7 @@
   width: 18px;
   height: 18px;
   flex: none;
-  transition: transform var(--dur-3) var(--ease-out);
+  transition: transform var(--dur-2) var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -208,7 +208,7 @@
   text-decoration: none;
   font-weight: 600;
   background: linear-gradient(var(--c-accent), var(--c-accent)) 0 100% / 0 2px no-repeat;
-  transition: background-size var(--dur-3) var(--ease-out);
+  transition: background-size var(--dur-2) var(--ease-out);
 }
 
 .link:hover,

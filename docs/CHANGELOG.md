@@ -1,5 +1,15 @@
 # Journal des modifications
 
+## 2026-12-09 — Lot 5 : finitions
+- Section témoignages prête mais **masquée** : elle n'apparaît que si `src/config/testimonials.mjs` contient de vrais
+  avis avec `consent: true` (règles rappelées dans le fichier, aucun faux contenu).
+- Mini-guide gratuit (PDF FR) réécrit au vouvoiement, avec la typographie française ; `npm run content:build -- --public-only`
+  régénère le mini-guide sans toucher aux PDF premium.
+- Données structurées : `Organization` complétée (description, zone desservie Belgique, langues, `sameAs` dès qu'un
+  réseau social est renseigné). Pas de `LocalBusiness` : il exige une adresse physique, que FADEKIT n'a pas.
+- Titres FR plus explicites (« Questions fréquentes », « Nous contacter ») ; favicon PNG en plus du SVG.
+- Micro-interactions : survols et transitions ramenés à 180–220 ms, apparition au défilement plus légère (12 px).
+
 ## 2026-12-09 — Lot 4 : assistant « Une question ? » (Fade), local et sans IA
 - Bouton flottant (réduit au défilement, une pulsation à 8 s), panneau sombre translucide / feuille mobile,
   réponses rapides, indicateur d'écriture, nouvelle conversation, Échap, focus piégé, `aria-live`.

@@ -477,7 +477,7 @@ export default {
     ],
   },
   contact: {
-    title: 'Contact — FADEKIT',
+    title: 'Contact us — FADEKIT',
     description: 'Contact the FADEKIT team about the Studio, a pack, a custom quote or a request about your data.',
     h1: 'Contact us',
     lead: 'A question, a pack you like or a custom need? Write to us: we reply personally by e-mail.',

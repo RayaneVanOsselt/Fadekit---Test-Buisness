@@ -191,6 +191,26 @@
   </div>
 </section>
 
+{#- ===== Testimonials: rendered only when real, consented ones exist (src/config/testimonials.mjs) ===== -#}
+{%- if testimonials.length %}
+<section class="section section--line" aria-labelledby="testimonials-title">
+  <div class="container">
+    <div class="section-head stack">
+      {{ ui.eyebrow(t.home.testimonials.eyebrow) }}
+      <h2 id="testimonials-title" data-reveal>{{ t.home.testimonials.title }}</h2>
+    </div>
+    <div class="testimonials">
+      {%- for x in testimonials %}
+      <figure class="testimonial card" data-reveal>
+        <blockquote><p>{{ x.quote[lang] }}</p></blockquote>
+        <figcaption><strong>{{ x.author }}</strong>{% if x.salon %} · {{ x.salon }}{% endif %}{% if x.city %}, {{ x.city }}{% endif %}</figcaption>
+      </figure>
+      {%- endfor %}
+    </div>
+  </div>
+</section>
+{%- endif %}
+
 {#- ===== FAQ ===== -#}
 <section class="section section--line" aria-labelledby="faq-title">
   <div class="container">

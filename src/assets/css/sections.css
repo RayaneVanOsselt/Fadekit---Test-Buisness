@@ -1486,3 +1486,42 @@
   align-items: flex-start;
   gap: 6px;
 }
+
+/* Testimonials (only rendered with real, consented reviews) */
+.testimonials {
+  display: grid;
+  gap: var(--gap);
+}
+
+@media (min-width: 800px) {
+  .testimonials {
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  }
+}
+
+.testimonial {
+  display: grid;
+  gap: var(--sp-4);
+  margin: 0;
+}
+
+.testimonial blockquote {
+  margin: 0;
+  font-size: var(--fs-md);
+  line-height: var(--lh-snug);
+}
+
+.testimonial blockquote p::before {
+  content: '“';
+  color: var(--c-accent);
+}
+
+.testimonial blockquote p::after {
+  content: '”';
+  color: var(--c-accent);
+}
+
+.testimonial figcaption {
+  color: var(--c-muted);
+  font-size: var(--fs-sm);
+}

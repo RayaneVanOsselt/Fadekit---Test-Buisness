@@ -379,7 +379,7 @@ export default {
     premiumLoading: 'Vérification de votre accès…',
   },
   faq: {
-    title: 'FAQ — FADEKIT',
+    title: 'Questions fréquentes — FADEKIT',
     description: 'Réponses sur le Studio FADEKIT, les packs, la licence et la confidentialité.',
     h1: 'Questions fréquentes',
     lead: 'Vous ne trouvez pas votre réponse ? Écrivez-nous via la page contact.',
@@ -397,7 +397,7 @@ export default {
     ],
   },
   contact: {
-    title: 'Contact — FADEKIT',
+    title: 'Nous contacter — FADEKIT',
     description: 'Contactez l’équipe FADEKIT pour une question sur le Studio, un pack, un devis sur mesure ou une demande liée à vos données.',
     h1: 'Nous contacter',
     lead: 'Une question, un pack qui vous intéresse ou un besoin sur mesure ? Écrivez-nous : nous vous répondons personnellement par e-mail.',

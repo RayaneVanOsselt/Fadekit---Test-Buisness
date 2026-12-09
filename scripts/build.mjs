@@ -18,6 +18,7 @@ import { routes, specialPages, legalOrder } from '../src/config/routes.mjs';
 import fr from '../src/i18n/fr.mjs';
 import { frenchTypoDeep } from './lib/typo.mjs';
 import { buildKnowledge } from './lib/assistant-knowledge.mjs';
+import testimonialsSrc from '../src/config/testimonials.mjs';
 import en from '../src/i18n/en.mjs';
 import { PRODUCTS, CURRENCY, formatPrice, isSellable } from '../shared/catalog.js';
 import freeTemplates from '../templates/free/index.mjs';
@@ -228,6 +229,8 @@ export async function build({ quiet = false } = {}) {
       legalOrder,
       products,
       showStatus: true,
+      // Only real, consented testimonials are rendered (see src/config/testimonials.mjs)
+      testimonials: testimonialsSrc.filter((x) => x.consent === true && x.quote?.[lang] && x.author),
       galleryTemplates: catalog,
       galleryCategories: categories,
       packTemplates: route.data?.sku === 'SOCIAL' ? catalog.filter((c) => c.tier === 'social' || c.tier === 'free') : [],
@@ -357,7 +360,17 @@ function jsonLd(lang, t) {
   return {
     '@context': 'https://schema.org',
     '@graph': [
-      { '@type': 'Organization', '@id': `${site.siteUrl}/#org`, name: 'FADEKIT', url: `${site.siteUrl}/`, logo: `${site.siteUrl}/assets/img/brand/icon-512.png` },
+      {
+        '@type': 'Organization',
+        '@id': `${site.siteUrl}/#org`,
+        name: 'FADEKIT',
+        url: `${site.siteUrl}/`,
+        logo: `${site.siteUrl}/assets/img/brand/icon-512.png`,
+        description: t.meta.description,
+        areaServed: { '@type': 'Country', name: 'BE' },
+        knowsLanguage: ['fr', 'en'],
+        ...(Object.values(site.social ?? {}).some(Boolean) ? { sameAs: Object.values(site.social).filter(Boolean) } : {}),
+      },
       { '@type': 'WebSite', '@id': `${site.siteUrl}/#site`, name: 'FADEKIT', url: `${site.siteUrl}/`, inLanguage: lang, description: t.meta.description, publisher: { '@id': `${site.siteUrl}/#org` } },
     ],
   };
