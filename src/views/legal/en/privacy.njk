@@ -3,21 +3,23 @@
 <p>The controller is the operator of FADEKIT, identified in the <a href="{{ url('legal-notice') }}">legal notice</a>. <span class="todo">[TO COMPLETE]</span> For any data request, use the <a href="{{ url('contact') }}">contact page</a> (topic “My data”).</p>
 <h2>The Studio: your images stay on your device</h2>
 <p>Images you import into the Studio are processed locally in your browser and never uploaded. Your drafts’ text and colours are saved in your browser’s local storage, on your device only; you can clear them from the Studio at any time.</p>
+<h2>The “Any questions?” assistant</h2>
+<p>The site’s assistant runs entirely in your browser, from a set of answers written in advance: it is not artificial intelligence and your questions are sent to no server and no third-party service. The conversation is kept in the tab’s memory (session storage) and disappears when you close it; the “New conversation” button clears it at once. If you choose to make a request from the assistant, the recommended pack and a short summary are copied into the contact form, which you review before sending.</p>
 <h2>Data, purposes and legal bases</h2>
 <p>No sales are open yet: FADEKIT processes no order or payment data.</p>
 <table>
   <thead><tr><th>Data</th><th>Purpose</th><th>Legal basis</th><th>Retention</th></tr></thead>
   <tbody>
-    <tr><td>Contact form: first name, e-mail address, topic, message, language, date</td><td>Answer your request</td><td>Consent (checkbox) / pre-contractual steps</td><td>3 years after the last exchange <span class="todo">[TO VALIDATE]</span></td></tr>
+    <tr><td>Contact form: first name, e-mail address, salon name and phone (optional), pack of interest, topic, message, language, date and the site page you wrote from</td><td>Answer your request and confirm by e-mail that it was received</td><td>Consent (checkbox) / pre-contractual steps</td><td>3 years after the last exchange <span class="todo">[TO VALIDATE]</span></td></tr>
     <tr><td>“Notify me at launch” list: e-mail address, pack of interest, language, date</td><td>Tell you once when sales open</td><td>Consent, withdrawable at any time</td><td>Up to 12 months after sales open, or until you ask for deletion <span class="todo">[TO VALIDATE]</span></td></tr>
-    <tr><td>Cryptographic fingerprint of the e-mail address typed in a form (never the address itself)</td><td>Limit repeated submissions and spam</td><td>Legitimate interest</td><td>10 minutes</td></tr>
+    <tr><td>Cryptographic fingerprint of the e-mail address typed in a form (never the address itself)</td><td>Limit repeated submissions and spam, send only one acknowledgment at a time</td><td>Legitimate interest</td><td>10 minutes (rate limiting) and 6 hours (acknowledgment)</td></tr>
   </tbody>
 </table>
-<p>We use no advertising trackers or audience analytics.</p>
+<p>We use no advertising trackers or audience analytics. The confirmation e-mail you receive after a request contains no advertising and no tracking link.</p>
 <h2>Recipients and processors</h2>
 <ul>
   <li><strong>GitHub, Inc.</strong> (United States) — website hosting (GitHub Pages). Like any host, GitHub may keep technical logs (including IP addresses) for service security.</li>
-  <li><strong>Google</strong> (Google Apps Script, Google Sheets, Gmail) — receiving the forms, storing them in the publisher’s tracking sheet and e-mailing contact messages and sign-ups to the publisher.</li>
+  <li><strong>Google</strong> (Google Apps Script, Google Sheets, Gmail) — receiving the forms, storing them in the publisher’s tracking sheet, notifying the publisher by e-mail and sending a confirmation e-mail to people who use the contact form.</li>
 </ul>
 <p>These providers may process data outside the European Union under appropriate safeguards (EU-US Data Privacy Framework adequacy decision or standard contractual clauses). <span class="todo">[TO CHECK before launch]</span></p>
 <h2>Your rights</h2>

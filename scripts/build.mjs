@@ -131,6 +131,14 @@ export async function build({ quiet = false } = {}) {
     return new nunjucks.runtime.SafeString(esc.replace(/\[(À COMPLÉTER|TO COMPLETE)\]/g, '<span class="todo">[$1]</span>'));
   });
 
+  // Turn the privacy-policy phrase of a consent sentence into the link (FR text after the NBSP pass).
+  env.addFilter('privacyLink', (v, href) => {
+    const esc = nunjucks.lib.escape(String(v ?? ''));
+    const link = (m) => `<a href="${nunjucks.lib.escape(href)}">${m}</a>`;
+    const out = esc.replace(/politique de confidentialité|privacy policy/, link);
+    return new nunjucks.runtime.SafeString(out === esc ? `${esc} ${link(nunjucks.lib.escape(href.includes('/en/') ? 'Privacy' : 'Confidentialité'))}` : out);
+  });
+
   const bootScript = "document.documentElement.classList.replace('no-js','js');";
   const bootHash = sha(bootScript).toString('base64');
   // Forms endpoint (Apps Script Web App). Its POST answer is redirected to script.googleusercontent.com.

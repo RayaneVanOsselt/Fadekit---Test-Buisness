@@ -23,7 +23,7 @@ test('free templates work without any code; premium is locked and points to the 
   await expect(page.locator('[data-locked-cta]')).toHaveAttribute('href', /packs\/social\/#waitlist$/);
 });
 
-test('contact form: sent to Apps Script as a simple text/plain POST, success shown', async ({ page }) => {
+test('contact form: sent to Apps Script as a simple text/plain POST, then the thank-you page', async ({ page }) => {
   const calls = await fakeAppsScript(page);
   await page.goto('/contact/');
   const form = page.locator('[data-api-form="contact"]');
@@ -33,15 +33,47 @@ test('contact form: sent to Apps Script as a simple text/plain POST, success sho
 
   await form.locator('#ct-name').fill('Sami');
   await form.locator('#ct-email').fill('sami@example.com');
+  await form.locator('#ct-phone').fill('pas un numéro');
+  await form.locator('#ct-phone').blur();
+  await expect(form.locator('#ct-phone')).toHaveAttribute('aria-invalid', 'true'); // live validation
+  await form.locator('#ct-phone').fill('0470 12 34 56');
+  await expect(form.locator('#ct-phone')).not.toHaveAttribute('aria-invalid', 'true');
   await form.locator('#ct-topic').selectOption('packs');
   await form.locator('#ct-msg').fill('Bonjour, quand sort le Social Pack ?');
   await form.locator('input[name="consent"]').check();
-  await form.locator('[type="submit"]').click();
-  await expect(form.locator('[data-form-sent]')).toBeVisible();
+  const submit = form.locator('[type="submit"]');
+  await submit.click();
+  await submit.click({ force: true, trial: false }).catch(() => {}); // double click: ignored
+  await expect(page).toHaveURL(/\/merci\/$/);
+  await expect(page.locator('h1')).toContainText('Merci');
   expect(calls).toHaveLength(1);
   expect(calls[0].method).toBe('POST');
   expect(calls[0].contentType).toMatch(/^text\/plain/);
-  expect(calls[0].body).toMatchObject({ kind: 'contact', name: 'Sami', email: 'sami@example.com', topic: 'packs', consent: true, lang: 'fr', website: '' });
+  expect(calls[0].body).toMatchObject({ kind: 'contact', name: 'Sami', email: 'sami@example.com', phone: '0470 12 34 56', pack: 'NONE', topic: 'packs', consent: true, lang: 'fr', website: '' });
+  expect(calls[0].body.elapsed).toBeGreaterThanOrEqual(2000); // minimum delay respected before sending
+});
+
+test('"Choisir ce pack" opens the request form with the pack already selected', async ({ page }) => {
+  await page.goto('/packs/');
+  await page.locator('a[data-choose-pack][href*="pack=growth"]').first().click();
+  await expect(page).toHaveURL(/\/contact\/\?pack=growth#demande$/);
+  await expect(page.locator('#ct-pack')).toHaveValue('PRO');
+  await expect(page.locator('#ct-topic')).toHaveValue('packs');
+});
+
+test('contact form: server error shows a clear message and the form stays filled', async ({ page }) => {
+  await fakeAppsScript(page, { ok: false, error: 'server' });
+  await page.goto('/en/contact/?pack=sur-mesure');
+  const form = page.locator('[data-api-form="contact"]');
+  await expect(form.locator('#ct-pack')).toHaveValue('CUSTOM');
+  await form.locator('#ct-name').fill('John');
+  await form.locator('#ct-email').fill('john@example.com');
+  await form.locator('#ct-msg').fill('Hello, I would like a custom quote.');
+  await form.locator('input[name="consent"]').check();
+  await form.locator('[type="submit"]').click();
+  await expect(form.locator('[data-form-error]')).toHaveText(/Something went wrong/);
+  await expect(form.locator('#ct-msg')).toHaveValue('Hello, I would like a custom quote.');
+  await expect(page).toHaveURL(/\/en\/contact\//);
 });
 
 test('waitlist on a pack page: sign-up sent with the pack, rate-limit message shown', async ({ page }) => {

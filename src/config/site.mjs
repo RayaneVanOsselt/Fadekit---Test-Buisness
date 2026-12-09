@@ -50,5 +50,5 @@ export default {
     tiktok: null,
   },
   /** Version of the legal documents (shown on pages and stored with consents). */
-  legalVersion: '2026-12-07-draft',
+  legalVersion: '2026-12-09-draft',
 };

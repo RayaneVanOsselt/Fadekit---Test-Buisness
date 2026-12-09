@@ -24,8 +24,9 @@ export function setFieldError(input, message) {
   }
 }
 
-/** Validate inputs carrying `required`, `type=email`, `minlength`, `pattern`; message from data-error. */
-export function validate(inputs) {
+/** Validate inputs carrying `required`, `type=email`, `minlength`, `pattern`; message from data-error.
+ *  `focus`: move focus to the first invalid field (on submit; not during live validation). */
+export function validate(inputs, focus = true) {
   let first = null;
   for (const input of inputs) {
     const v = input.type === 'checkbox' ? input.checked : input.value.trim();
@@ -37,7 +38,7 @@ export function validate(inputs) {
     setFieldError(input, bad ? input.dataset.error || '' : '');
     if (bad && !first) first = input;
   }
-  first?.focus();
+  if (focus) first?.focus();
   return !first;
 }
 

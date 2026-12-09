@@ -1,5 +1,23 @@
 # Journal des modifications
 
+## 2026-12-09 — Lot 2 : formulaire de contact et e-mails (Apps Script version 5)
+- Formulaire : champ « Pack souhaité » (dont « Je ne sais pas encore, conseillez-moi »), pré-rempli par
+  `?pack=` (boutons « Choisir ce pack ») ou par l'assistant ; nom du salon et téléphone/WhatsApp facultatifs.
+- Validation en direct accessible (à la sortie du champ, puis à chaque frappe une fois l'erreur affichée).
+- Anti-spam : champ piège + délai minimum (le script ignore un formulaire envoyé en moins de 2 s ; un humain
+  très rapide attend simplement un instant) + double clic bloqué. Bouton « Envoi en cours… » avec indicateur.
+- Succès : page `merci/` (`en/thank-you/`) avec les prochaines étapes. Erreur : message clair (+ lien e-mail de
+  secours dès qu'une adresse publique validée est configurée).
+- Notification interne : objet `Nouvelle demande · {pack} · {prénom}`, logo, badge du pack, tableau complet,
+  boutons Répondre / Appeler / WhatsApp, Reply-To = visiteur.
+- Nouveau : accusé de réception au visiteur, dans sa langue, en vouvoiement, contenu fixe (aucune copie du message),
+  une fois par adresse et par 6 h, priorité du quota à la notification, désactivable (`SEND_ACK=false`).
+- E-mails : tableaux, styles en ligne, 600 px, boutons compatibles Outlook, mode sombre, preheader, version texte,
+  typographie française. Aperçus générés : `npm run emails:preview` → `emails/`.
+- Feuille *Messages* : colonnes Salon, Téléphone, Pack, Page d'origine.
+- Confidentialité et cookies FR/EN mis à jour ; pages légales FR au vouvoiement.
+- Tests Apps Script : 24.
+
 ## 2026-12-07 (nuit) — Accents abîmés dans les e-mails (Apps Script version 4)
 - Cause : le code avait été copié avec `pbcopy` dans un terminal sans locale UTF-8, qui lit le fichier en Mac Roman
   (« é » → « √© »). Le code collé dans Apps Script, donc les e-mails, menus, onglets et en-têtes, étaient abîmés.

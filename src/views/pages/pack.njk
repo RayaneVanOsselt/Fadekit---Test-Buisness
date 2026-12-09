@@ -87,7 +87,7 @@
             <label class="field__label" for="wl-email">{{ w.email }}</label>
             <input class="input" id="wl-email" name="email" type="email" inputmode="email" autocomplete="email" required maxlength="254" data-error="{{ w.errors.email }}" />
           </div>
-          <label class="check"><input type="checkbox" name="consent" required data-error="{{ w.errors.consent }}" /><span class="small">{{ w.consent }} <a href="{{ url('privacy') }}">{{ t.legalNav.privacy }}</a></span></label>
+          <label class="check"><input type="checkbox" name="consent" required data-error="{{ w.errors.consent }}" /><span class="small">{{ w.consent | privacyLink(url('privacy')) }}</span></label>
           <input class="hp-field" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
           <div class="notice notice--error" role="alert" data-form-error hidden></div>
           <div data-form-sent hidden>{{ ui.notice(w.sent, 'success', 'check') }}</div>
