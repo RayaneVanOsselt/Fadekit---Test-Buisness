@@ -49,6 +49,8 @@ export default {
     instagram: null,
     tiktok: null,
   },
+  /** Local "Une question ?" assistant (no AI, no server). false = hidden. See docs/ASSISTANT.md. */
+  assistant: true,
   /** Home page intro animation (once per visit, ≤ 2.2 s, never with "reduce motion"). false = off. See docs/ANIMATION-INTRO.md. */
   intro: true,
   /** Version of the legal documents (shown on pages and stored with consents). */

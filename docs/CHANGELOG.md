@@ -1,5 +1,16 @@
 # Journal des modifications
 
+## 2026-12-09 — Lot 4 : assistant « Une question ? » (Fade), local et sans IA
+- Bouton flottant (réduit au défilement, une pulsation à 8 s), panneau sombre translucide / feuille mobile,
+  réponses rapides, indicateur d'écriture, nouvelle conversation, Échap, focus piégé, `aria-live`.
+- Base de connaissances `src/assistant/connaissances.json` → `assets/assistant/connaissances.{fr,en}.json` au build,
+  avec les prix du catalogue et les textes i18n (aucun prix inventé ; liens et traductions vérifiés au build).
+- Conseil d'un pack en 2–3 questions → « Faire ma demande avec le pack X » pré-remplit le formulaire (pack + résumé).
+- Hors sujet recentré, détournement refusé, données personnelles signalées, réponse courte en néerlandais,
+  mode secours (FAQ + contact) si les fichiers ne se chargent pas. Rendu sans `innerHTML`.
+- Chargement à la demande (bouton ≈ 2 Ko), conversation en `sessionStorage` uniquement, absent du Studio.
+- Désactivable : `assistant: false`. Doc : `docs/ASSISTANT.md`. Tests : unitaires 10, navigateur 22.
+
 ## 2026-12-09 — Lot 3 : animation d'entrée « Révélation signature »
 - Accueil FR/EN, une fois par visite, 2,2 s maximum (retrait forcé à 4 s) : logo dessiné au trait, nom lettre par
   lettre, fermeture circulaire sur le logo de l'en-tête pendant que le titre monte mot à mot.

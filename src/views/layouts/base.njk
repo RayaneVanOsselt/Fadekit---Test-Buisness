@@ -60,5 +60,9 @@
     {% include "partials/footer.njk" %}
     {%- endif %}
     <div class="toast-region" aria-live="polite" aria-atomic="false" data-toasts></div>
+    {%- if assistantData %}
+    <script type="application/json" id="fk-assistant">{{ assistantData | safe }}</script>
+    <script type="module" src="{{ asset('js/assistant/launcher.js') }}"></script>
+    {%- endif %}
   </body>
 </html>
