@@ -1417,6 +1417,28 @@
   background: rgba(217, 250, 99, 0.05);
 }
 
+.compare thead .th-tone {
+  box-shadow: inset 0 3px 0 var(--tone);
+}
+
+/* Pack detail pages: each page carries its pack colour (see .tone--* in components.css) */
+.pack-hero {
+  background: radial-gradient(70% 140% at 90% 0%, color-mix(in srgb, var(--tone) 12%, transparent), transparent 70%);
+  box-shadow: inset 0 3px 0 var(--tone);
+}
+.tone--custom .pack-hero {
+  background:
+    radial-gradient(70% 140% at 90% 0%, color-mix(in srgb, var(--tone) 8%, transparent), transparent 70%),
+    var(--pack-mesure);
+}
+.pack-page .breadcrumb [aria-current] {
+  color: var(--tone);
+}
+.pack-aside__talk {
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--c-border);
+}
+
 .tpl__ph {
   position: absolute;
   inset: 0;

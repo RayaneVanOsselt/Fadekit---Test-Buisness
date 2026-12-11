@@ -7,6 +7,8 @@ export const routes = [
   { id: 'packs', view: 'pages/packs.njk', path: { fr: 'packs/', en: 'en/packs/' }, priority: 0.9 },
   { id: 'pack-social', view: 'pages/pack.njk', data: { sku: 'SOCIAL' }, path: { fr: 'packs/social/', en: 'en/packs/social/' }, priority: 0.9 },
   { id: 'pack-growth', view: 'pages/pack.njk', data: { sku: 'PRO' }, path: { fr: 'packs/growth/', en: 'en/packs/growth/' }, priority: 0.8 },
+  { id: 'pack-elite', view: 'pages/pack.njk', data: { sku: 'ELITE' }, path: { fr: 'packs/elite/', en: 'en/packs/elite/' }, priority: 0.6 },
+  { id: 'pack-custom', view: 'pages/pack.njk', data: { sku: 'CUSTOM' }, path: { fr: 'packs/sur-mesure/', en: 'en/packs/custom/' }, priority: 0.6 },
   { id: 'studio', view: 'pages/studio.njk', path: { fr: 'studio/', en: 'en/studio/' }, priority: 0.9, studio: true },
   { id: 'faq', view: 'pages/faq.njk', path: { fr: 'faq/', en: 'en/faq/' }, priority: 0.6 },
   { id: 'contact', view: 'pages/contact.njk', path: { fr: 'contact/', en: 'en/contact/' }, priority: 0.4 },

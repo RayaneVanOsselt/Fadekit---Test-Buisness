@@ -5,11 +5,29 @@
 {%- set pt = t.products[sku] -%}
 {%- set isSocial = sku == 'SOCIAL' -%}
 {%- set d = t.pack.deliverables -%}
+{#- One page per pack. Each pack keeps its own colour everywhere (tokens.css: --pack-*):
+    tone = scope class (accent replaced by the pack colour), plan = card variant used on the Packs page. -#}
+{%- set cfgs = {
+  'SOCIAL': { 'slug': 'social', 'tone': 'social', 'plan': 'entree', 'lead': t.pack.socialLead, 'who': t.pack.socialWho,
+    'items': [['layers', d.templates20], ['text', d.captions30], ['file', d.usageGuide], ['image', d.png]],
+    'facts': ['formats', 'compat', 'access', 'license', 'support', 'availability'] },
+  'PRO': { 'slug': 'growth', 'tone': 'pro', 'plan': 'reco', 'lead': t.pack.growthLead, 'who': t.pack.growthWho,
+    'items': [['layers', d.templates60], ['file', d.ebook], ['calendar', d.calendar], ['video', d.scripts], ['calc', d.calculator], ['heart', d.loyalty], ['text', d.captions30], ['image', d.png]],
+    'facts': ['formats', 'compat', 'access', 'license', 'support', 'availability'] },
+  'ELITE': { 'slug': 'elite', 'tone': 'elite', 'plan': 'premium', 'lead': t.pack.eliteLead, 'who': t.pack.eliteWho,
+    'items': [['layers', d.allGrowth], ['palette', d.custom10], ['image', d.png]],
+    'facts': ['formats', 'compat', 'license', 'support', 'phase2'] },
+  'CUSTOM': { 'slug': 'sur-mesure', 'tone': 'custom', 'plan': 'mesure', 'lead': t.pack.customLead, 'who': t.pack.customWho,
+    'items': [['sliders', d.brief], ['mail', d.call], ['file', d.quote]],
+    'facts': ['formats', 'license', 'support', 'quote'] }
+} -%}
+{%- set cfg = cfgs[sku] -%}
 {% block scripts %}
     <script type="module" src="{{ asset('js/forms.js') }}"></script>
 {% endblock %}
 {% block main %}
-<section class="page-hero">
+<div class="pack-page tone--{{ cfg.tone }}" data-pack-page="{{ cfg.slug }}">
+<section class="page-hero pack-hero">
   <div class="container">
     <ol class="breadcrumb">
       <li><a href="{{ url('home') }}">{{ t.nav.home }}</a></li>
@@ -17,34 +35,32 @@
       <li aria-current="page">{{ pt.name }}</li>
     </ol>
     <div class="cluster">
-      {%- if p.status == 'preparing' %}<span class="badge badge--warning">{{ pt.badge }}</span>{% else %}<span class="badge badge--accent">{{ pt.badge }}</span>{% endif %}
+      <span class="badge badge--accent">{{ pt.badge if isSocial else (pt.priceLabel if sku == 'CUSTOM' else pt.level) }}</span>
+      {%- if p and p.status == 'preparing' %}<span class="badge badge--warning">{{ pt.badge }}</span>{% elif p and p.status == 'phase2' %}<span class="badge badge--outline">{{ pt.badge }}</span>{% endif %}
     </div>
     <h1>{{ pt.name }}</h1>
-    <p class="lead">{{ t.pack.socialLead if isSocial else t.pack.growthLead }}</p>
+    <p class="lead">{{ cfg.lead }}</p>
   </div>
 </section>
 
 <section class="section">
   <div class="container pack-layout">
     <div class="stack stack--lg">
-      {%- if p.status == 'preparing' %}
+      {%- if p and p.status == 'preparing' %}
       {{ ui.notice(t.pack.preparingNotice, 'warning', 'alert') }}
+      {%- elif p and p.status == 'phase2' %}
+      {{ ui.notice(t.pack.phase2Notice, 'info', 'info') }}
       {%- endif %}
 
       <h2 class="h3-size">{{ t.pack.included }}</h2>
       <ul class="deliverables">
-        {%- if isSocial %}
-        {%- set items = [['layers', d.templates20], ['text', d.captions30], ['file', d.usageGuide], ['image', d.png]] %}
-        {%- else %}
-        {%- set items = [['layers', d.templates60], ['file', d.ebook], ['calendar', d.calendar], ['video', d.scripts], ['calc', d.calculator], ['heart', d.loyalty], ['text', d.captions30], ['image', d.png]] %}
-        {%- endif %}
-        {%- for it in items %}
+        {%- for it in cfg.items %}
         <li data-reveal><span class="ico-box">{{ ui.icon(it[0]) }}</span><div><strong>{{ it[1].title }}</strong><span>{{ it[1].text }}</span></div></li>
         {%- endfor %}
       </ul>
 
       <h2 class="h3-size">{{ t.pack.whoFor }}</h2>
-      <p class="muted">{{ t.pack.socialWho if isSocial else t.pack.growthWho }}</p>
+      <p class="muted">{{ cfg.who }}</p>
 
       {%- if packTemplates.length %}
       <h2 class="h3-size">{{ t.pack.previews }}</h2>
@@ -58,29 +74,39 @@
 
       <h2 class="h3-size">{{ t.pack.facts }}</h2>
       <dl class="facts">
-        {%- for key, row in t.pack.factRows %}
+        {%- for key in cfg.facts %}{%- set row = t.pack.factRows[key] %}
         <div><dt>{{ row.label }}</dt><dd>{{ row.value }}{% if key == 'license' %} <a class="link" href="{{ url('license') }}">{{ t.legalNav.license }}&nbsp;→</a>{% endif %}</dd></div>
         {%- endfor %}
       </dl>
     </div>
 
     <aside class="pack-aside">
-      <div class="card plan spotlight plan--{{ 'entree' if isSocial else 'reco' }}{% if not isSocial %} beam{% endif %}">
-        {%- if not isSocial %}<span class="beam__ring" aria-hidden="true"></span>{% endif %}
+      <div class="card plan spotlight plan--{{ cfg.plan }}{% if sku == 'PRO' %} beam{% endif %}">
+        {%- if sku == 'PRO' %}<span class="beam__ring" aria-hidden="true"></span>{% endif %}
         <p class="plan__level">{{ pt.level }}</p>
         <div class="plan__head"><h2 class="plan__name">{{ pt.name }}</h2></div>
         <p class="plan__ideal"><strong>{{ t.offer.idealFor }}</strong> {{ pt.idealFor }}</p>
-        <div class="plan__price"><strong>{{ p.priceDisplay }}</strong><span>{{ t.common.perUnit }}</span></div>
+        <div class="plan__price">
+          {%- if p %}<strong>{{ p.priceDisplay }}</strong><span>{{ t.common.perUnit }}</span>
+          {%- else %}<strong class="plan__quote">{{ pt.priceLabel }}</strong>{% endif %}
+        </div>
         <p class="plan__desc">{{ pt.tagline }}</p>
         {%- if pt.includesPrev %}<p class="plan__prev">{{ pt.includesPrev }}</p>{% endif %}
         <ul class="plan__list">
           {%- for f in pt.features %}<li>{{ ui.icon('check') }}<span>{{ f | todo }}</span></li>{% endfor %}
         </ul>
-        {{ ui.btn(t.cta.choose, url('contact') + '?pack=' + ('social' if isSocial else 'growth') + '#demande', '' if not isSocial else 'secondary', '', 'arrow-right', 'data-choose-pack="' + ('social' if isSocial else 'growth') + '"') }}
+        {{ ui.btn(t.cta.quote if sku == 'CUSTOM' else t.cta.choose, url('contact') + '?pack=' + cfg.slug + '#demande', '' if sku == 'PRO' or sku == 'CUSTOM' else 'secondary', '', 'arrow-right', 'data-choose-pack="' + cfg.slug + '"') }}
+        {%- if pt.note %}<p class="plan__note">{{ pt.note }}</p>{% endif %}
         {%- set w = t.waitlist %}
+        {%- if sku == 'CUSTOM' %}
+        <div class="stack stack--sm pack-aside__talk">
+          <h3 class="waitlist__title">{{ t.pack.customAside.title }}</h3>
+          <p class="small muted">{{ t.pack.customAside.text }}</p>
+        </div>
+        {%- else %}
         <form class="waitlist" id="waitlist" data-api-form="waitlist" novalidate>
           <h3 class="waitlist__title">{{ w.title }}</h3>
-          <p class="small muted">{{ w.text | replace('{pack}', pt.name) }}{% if p.status == 'preparing' %} {{ pt.note }}{% endif %}</p>
+          <p class="small muted">{{ w.text | replace('{pack}', pt.name) }}</p>
           <div data-form-offline hidden>{{ ui.notice(w.offline, 'info', 'info') }}</div>
           <input type="hidden" name="pack" value="{{ sku }}" />
           <div class="field">
@@ -93,6 +119,7 @@
           <div data-form-sent hidden>{{ ui.notice(w.sent, 'success', 'check') }}</div>
           <p>{{ ui.button(w.submit, '', '', 'arrow-right', 'submit', 'data-full') }}</p>
         </form>
+        {%- endif %}
         <div class="plan__cta">
           {{ ui.btn(t.cta.openStudio, url('studio'), 'secondary', '', 'arrow-right') }}
         </div>
@@ -101,4 +128,5 @@
     </aside>
   </div>
 </section>
+</div>
 {% endblock %}

@@ -692,3 +692,9 @@
     transition: none;
   }
 }
+
+/* Locked template: the call to action takes the colour of the pack it belongs to */
+.studio__locked[data-tier='social'] {
+  --c-accent: var(--pack-entree);
+  --c-accent-hover: color-mix(in srgb, var(--pack-entree) 78%, #fff);
+}

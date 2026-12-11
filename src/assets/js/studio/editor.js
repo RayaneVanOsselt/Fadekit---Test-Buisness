@@ -148,7 +148,7 @@ function buildLibrary() {
         box.append(liveThumb(app.templates.get(meta.id)));
       }
       const badge = document.createElement('span');
-      badge.className = `badge${meta.tier === 'free' ? ' badge--accent' : ''}`;
+      badge.className = `badge${meta.tier === 'free' ? ' badge--accent' : ` badge--tier-${meta.tier}`}`;
       badge.textContent = meta.tier === 'free' ? T.freeLabel : open ? '✓' : T.tiers[meta.tier];
       box.append(badge);
       if (!open) {
@@ -242,6 +242,7 @@ function showLocked(meta) {
   const packName = T.packs[meta.tier] ?? T.tiers[meta.tier];
   el.lockedText.textContent = fmt(T.lockedText, { pack: packName });
   el.lockedCta.href = `${meta.tier === 'pro' ? DATA.urls.pro : DATA.urls.social}#waitlist`;
+  el.locked.dataset.tier = meta.tier;
   el.locked.hidden = false;
   setFormDisabled(true);
   el.messages.replaceChildren();

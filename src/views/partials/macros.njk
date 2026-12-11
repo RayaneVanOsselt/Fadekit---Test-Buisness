@@ -86,9 +86,8 @@
   </ul>
   <div class="plan__cta">
     {{ btn(t.cta.quote if sku == 'CUSTOM' else t.cta.choose, url('contact') + '?pack=' + slug + '#demande', '' if featured else 'secondary', '', 'arrow-right', 'data-choose-pack="' + slug + '"') }}
-    {%- if sku == 'SOCIAL' or sku == 'PRO' %}
-    <a class="plan__more link" href="{{ url('pack-social') if sku == 'SOCIAL' else url('pack-growth') }}">{{ t.offer.detail }}<span class="visually-hidden"> — {{ pt.name }}</span></a>
-    {%- endif %}
+    {%- set detailRoute = {'SOCIAL': 'pack-social', 'PRO': 'pack-growth', 'ELITE': 'pack-elite', 'CUSTOM': 'pack-custom'}[sku] %}
+    <a class="plan__more link" href="{{ url(detailRoute) }}">{{ t.offer.detail }}<span class="visually-hidden"> — {{ pt.name }}</span></a>
     {%- if pt.note %}<p class="plan__note">{{ pt.note }}</p>{% endif %}
   </div>
 </article>
@@ -104,7 +103,7 @@
     <span class="tpl__ph" aria-hidden="true">{{ fadeBars(5, false) }}</span>
     {%- endif %}
     {%- if tpl.tier == 'free' %}<span class="tpl__badge badge badge--accent">{{ t.common.free }}</span>
-    {%- else %}<span class="tpl__badge badge">{{ t.tiers[tpl.tier] }}</span><span class="tpl__lock" title="{{ t.studio.lockedLabel }}">{{ icon('lock') }}</span>{% endif %}
+    {%- else %}<span class="tpl__badge badge badge--tier-{{ tpl.tier }}">{{ t.tiers[tpl.tier] }}</span><span class="tpl__lock" title="{{ t.studio.lockedLabel }}">{{ icon('lock') }}</span>{% endif %}
   </div>
   <div>
     <p class="tpl__name">{{ tpl.name[lang] }}</p>
