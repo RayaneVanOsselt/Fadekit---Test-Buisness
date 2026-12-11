@@ -76,7 +76,7 @@ l'URL écrite dans `site.mjs`, par exemple pour passer à un autre déploiement 
 Après chaque changement du code dans l'éditeur Apps Script : *Déployer* › *Gérer les déploiements* › ✏️ ›
 Version : **Nouvelle version** › *Déployer*. L'URL ne change pas. Sans cette étape, le site continue d'utiliser l'ancienne version.
 
-**Mettre à jour vers une nouvelle version de `Code.js`** (par exemple la version 5 du 2026-12-09) :
+**Mettre à jour vers une nouvelle version de `Code.js`** (par exemple la version 6 du 2026-12-11 : liste d'attente Elite Custom enregistrée à part) :
 1. Dans le terminal du projet : `npm run apps-script:copy` (doit afficher ✓ … accents intact).
 2. Éditeur Apps Script › `Code.gs` › tout sélectionner (Cmd+A) › coller (Cmd+V) › enregistrer.
 3. Recharge la feuille › menu **FADEKIT** › *Installer / vérifier* (ajoute les nouvelles colonnes, répare aussi les

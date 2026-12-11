@@ -205,3 +205,35 @@ test('smallest phones (320 px): menu button on screen, legal tables scroll insid
     expect(r.toggle, p).toBeLessThanOrEqual(320);
   }
 });
+
+test('every pack has its own page in its own colour (FR + EN), no horizontal scroll', async ({ page }) => {
+  const packs = [
+    ['/packs/social/', 'Social Pack', 'rgb(92, 200, 240)'],
+    ['/packs/growth/', 'Growth Pro', 'rgb(217, 250, 99)'],
+    ['/packs/elite/', 'Elite Custom', 'rgb(255, 94, 91)'],
+    ['/packs/sur-mesure/', 'Sur mesure', 'rgb(217, 250, 99)'],
+    ['/en/packs/elite/', 'Elite Custom', 'rgb(255, 94, 91)'],
+    ['/en/packs/custom/', 'Custom', 'rgb(217, 250, 99)'],
+  ];
+  for (const [p, name, colour] of packs) {
+    await page.goto(p);
+    await expect(page.locator('h1'), p).toHaveText(name);
+    const r = await page.evaluate(() => ({
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      badge: getComputedStyle(document.querySelector('.pack-hero .badge--accent')).backgroundColor,
+    }));
+    expect(r.overflow, p).toBeLessThanOrEqual(0);
+    expect(r.badge, p).toBe(colour);
+  }
+  // Elite: waitlist recorded for ELITE; Sur mesure: quote request, no waitlist
+  await page.goto('/packs/elite/');
+  await expect(page.locator('#waitlist input[name="pack"]')).toHaveValue('ELITE');
+  await page.goto('/packs/sur-mesure/');
+  await expect(page.locator('#waitlist')).toHaveCount(0);
+  await expect(page.locator('[data-choose-pack="sur-mesure"]')).toHaveAttribute('href', /pack=sur-mesure/);
+  // Every pack card links to its page
+  await page.goto('/packs/');
+  for (const slug of ['social', 'growth', 'elite', 'sur-mesure']) {
+    await expect(page.locator(`[data-pack="${slug}"] .plan__more`)).toHaveAttribute('href', new RegExp(`packs/${slug}/`));
+  }
+});
