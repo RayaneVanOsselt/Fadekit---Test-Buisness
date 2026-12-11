@@ -23,7 +23,7 @@
  * et part au plus une fois par adresse et par 6 h : le formulaire ne peut pas servir de relais de spam.
  */
 
-var VERSION = 5;
+var VERSION = 6;
 
 /** Faux si ce fichier a été collé avec un mauvais encodage : 'é' n’est alors plus le caractère U+00E9. */
 var ENCODING_OK = 'é' === '\u00e9';
@@ -49,8 +49,8 @@ var TOPICS_EN = { question: 'Question about the Studio', packs: 'Packs / launch'
 /** Champ « Pack souhaité » du formulaire de contact (mêmes clés que contact.packs dans src/i18n). */
 var CONTACT_PACKS = { NONE: '', SOCIAL: 'Social Pack', PRO: 'Growth Pro', ELITE: 'Elite Custom', CUSTOM: 'Sur mesure', ADVICE: 'Conseil demandé' };
 var PACK_COLORS = { SOCIAL: '#5CC8F0', PRO: '#D9FA63', ELITE: '#FF5E5B', CUSTOM: '#E4E6DF', ADVICE: '#E4E6DF' };
-var PACKS = { SOCIAL: 'SOCIAL', PRO: 'PRO', ANY: 'TOUS' };
-var PACK_NAMES = { SOCIAL: 'Social Pack', PRO: 'Growth Pro', TOUS: 'tous les packs' };
+var PACKS = { SOCIAL: 'SOCIAL', PRO: 'PRO', ELITE: 'ELITE', ANY: 'TOUS' };
+var PACK_NAMES = { SOCIAL: 'Social Pack', PRO: 'Growth Pro', ELITE: 'Elite Custom', TOUS: 'tous les packs' };
 
 var LIMITS = {
   bodyChars: 8000,

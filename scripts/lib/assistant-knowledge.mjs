@@ -4,7 +4,7 @@
 import { normalize } from '../../src/assets/js/assistant/engine.js';
 
 export const PACK_SLUGS = { SOCIAL: 'social', PRO: 'growth', ELITE: 'elite', CUSTOM: 'sur-mesure', ADVICE: 'conseil' };
-const PACK_ROUTES = { SOCIAL: 'pack-social', PRO: 'pack-growth' };
+const PACK_ROUTES = { SOCIAL: 'pack-social', PRO: 'pack-growth', ELITE: 'pack-elite', CUSTOM: 'pack-custom' };
 const TODO = /\[(?:À COMPLÉTER|TO COMPLETE)[^\]]*\]/;
 
 /**

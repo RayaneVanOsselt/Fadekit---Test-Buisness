@@ -115,7 +115,7 @@ const waitlist = (o = {}) => ({ kind: 'waitlist', email: 'barber@example.com', p
 
 test('doGet answers a health check', () => {
   const s = sandbox();
-  assert.deepEqual(JSON.parse(s.ctx.doGet().text), { ok: true, service: 'fadekit-forms', version: 5, encoding: 'ok' });
+  assert.deepEqual(JSON.parse(s.ctx.doGet().text), { ok: true, service: 'fadekit-forms', version: 6, encoding: 'ok' });
 });
 
 test('badly pasted code (accents read as Mac Roman) is detected and setup() refuses to run', () => {
@@ -220,15 +220,17 @@ test('waitlist: one row per address and pack, duplicates ignored, one e-mail per
   assert.deepEqual(s.post(waitlist({ email: 'BARBER@example.com' })), { ok: true, already: true });
   assert.equal(s.post(waitlist({ pack: 'PRO', email: 'other@example.com' })).ok, true);
   assert.equal(s.post(waitlist({ pack: 'NOPE', email: 'third@example.com' })).ok, true);
+  assert.equal(s.post(waitlist({ pack: 'ELITE', email: 'fourth@example.com' })).ok, true);
   const rows = s.rows('Liste d’attente');
-  assert.equal(rows.length, 4);
-  assert.deepEqual(rows.slice(1).map((r) => r[2]), ['SOCIAL', 'PRO', 'TOUS']);
+  assert.equal(rows.length, 5);
+  assert.deepEqual(rows.slice(1).map((r) => r[2]), ['SOCIAL', 'PRO', 'TOUS', 'ELITE']);
   assert.equal(rows[1][5], 'inscrit');
-  assert.equal(s.sent.length, 3, 'no e-mail for the duplicate');
+  assert.equal(s.sent.length, 4, 'no e-mail for the duplicate');
   assert.equal(s.sent[0].to, 'owner@example.com');
   assert.equal(s.sent[0].replyTo, 'barber@example.com');
   assert.equal(s.sent[0].subject, '[FADEKIT] Nouvelle inscription — Social Pack (1 au total)');
   assert.equal(s.sent[2].subject, '[FADEKIT] Nouvelle inscription — tous les packs (3 au total)');
+  assert.equal(s.sent[3].subject, '[FADEKIT] Nouvelle inscription — Elite Custom (4 au total)');
 });
 
 test('waitlist e-mails can be switched off (NOTIFY_WAITLIST=false)', () => {

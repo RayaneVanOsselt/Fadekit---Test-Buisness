@@ -550,7 +550,7 @@ body.menu-open {
 }
 
 .notice--info {
-  box-shadow: inset 0 0 0 1px rgba(217, 250, 99, 0.35);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-accent) 35%, transparent);
   background: var(--c-accent-soft);
 }
 
@@ -620,6 +620,42 @@ body.menu-open {
 .badge--warning {
   background: var(--c-warning-bg);
   color: var(--c-warning);
+}
+
+/* Pack colours, everywhere a pack appears (palette in tokens.css: --pack-*).
+   Inside a .tone--<pack> scope the brand accent becomes the pack colour, so buttons, badges, ticks,
+   icons and links follow it without extra rules. Header and footer stay outside: the brand stays lime. */
+.tone--social {
+  --tone: var(--pack-entree);
+}
+.tone--pro,
+.tone--custom {
+  --tone: var(--pack-reco);
+}
+.tone--elite {
+  --tone: var(--pack-premium);
+}
+.tone--social,
+.tone--pro,
+.tone--elite,
+.tone--custom {
+  --c-accent: var(--tone);
+  --c-accent-hover: color-mix(in srgb, var(--tone) 78%, #fff);
+  --c-accent-soft: color-mix(in srgb, var(--tone) 13%, transparent);
+}
+
+/* Template badges: the pack a locked template belongs to, in that pack's colour */
+.badge--tier-social,
+.badge--tier-pro {
+  background: rgba(16, 17, 16, 0.78);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tier) 60%, transparent);
+  color: var(--tier);
+}
+.badge--tier-social {
+  --tier: var(--pack-entree);
+}
+.badge--tier-pro {
+  --tier: var(--pack-reco);
 }
 
 .chip {

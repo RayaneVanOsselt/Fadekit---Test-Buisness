@@ -322,6 +322,8 @@ function pageMeta(route, t) {
     packs: [t.packs.title, t.packs.description],
     'pack-social': [t.pack.socialTitle, t.pack.socialDesc],
     'pack-growth': [t.pack.growthTitle, t.pack.growthDesc],
+    'pack-elite': [t.pack.eliteTitle, t.pack.eliteDesc],
+    'pack-custom': [t.pack.customTitle, t.pack.customDesc],
     studio: [t.studio.title, t.studio.description],
     faq: [t.faq.title, t.faq.description],
     contact: [t.contact.title, t.contact.description],

@@ -302,6 +302,14 @@ export default {
         label: 'Availability',
         value: 'Not on sale yet. Sign up to be notified at launch.',
       },
+      phase2: {
+        label: 'Availability',
+        value: 'Not offered yet. Sign up to be notified when it opens.',
+      },
+      quote: {
+        label: 'Price',
+        value: 'On quote, prepared after a first conversation and before any commitment.',
+      },
     },
     whoFor: 'Who is it for?',
     socialWho: 'For independent barbers and small shops who want to post every week without starting from scratch.',
@@ -312,6 +320,16 @@ export default {
     growthTitle: 'Growth Pro — complete marketing kit for barbers',
     socialDesc: 'FADEKIT Social Pack: 20 editable Instagram templates for barbers, 30 captions, usage guide and PNG exports. One-time payment.',
     growthDesc: 'FADEKIT Growth Pro: 60 templates, marketing guide, 30-day calendar, video scripts, calculator. In preparation.',
+    eliteWho: 'For shops that want visuals made for them, without spending time on it.',
+    customWho: 'For a one-off need that fits no pack. We talk first, then you receive a quote.',
+    eliteLead: 'Everything in Growth Pro, plus 10 custom visuals made by hand, in your colours and with your logo.',
+    customLead: 'Visuals designed for a specific request: shop opening, new look, one-off campaign.',
+    eliteTitle: 'Elite Custom — custom visuals for your barbershop',
+    customTitle: 'Custom — barber visuals designed for your request',
+    eliteDesc: 'FADEKIT Elite Custom: everything in Growth Pro + 10 custom visuals made by hand, in your colours. Phase 2, not offered yet.',
+    customDesc: 'FADEKIT Custom: visuals designed from your brief, with a personal quote before any commitment.',
+    phase2Notice: 'This pack will be offered at a later stage. Lead times, number of revisions and capacity will be confirmed before it opens.',
+    customAside: { title: 'Let’s talk about your project', text: 'Describe what you need: you get a personal reply, then a quote if the project suits you.' },
     preparingNotice: 'This pack is in preparation. It will only go on sale once all 60 templates and every announced file are ready and checked.',
     deliverables: {
       templates20: {
@@ -353,6 +371,26 @@ export default {
       loyalty: {
         title: '10 loyalty messages',
         text: 'To follow up respectfully, without spam.',
+      },
+      allGrowth: {
+        title: 'Everything in Growth Pro',
+        text: 'The 60 templates, marketing guide, calendar, video scripts, calculator and loyalty messages.',
+      },
+      custom10: {
+        title: '10 custom visuals',
+        text: 'Made by hand for your shop, in your colours and with your logo.',
+      },
+      brief: {
+        title: 'Visuals from your brief',
+        text: 'Designed for your request and in your shop’s style.',
+      },
+      call: {
+        title: 'A first conversation',
+        text: 'To frame the need, the content and the schedule.',
+      },
+      quote: {
+        title: 'Quote before commitment',
+        text: 'Content, lead time and number of revisions are set in the quote.',
       },
     },
   },

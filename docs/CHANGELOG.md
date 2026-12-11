@@ -1,5 +1,17 @@
 # Journal des modifications
 
+## 2026-12-11 — Lot 7 : chaque pack dans sa couleur, partout
+- Couleurs des packs (`--pack-*` dans tokens.css) appliquées au-delà de la page Packs : pages de détail (bandeau,
+  badge, fil d'Ariane, icônes, prix, boutons), en-têtes du tableau comparatif, badges des modèles (galerie et Studio),
+  carte « Modèle inclus dans un pack » du Studio. Social = bleu glacier, Growth Pro = lime, Elite = corail,
+  Sur mesure = graphite + lime. L'en-tête et le pied de page gardent le lime de la marque.
+- Nouvelles pages **Elite Custom** (`packs/elite/`, `en/packs/elite/`) et **Sur mesure** (`packs/sur-mesure/`,
+  `en/packs/custom/`) : contenu, « Pour qui ? », informations ; Elite garde le formulaire « Préviens-moi »,
+  Sur mesure renvoie vers la demande de devis. Liens depuis chaque carte « Voir le détail », le pied de page et l'assistant.
+- Apps Script **version 6** : la liste d'attente enregistre « ELITE » (au lieu de « TOUS ») et l'e-mail porte le nom du pack.
+- Tests : unitaires 11, Apps Script 24, navigateur 26 (nouveau : pages et couleurs des 4 packs) ;
+  28 pages × 8 largeurs (320 à 1920 px) sans débordement ni erreur console.
+
 ## 2026-12-09 — Lot 6 : vérification finale
 - 250 contrôles de mise en page (25 pages × 10 tailles) : corrigés le menu hors écran à 320 px et les tableaux
   légaux qui élargissaient la page sur mobile (défilement dans leur cadre). Test de non-régression à 320 px.
